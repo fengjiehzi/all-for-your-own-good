@@ -1,5 +1,7 @@
 # 本地启动官方轻量中继服（docs/08 §1.2 Mode B）：docker compose up --build
 # 环境变量从仓库根的 .env 读取，模板见 .env.example。
+# 显式指定项目名：仓库目录名为中文时，compose 从目录名推导会得到空项目名而报错。
+name: afyg
 services:
   relay:
     build:
