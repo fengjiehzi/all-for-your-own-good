@@ -1,0 +1,220 @@
+# 统一代码规范（C# / .NET 工程文件 / JSON / YAML / Godot 资源 / Shader）
+#
+# - C# 语言与命名规则在编辑器中即时提示（severity = suggestion），
+#   由 `dotnet format --verify-no-changes` 在 CI 中强制执行；
+# - Roslyn 质量/安全分析器（CAxxxx）随 .NET SDK 内置，警告在构建中按错误处理
+#   （见 Directory.Build.props 的 TreatWarningsAsErrors）。
+root = true
+
+# ---------------------------------------------------------------- 通用
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml}]
+indent_size = 2
+
+[*.{csproj,props,targets,proj,nuspec,slnx}]
+indent_size = 2
+
+[*.{xml,manifest}]
+indent_size = 2
+
+[*.sln]
+end_of_line = crlf
+indent_style = tab
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+[*.md]
+trim_trailing_whitespace = false
+
+# ---------------------------------------------------------------- Godot 资源
+# .tscn / .tres 由引擎以 Tab 缩进写出；Shader 同样使用 Tab
+[*.{tscn,tres}]
+indent_style = tab
+
+[*.gdshader]
+indent_style = tab
+indent_size = 4
+
+# ---------------------------------------------------------------- C# · 语言风格
+[*.cs]
+
+# using：System 组在前；放在命名空间之外
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+csharp_using_directive_placement = outside_namespace:suggestion
+csharp_prefer_simple_using_statement = true:suggestion
+
+# 不写多余的 this.
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# 用语言关键字（int / string / bool）而不是框架类型名
+dotnet_style_predefined_type_for_locals_parameters_members = true:suggestion
+dotnet_style_predefined_type_for_member_access = true:suggestion
+
+# var：类型显而易见时使用，否则写明类型
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# 成员主体
+csharp_style_expression_bodied_methods = false:suggestion
+csharp_style_expression_bodied_constructors = false:suggestion
+csharp_style_expression_bodied_operators = false:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+csharp_style_expression_bodied_indexers = true:suggestion
+csharp_style_expression_bodied_accessors = true:suggestion
+csharp_style_expression_bodied_lambdas = true:suggestion
+csharp_style_expression_bodied_local_functions = false:suggestion
+csharp_prefer_braces = true:when_multiline:suggestion
+csharp_prefer_static_anonymous_function = true:suggestion
+
+# 现代语法
+csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_style_prefer_pattern_matching = true:suggestion
+csharp_style_prefer_not_pattern = true:suggestion
+csharp_style_prefer_switch_expression = true:suggestion
+csharp_style_prefer_csharp_switch_expression = true:suggestion
+csharp_prefer_simple_default_expression = true:suggestion
+csharp_style_inlined_variable_declaration = true:suggestion
+csharp_style_deconstructed_variable_declaration = true:suggestion
+csharp_style_prefer_index_operator = true:suggestion
+csharp_style_prefer_range_operator = true:suggestion
+csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
+csharp_style_prefer_tuple_names = true:suggestion
+csharp_style_prefer_utf8_string_literals = true:suggestion
+csharp_style_prefer_method_group_conversion = true:suggestion
+csharp_style_prefer_null_check_over_type_check = true:suggestion
+csharp_style_prefer_extended_property_pattern = true:suggestion
+csharp_style_conditional_delegate_call = true:suggestion
+csharp_style_prefer_local_over_anonymous_function = true:suggestion
+csharp_style_prefer_tuple_pattern = true:suggestion
+csharp_style_pattern_matching_over_as_with_null_check = true:suggestion
+csharp_style_pattern_matching_over_is_with_null_check = true:suggestion
+csharp_style_throw_expression = true:suggestion
+csharp_style_unused_value_assignment_preference = discard_variable:suggestion
+csharp_style_unused_value_expression_statement_preference = discard_variable:suggestion
+
+# ---------------------------------------------------------------- C# · 命名
+[*.cs]
+
+# 契约代号（如 TRUST_P、END_1、Comb1_AllWin）必须原样出现在枚举成员名上，
+# 因此枚举成员采用「大写开头 + 允许下划线分词」的帕斯卡命名
+dotnet_naming_symbols.enums.applicable_kinds = enum
+dotnet_naming_symbols.enums.applicable_accessibilities = *
+dotnet_naming_style.pascal_with_underscore.capitalization = pascal_case
+dotnet_naming_style.pascal_with_underscore.word_separator = _
+dotnet_naming_rule.enums_must_be_pascal_case.severity = suggestion
+dotnet_naming_rule.enums_must_be_pascal_case.symbols = enums
+dotnet_naming_rule.enums_must_be_pascal_case.style = pascal_with_underscore
+
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_symbols.interfaces.applicable_accessibilities = *
+dotnet_naming_style.interface_naming.capitalization = pascal_case
+dotnet_naming_style.interface_naming.required_prefix = I
+dotnet_naming_rule.interfaces_must_be_prefixed_with_i.severity = suggestion
+dotnet_naming_rule.interfaces_must_be_prefixed_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_must_be_prefixed_with_i.style = interface_naming
+
+dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
+dotnet_naming_symbols.type_parameters.applicable_accessibilities = *
+dotnet_naming_style.type_parameter_naming.capitalization = pascal_case
+dotnet_naming_style.type_parameter_naming.required_prefix = T
+dotnet_naming_rule.type_parameters_must_be_prefixed_with_t.severity = suggestion
+dotnet_naming_rule.type_parameters_must_be_prefixed_with_t.symbols = type_parameters
+dotnet_naming_rule.type_parameters_must_be_prefixed_with_t.style = type_parameter_naming
+
+dotnet_naming_symbols.types.applicable_kinds = class, struct, enum, delegate
+dotnet_naming_symbols.types.applicable_accessibilities = *
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_rule.types_must_be_pascal_case.severity = suggestion
+dotnet_naming_rule.types_must_be_pascal_case.symbols = types
+dotnet_naming_rule.types_must_be_pascal_case.style = pascal_case
+
+dotnet_naming_symbols.non_field_members.applicable_kinds = method, property, event
+dotnet_naming_symbols.non_field_members.applicable_accessibilities = public, internal, protected, protected_internal, private_protected
+dotnet_naming_rule.non_field_members_must_be_pascal_case.severity = suggestion
+dotnet_naming_rule.non_field_members_must_be_pascal_case.symbols = non_field_members
+dotnet_naming_rule.non_field_members_must_be_pascal_case.style = pascal_case
+
+# 常量（任意可访问性）：帕斯卡。必须排在私有字段规则之前，规则按书写顺序首个命中生效
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.applicable_accessibilities = *
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_rule.constants_must_be_pascal_case.severity = suggestion
+dotnet_naming_rule.constants_must_be_pascal_case.symbols = constants
+dotnet_naming_rule.constants_must_be_pascal_case.style = pascal_case
+
+# 非私有字段：帕斯卡
+dotnet_naming_symbols.non_private_fields.applicable_kinds = field
+dotnet_naming_symbols.non_private_fields.applicable_accessibilities = public, internal, protected, protected_internal, private_protected
+dotnet_naming_rule.non_private_fields_must_be_pascal_case.severity = suggestion
+dotnet_naming_rule.non_private_fields_must_be_pascal_case.symbols = non_private_fields
+dotnet_naming_rule.non_private_fields_must_be_pascal_case.style = pascal_case
+
+# 私有字段：_camelCase
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private, private_protected
+dotnet_naming_symbols.private_fields.required_modifiers =
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_rule.private_fields_must_be_underscore_camel_case.severity = suggestion
+dotnet_naming_rule.private_fields_must_be_underscore_camel_case.symbols = private_fields
+dotnet_naming_rule.private_fields_must_be_underscore_camel_case.style = underscore_camel_case
+
+# 局部变量：camelCase。
+# 注意：不对参数强制 camelCase —— record 的位置参数会直接成为同名属性，
+# 按惯例使用帕斯卡命名（如 record ActionSlotEntry(string CardId, …)），强制 camelCase 会与之冲突。
+dotnet_naming_symbols.locals.applicable_kinds = local
+dotnet_naming_symbols.locals.applicable_accessibilities = *
+dotnet_naming_style.camel_case.capitalization = camel_case
+dotnet_naming_rule.locals_must_be_camel_case.severity = suggestion
+dotnet_naming_rule.locals_must_be_camel_case.symbols = locals
+dotnet_naming_rule.locals_must_be_camel_case.style = camel_case
+
+# ---------------------------------------------------------------- C# · 格式
+[*.cs]
+
+csharp_new_line_before_open_brace = types, methods, properties, control_blocks, accessors, lambdas
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = true
+csharp_new_line_before_members_in_anonymous_types = true
+csharp_new_line_between_query_expression_clauses = true
+
+csharp_indent_case_contents = true
+csharp_indent_case_contents_when_block = false
+csharp_indent_switch_labels = true
+csharp_indent_labels = one_less_than_current
+csharp_indent_block_contents = true
+csharp_indent_braces = false
+
+csharp_style_allow_blank_line_after_colon_in_constructor_initializer = true
+csharp_style_allow_blank_lines_between_consecutive_braces = true
+csharp_style_allow_embedded_statements_on_same_line = true
+csharp_style_allow_blank_line_after_token_in_conditional_expression = true
+csharp_style_allow_blank_line_after_token_in_arrow_expression_clause = true
+
+csharp_space_after_keywords_in_control_flow_constructs = true
+csharp_space_between_method_declaration_parameter_list_parentheses = false
+csharp_space_between_method_declaration_name_and_open_parenthesis = false
+csharp_space_between_method_call_parameter_list_parentheses = false
+csharp_space_between_method_call_name_and_opening_parenthesis = false
+csharp_space_after_comma = true
+csharp_space_before_comma = false
+csharp_space_after_dot = false
+csharp_space_before_dot = false
+csharp_space_after_semicolon_in_for_statement = true
+csharp_space_before_semicolon_in_for_statement = false
+csharp_space_around_binary_operators = before_and_after

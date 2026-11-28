@@ -1,0 +1,25 @@
+<Project>
+
+  <!--
+    非 Godot 工程的公共编译属性。
+    Godot 客户端（client/AFYG.Client.csproj）走 Godot.NET.Sdk，由 client/Directory.Build.props 单独定义，
+    不受本文件影响，避免覆盖 Godot SDK 的默认值。
+  -->
+  <PropertyGroup>
+    <!-- docs/08 §5.1：服务端与核心均以 .NET 8 运行 -->
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- 警告即错误；仅豁免「漏洞审计数据拉取失败/命中」这类取决于网络与外部通告的 NuGet 诊断 -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+
+    <!-- 逐工程生成 packages.lock.json，CI 以 locked 模式还原，保证传递依赖可复现 -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+</Project>

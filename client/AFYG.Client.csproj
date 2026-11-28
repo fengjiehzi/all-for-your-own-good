@@ -1,0 +1,18 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+
+  <!--
+    Godot 4.7.2 .NET 版客户端。SDK 版本必须与引擎版本一致（docs/08 §5.1：Godot 4.3+ C# 版）。
+    GodotSharp / GodotSharpEditor / Godot.SourceGenerators 由 Godot.NET.Sdk 按其自身版本隐式带入。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>AFYG.Client</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 客户端只通过 ProjectedView / PlayerIntent / IGameClientSession 使用核心程序集，不接触任何规则计算 -->
+    <ProjectReference Include="..\src\GameCore\GameCore.csproj" />
+  </ItemGroup>
+
+</Project>

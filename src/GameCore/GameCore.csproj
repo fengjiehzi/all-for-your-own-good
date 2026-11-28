@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- docs/08 §5.1：核心 GameCore.dll 纯 C# 编写，同时嵌入 Godot 做 P2P 房主、跑在 Linux .NET 8 中继服。 -->
+    <AssemblyName>GameCore</AssemblyName>
+    <RootNamespace>AFYG.GameCore</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 配置表以嵌入资源随程序集分发：宿主、服务端、模拟器读到的永远是同一份数据 -->
+    <EmbeddedResource Include="../../data/**/*.json" LogicalName="AFYG.Data.%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# windows-latest：客户端目标平台是 Windows 桌面，Godot 冒烟测试需要 Windows 版引擎
+jobs:
+  build-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore (locked)
+        run: dotnet restore AllForYourOwnGood.sln --locked-mode
+
+      - name: Build
+        run: dotnet build AllForYourOwnGood.sln --no-restore -c Debug
+
+      - name: Test
+        run: dotnet test AllForYourOwnGood.sln --no-build -c Debug
+
+      - name: Sim (3-player / 5-player)
+        run: |
+          dotnet run --project src/GameSim --no-build -- --mode 3 --quiet
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project src/GameSim --no-build -- --mode 5 --quiet
+          exit $LASTEXITCODE
+
+      - name: Format
+        run: dotnet format AllForYourOwnGood.sln --verify-no-changes --no-restore
+
+      - name: Download Godot 4.7.2 .NET
+        shell: pwsh
+        run: |
+          $tag = '4.7.2-stable'
+          $zip = "Godot_v${tag}_mono_win64.zip"
+          $base = "https://github.com/godotengine/godot/releases/download/$tag"
+          New-Item -ItemType Directory -Force .tools/godot | Out-Null
+          Invoke-WebRequest "$base/SHA512-SUMS.txt" -OutFile .tools/godot/SHA512-SUMS.txt
+          Invoke-WebRequest "$base/$zip" -OutFile ".tools/godot/$zip"
+          $expected = ((Get-Content .tools/godot/SHA512-SUMS.txt) | Where-Object { $_.EndsWith($zip) }) -split '\s+' | Select-Object -First 1
+          $actual = (Get-FileHash ".tools/godot/$zip" -Algorithm SHA512).Hash
+          if ($actual -ine $expected) { throw "Godot SHA512 校验失败：expected=$expected actual=$actual" }
+          Expand-Archive ".tools/godot/$zip" -DestinationPath .tools/godot
+
+      - name: Godot import and build
+        shell: pwsh
+        run: |
+          $godot = '.tools/godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe'
+          & $godot --headless --path client --import
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $godot --headless --path client --build-solutions --quit
+          exit $LASTEXITCODE
+
+      - name: Godot headless smoke test
+        shell: pwsh
+        run: |
+          $godot = '.tools/godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe'
+          $log = Join-Path $env:RUNNER_TEMP 'godot-smoke.log'
+          & $godot --headless --path client --log-file $log res://tests/smoke_test.tscn
+          if ($LASTEXITCODE -ne 0) { Get-Content $log; exit $LASTEXITCODE }
+          Get-Content $log
+          # 冒烟断言全部通过时，引擎也不得输出任何 ERROR
+          if (Select-String -Path $log -Pattern 'ERROR:' -Quiet) { Write-Error 'Godot 输出包含 ERROR'; exit 1 }

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "P-01",
+    "role": "Parent",
+    "name": "苦撑托举型《小本生意的全部指望》",
+    "stats": { "FUND": 30, "EXT_P": 55, "ANX_P": 45, "EMP_P": 40 },
+    "salaryPerRoundK": 8
+  },
+  {
+    "id": "P-02",
+    "role": "Parent",
+    "name": "体面中产型《绝不能滑落的阶层门面》",
+    "stats": { "FUND": 55, "ANX_P": 55, "EXT_P": 35, "EMP_P": 30 },
+    "salaryPerRoundK": 12
+  },
+  {
+    "id": "P-03",
+    "role": "Parent",
+    "name": "疲惫独扛型《单亲/异地打工的深夜灶台》",
+    "stats": { "FUND": 38, "EXT_P": 50, "EMP_P": 45, "ANX_P": 38 },
+    "salaryPerRoundK": 10
+  },
+  {
+    "id": "C-01",
+    "role": "Child",
+    "name": "乖巧压抑型《从不顶嘴的满分模具》",
+    "stats": { "ACA": 490, "SAN": 75, "SELF": 45, "STA": 80, "TRUST_P": 68, "TRUST_T": 58 }
+  },
+  {
+    "id": "C-02",
+    "role": "Child",
+    "name": "敏感偏科型《夹在数学卷里的速写本》",
+    "stats": { "ACA": 435, "SAN": 82, "SELF": 68, "STA": 72, "TRUST_P": 56, "TRUST_T": 48 }
+  },
+  {
+    "id": "C-03",
+    "role": "Child",
+    "name": "硬扛叛逆型《带刺防御的刺猬少年》",
+    "stats": { "ACA": 455, "SAN": 78, "SELF": 62, "STA": 88, "TRUST_P": 48, "TRUST_T": 42 }
+  },
+  {
+    "id": "T-01",
+    "role": "Teacher",
+    "name": "铁腕绩效型《十年重点班把关老王》",
+    "stats": { "KPI_T": 65, "BURNOUT_T": 40, "IDEAL_T": 42, "ATTN_T": 3 }
+  },
+  {
+    "id": "T-02",
+    "role": "Teacher",
+    "name": "理想倦怠型《夹缝中的中生代骨干》",
+    "stats": { "KPI_T": 52, "BURNOUT_T": 45, "IDEAL_T": 68, "ATTN_T": 3 }
+  },
+  {
+    "id": "T-03",
+    "role": "Teacher",
+    "name": "明哲保身型《求稳退休前的资深班主任》",
+    "stats": { "KPI_T": 56, "BURNOUT_T": 30, "IDEAL_T": 48, "ATTN_T": 3 }
+  }
+]

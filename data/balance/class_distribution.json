@@ -1,0 +1,15 @@
+[
+  { "node": "R0",  "mean": 440, "stdDev": 62, "linSiyuanAca": 535, "linSiyuanRank": 4, "kpiRedline": null },
+  { "node": "R1",  "mean": 452, "stdDev": 63, "linSiyuanAca": 548, "linSiyuanRank": 4, "kpiRedline": 45 },
+  { "node": "R2",  "mean": 465, "stdDev": 64, "linSiyuanAca": 562, "linSiyuanRank": 4, "kpiRedline": 45 },
+  { "node": "R3",  "mean": 478, "stdDev": 65, "linSiyuanAca": 576, "linSiyuanRank": 4, "kpiRedline": 45 },
+  { "node": "R4",  "mean": 492, "stdDev": 66, "linSiyuanAca": 592, "linSiyuanRank": 4, "kpiRedline": 45 },
+  { "node": "R5",  "mean": 508, "stdDev": 68, "linSiyuanAca": 608, "linSiyuanRank": 4, "kpiRedline": 55 },
+  { "node": "R6",  "mean": 522, "stdDev": 70, "linSiyuanAca": 624, "linSiyuanRank": 4, "kpiRedline": 55 },
+  { "node": "R7",  "mean": 536, "stdDev": 70, "linSiyuanAca": 636, "linSiyuanRank": 5, "kpiRedline": 55 },
+  { "node": "R8",  "mean": 550, "stdDev": 68, "linSiyuanAca": 648, "linSiyuanRank": 4, "kpiRedline": 55 },
+  { "node": "R9",  "mean": 565, "stdDev": 66, "linSiyuanAca": 660, "linSiyuanRank": 4, "kpiRedline": 65 },
+  { "node": "R10", "mean": 578, "stdDev": 65, "linSiyuanAca": 670, "linSiyuanRank": 5, "kpiRedline": 65 },
+  { "node": "R11", "mean": 590, "stdDev": 64, "linSiyuanAca": 678, "linSiyuanRank": 5, "kpiRedline": 65 },
+  { "node": "R12", "mean": 600, "stdDev": 62, "linSiyuanAca": 686, "linSiyuanRank": 5, "kpiRedline": 65 }
+]

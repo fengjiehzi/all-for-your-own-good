@@ -1,0 +1,14 @@
+# 本地启动官方轻量中继服（docs/08 §1.2 Mode B）：docker compose up --build
+# 环境变量从仓库根的 .env 读取，模板见 .env.example。
+services:
+  relay:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    image: afyg-relay:dev
+    ports:
+      # 与 src/GameServer/Properties/launchSettings.json 的本地端口保持一致
+      - "5080:8080"
+    environment:
+      Relay__TickMilliseconds: ${Relay__TickMilliseconds:-250}
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}

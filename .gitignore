@@ -1,0 +1,46 @@
+# ---- .NET 构建产物 ----
+bin/
+obj/
+publish/
+out/
+artifacts/
+TestResults/
+*.binlog
+*.user
+*.suo
+.vs/
+.idea/
+
+# ---- Godot ----
+# 导入缓存与编辑器状态（打开工程时自动重建）
+.godot/
+.mono/
+
+# ---- 本地工具链（引擎二进制、导出模板、校验文件） ----
+.tools/
+
+# ---- 环境变量与密钥 ----
+.env
+.env.*
+!.env.example
+steam_appid.txt
+*.pfx
+*.snk
+*.key
+
+# ---- 日志与运行期输出 ----
+*.log
+logs/
+
+# ---- 编辑器与代理的本地状态 ----
+.trae/
+.workbuddy/
+.agents/
+.codex/
+.vscode/
+
+# ---- 操作系统元数据 ----
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini

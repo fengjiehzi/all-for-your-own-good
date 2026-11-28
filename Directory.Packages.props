@@ -1,0 +1,19 @@
+<Project>
+
+  <!--
+    NuGet 中央包管理：所有工程的直接依赖版本只在这里声明一次。
+    Godot 客户端引用的 GodotSharp / GodotSharpEditor / Godot.SourceGenerators 不在此列，
+    它们由 Godot.NET.Sdk 按其自身版本（4.7.2）隐式带入，见 client/AFYG.Client.csproj。
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 测试 -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+</Project>

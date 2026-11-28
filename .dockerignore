@@ -1,0 +1,23 @@
+# 构建上下文为仓库根（见 deploy/Dockerfile）。中继服镜像只需要：
+#   global.json、根目录 props、data/、src/GameCore、src/GameServer
+.git
+.github
+.tools
+.screenshots
+.trae
+.vs
+.idea
+**/bin
+**/obj
+**/publish
+*.log
+.env
+.env.*
+client
+docs
+tests
+deploy
+src/GameSim
+AllForYourOwnGood.sln
+*.md
+*.bat

@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    Godot 客户端专用属性，整份替换根目录的 Directory.Build.props（就近优先）。
+    不启用 EnforceCodeStyleInBuild：编辑器内每次保存都会触发构建，把 .editorconfig 的检查留给 dotnet format 与 CI。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <!-- GodotSharp 及其传递依赖同样生成 packages.lock.json，与其余工程一起在 CI 以 locked 模式还原 -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+</Project>
