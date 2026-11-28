@@ -34,8 +34,18 @@ jobs:
           dotnet run --project src/GameSim --no-build -- --mode 5 --quiet
           exit $LASTEXITCODE
 
+      # dotnet format 会再自行定位一次 dotnet CLI；在 Runner 上仅靠 PATH 查找可能失败，
+      # 因此显式把当前解析到的 dotnet 写进 DOTNET_HOST_PATH
       - name: Format
-        run: dotnet format AllForYourOwnGood.sln --verify-no-changes --no-restore
+        shell: pwsh
+        run: |
+          $dotnet = (Get-Command dotnet).Source
+          "dotnet: $dotnet"
+          "version: $(dotnet --version)"
+          "DOTNET_ROOT: $env:DOTNET_ROOT"
+          $env:DOTNET_HOST_PATH = $dotnet
+          dotnet format AllForYourOwnGood.sln --verify-no-changes --no-restore
+          exit $LASTEXITCODE
 
       - name: Download Godot 4.7.2 .NET
         shell: pwsh
