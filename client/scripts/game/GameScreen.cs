@@ -1,4 +1,5 @@
 using AFYG.Client.App;
+using AFYG.Client.Art;
 using AFYG.Client.Audio;
 using AFYG.Client.Session;
 using AFYG.Client.Ui;
@@ -44,6 +45,8 @@ public partial class GameScreen : Control
     private PanelContainer[] _phaseBadges = [];
 
     private Label[] _phaseLabels = [];
+
+    private TextureRect?[] _phaseIcons = [];
 
     private StyleBoxFlat _activePhaseBox = null!;
 
@@ -126,21 +129,28 @@ public partial class GameScreen : Control
         var phaseRow = UiKit.Row(8);
         _phaseBadges = new PanelContainer[PhaseMarks.Length];
         _phaseLabels = new Label[PhaseMarks.Length];
+        _phaseIcons = new TextureRect?[PhaseMarks.Length];
+        var phaseKeys = new[] { "phase_notice", "phase_talk", "phase_commit", "phase_reveal", "phase_exam", "phase_echo" };
         for (var index = 0; index < PhaseMarks.Length; index++)
         {
             var badge = new PanelContainer();
             badge.AddThemeStyleboxOverride("panel", _inactivePhaseBox);
 
+            var content = UiKit.Row(4);
+            var icon = ArtUi.AddImage(content, ArtCatalog.Icon(phaseKeys[index]), new Vector2(20, 20));
             // 未激活文字使用高对比度深棕灰（Palette.Walnut），禁止在纸面上使用低对比度 Kraft
             var label = UiKit.Label(PhaseMarks[index], UiTheme.CaptionFontSize, Palette.Walnut);
-            badge.AddChild(label);
+            content.AddChild(label);
+            badge.AddChild(content);
             phaseRow.AddChild(badge);
             _phaseBadges[index] = badge;
             _phaseLabels[index] = label;
+            _phaseIcons[index] = icon;
         }
 
         row.AddChild(phaseRow);
 
+        ArtUi.AddImage(row, ArtCatalog.Vfx("countdown_ring"), new Vector2(26, 26));
         _timerLabel = UiKit.Label(string.Empty, UiTheme.HeadingFontSize, Palette.RedDeep);
         row.AddChild(_timerLabel);
 
@@ -148,6 +158,7 @@ public partial class GameScreen : Control
         row.AddChild(_biasLabel);
 
         var review = UiKit.Button("真相复盘", UiTheme.CaptionFontSize);
+        ArtUi.AddButtonIcon(review, ArtCatalog.Panel("review_timeline_node"), 24);
         review.Pressed += () => AppHost.Instance.Router.GoTo(Route.TruthReview);
         row.AddChild(review);
         return band;
@@ -159,10 +170,26 @@ public partial class GameScreen : Control
         var row = UiKit.Row(20);
         bar.AddChild(row);
 
+        var role = AppHost.Instance.Session?.PlayerRole ?? Role.Child;
+        var roleKey = role switch {
+            Role.Child => "child",
+            Role.Parent => "parent",
+            _ => "teacher",
+        };
+
         var slots = UiKit.Column(10);
         slots.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         slots.SizeFlagsStretchRatio = ActionSlotRatio;
         slots.AddChild(UiKit.Caption("行动规划卡槽"));
+        var cardRow = UiKit.Row(8);
+        for (var index = 0; index < 3; index++)
+        {
+            ArtUi.AddImage(cardRow, ArtCatalog.CardTemplate($"action_{roleKey}_frame"), new Vector2(48, 64), keepAspect: false);
+        }
+
+        ArtUi.AddImage(cardRow, ArtCatalog.Icon("status_ap"), new Vector2(24, 24));
+        cardRow.AddChild(UiKit.Caption("AP"));
+        slots.AddChild(cardRow);
         slots.AddChild(UiKit.Placeholder(slots, "AP 指示物与行动牌放置槽（支持拖拽与点选两种出牌）待实现。"));
         row.AddChild(slots);
 
@@ -170,6 +197,17 @@ public partial class GameScreen : Control
         communication.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         communication.SizeFlagsStretchRatio = CommunicationRatio;
         communication.AddChild(UiKit.Caption("双轨沟通与话术卡"));
+        var trackRow = UiKit.Row(6);
+        ArtUi.AddImage(trackRow, ArtCatalog.Icon("track_a"), new Vector2(22, 22));
+        trackRow.AddChild(UiKit.Label("公屏", UiTheme.CaptionFontSize, Palette.Walnut));
+        ArtUi.AddImage(trackRow, ArtCatalog.Icon("track_b"), new Vector2(22, 22));
+        trackRow.AddChild(UiKit.Label("私聊", UiTheme.CaptionFontSize, Palette.Walnut));
+        foreach (var tone in new[] { "ATK", "GUILT", "COMP", "DEF", "ICE_BREAK" })
+        {
+            ArtUi.AddImage(trackRow, ArtCatalog.CardTemplate($"script_{tone}_base"), new Vector2(34, 46), keepAspect: false);
+        }
+
+        communication.AddChild(trackRow);
         communication.AddChild(UiKit.Placeholder(communication, "微信窗 / 客厅公屏 / 暗箱抽屉的快捷入口与话术卡快速发送栏待实现。"));
         _hintLabel = UiKit.Label(string.Empty, UiTheme.CaptionFontSize, Palette.RedDeep);
         communication.AddChild(_hintLabel);
@@ -197,11 +235,24 @@ public partial class GameScreen : Control
             _phaseLabels[index].Text = isActive ? $"● [{PhaseMarks[index]}]" : PhaseMarks[index];
             _phaseLabels[index].AddThemeColorOverride("font_color", isActive ? Palette.RedDeep : Palette.Walnut);
             _phaseBadges[index].AddThemeStyleboxOverride("panel", isActive ? _activePhaseBox : _inactivePhaseBox);
+            if (_phaseIcons[index] is { } icon)
+            {
+                icon.Modulate = isActive ? Colors.White : new Color(1f, 1f, 1f, 0.55f);
+            }
         }
 
         _timerLabel.Text = view.PhaseEndsInSeconds is { } remaining ? $"{Math.Max(0, remaining):0}" : "—";
         var visualStage = Workbench.VisualStageOf(view);
         _biasLabel.Text = $"认知滤镜 {view.BiasLevel} · 视觉异化 Level {visualStage}";
+        if (AppHost.Instance.Session?.PlayerRole is { } playerRole)
+        {
+            var actor = playerRole switch {
+                Role.Child => AFYG.Client.Drama.ActorId.Child,
+                Role.Parent => AFYG.Client.Drama.ActorId.Parent,
+                _ => AFYG.Client.Drama.ActorId.Teacher,
+            };
+            ArtUi.AddButtonIcon(_actionButton, ArtCatalog.Portrait(actor, view.Round), 26);
+        }
 
         _workbench?.Bind(view);
         _overlay.SetStage(visualStage);

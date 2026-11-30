@@ -30,6 +30,9 @@ public enum Route
 
     /// <summary>单人剧情模式舞台：R1–R13，玩家固定席位，另外两席剧情托管。</summary>
     StoryStage,
+
+    /// <summary>美术素材图鉴：按类别查看全部正式 PNG。</summary>
+    ArtGallery,
 }
 
 /// <summary>场景切换器。每个场景一个 <c>.tscn</c>，切换统一走这里。</summary>
@@ -44,6 +47,7 @@ public sealed class SceneRouter(Node sceneTreeOwner)
         [Route.Settings] = "res://scenes/settings/settings_screen.tscn",
         [Route.DramaPrototype] = "res://scenes/drama/drama_stage.tscn",
         [Route.StoryStage] = "res://scenes/drama/story_stage.tscn",
+        [Route.ArtGallery] = "res://scenes/art/art_gallery.tscn",
     };
 
     /// <summary>当前所在场景。切换在帧末生效，所以它比画面领先一帧。</summary>

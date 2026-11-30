@@ -1,3 +1,4 @@
+using AFYG.Client.Art;
 using AFYG.GameCore.Actions;
 using AFYG.GameCore.Authority;
 using AFYG.GameCore.Communication;
@@ -10,8 +11,30 @@ namespace AFYG.Client.Drama;
 /// <summary>舞台道具卡：只呈现本端当下合法可见的信息，不承载任何他方真值。</summary>
 public sealed record StageProp(string Title, string Body);
 
+/// <summary>选项对应的卡面类型：行动牌 / 话术卡 / 事件插画。</summary>
+public enum StageChoiceArt
+{
+    /// <summary>无卡面。</summary>
+    None = 0,
+
+    /// <summary>768×1024 行动牌。</summary>
+    ActionCard = 1,
+
+    /// <summary>话术卡卡面。</summary>
+    ScriptCard = 2,
+
+    /// <summary>1920×1080 事件插画。</summary>
+    Event = 3,
+}
+
 /// <summary>舞台选项：文案只用于演出，提交时走真实 <see cref="PlayerIntent"/>。</summary>
-public sealed record StageChoice(string Label, string Hint, PlayerIntent Intent, string SfxId);
+public sealed record StageChoice(
+    string Label,
+    string Hint,
+    PlayerIntent Intent,
+    string SfxId,
+    string? ArtId = null,
+    StageChoiceArt ArtKind = StageChoiceArt.None);
 
 /// <summary>某一视角在某一阶段的完整演出场景。</summary>
 public sealed record StageScene(
@@ -24,7 +47,10 @@ public sealed record StageScene(
     StageProp? Prop,
     IReadOnlyList<StageChoice> Choices,
     string ReadyText,
-    PlayerIntent ReadyIntent);
+    PlayerIntent ReadyIntent,
+    string SceneKey = "",
+    string? PropArtId = null,
+    string? EventArtId = null);
 
 /// <summary>
 /// 方案 B 的舞台导演：把权威端下发的 <see cref="ProjectedView"/> 翻译成一场戏。
@@ -50,9 +76,15 @@ public sealed class DramaDirector
         ArgumentNullException.ThrowIfNull(view);
 
         var phase = Enum.TryParse<TurnPhase>(view.Phase, out var parsed) ? parsed : TurnPhase.System;
-        return view.Round == NodeId.R4
+        var scene = view.Round == NodeId.R4
             ? StormScene(role, phase)
             : ChapterScene(role, phase, view.Round);
+
+        return scene with {
+            SceneKey = ArtCatalog.SceneKeyFor(view.Round, phase, role),
+            PropArtId = scene.PropArtId ?? ArtCatalog.PropIdFor(scene.Prop?.Title, scene.Prop?.Body),
+            EventArtId = scene.EventArtId ?? (view.Round is >= NodeId.R1 and <= NodeId.R12 ? view.Round.ToString() : null),
+        };
     }
 
     // R4 · 第一次家长会风暴：已定稿的定制剧本
@@ -400,7 +432,9 @@ public sealed class DramaDirector
                 option.Label,
                 "事件盲选 · 阶段 4 才结算",
                 new ChooseEventOption(nodeEvent.Id, option.Id),
-                "sfx_paper_flip_card"))];
+                "sfx_paper_flip_card",
+                nodeEvent.Id,
+                StageChoiceArt.Event))];
     }
 
     private IReadOnlyList<StageChoice> CommunicationChoices(Role role) => role switch {
@@ -419,7 +453,9 @@ public sealed class DramaDirector
             card.Line,
             $"话术卡 · {card.OvertIntent} · {channel.GetChineseName()}",
             new PlayScriptCard(card.Id, channel, [card.Line]),
-            "sfx_wechat_send");
+            "sfx_wechat_send",
+            card.Id,
+            StageChoiceArt.ScriptCard);
     }
 
     private StageChoice ActionChoice(string cardId)
@@ -430,7 +466,9 @@ public sealed class DramaDirector
             card.Name,
             $"行动牌 · {placement} · {card.ApCost} AP",
             new LockActions([new ActionSlotEntry(card.Id, card.Placement, card.ApCost)]),
-            "sfx_stamp_seal");
+            "sfx_stamp_seal",
+            card.Id,
+            StageChoiceArt.ActionCard);
     }
 }
 

@@ -1,7 +1,9 @@
 using AFYG.Client.App;
+using AFYG.Client.Art;
 using AFYG.Client.Ui;
 using AFYG.Client.Visual;
 using AFYG.GameCore.Contracts;
+using AFYG.GameCore.Endings;
 using AFYG.GameCore.State;
 using Godot;
 using AppHost = AFYG.Client.App.App;
@@ -47,6 +49,32 @@ public partial class TruthReviewScreen : Control
         column.AddChild(UiKit.Label("R13 · 真相揭晓复盘", UiTheme.TitleFontSize, Palette.Ink));
         column.AddChild(UiKit.Body("剥除三方全部偏见滤镜，按时间轴并排回放彼此的真实数值。没有谁是罪魁祸首，只有各自承受不住的处境。"));
 
+        if (app.Session?.View?.EpilogueSettlement is { } verdict)
+        {
+            var banner = UiKit.Row(18);
+            banner.AddChild(new TextureRect {
+                Texture = ArtCatalog.Ending(verdict.EndingId),
+                CustomMinimumSize = new Vector2(360, 202),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                MouseFilter = MouseFilterEnum.Ignore,
+            });
+            var detail = UiKit.Column(8);
+            detail.AddChild(UiKit.Heading($"结局 {verdict.EndingId}"));
+            detail.AddChild(UiKit.Body($"高考总分 {verdict.ScoreGaokao} · 组合 {verdict.WinCombination}"));
+            detail.AddChild(UiKit.Body($"孩子 / 家长 / 老师：{WinText(verdict.Verdicts.WinChild)} / {WinText(verdict.Verdicts.WinParent)} / {WinText(verdict.Verdicts.WinTeacher)}"));
+            ArtUi.AddImage(detail, ArtCatalog.RankBadge(verdict.EndingSpectrum.ToString()), new Vector2(72, 72));
+            var echo = UiKit.Row(8);
+            foreach (var role in new[] { Role.Child, Role.Parent, Role.Teacher })
+            {
+                ArtUi.AddImage(echo, ArtCatalog.Echo(role, ArtCatalog.EchoIndex(role, verdict.EndingId, verdict)), new Vector2(150, 84));
+            }
+
+            detail.AddChild(echo);
+            banner.AddChild(detail);
+            column.AddChild(banner);
+        }
+
         var timeline = app.Session?.TryGetTruthTimeline();
         if (timeline is null)
         {
@@ -78,6 +106,7 @@ public partial class TruthReviewScreen : Control
         foreach (var snapshot in timeline)
         {
             var row = UiKit.Row(16);
+            ArtUi.AddImage(row, ArtCatalog.Panel("review_timeline_node"), new Vector2(32, 16));
             row.AddChild(UiKit.Label(snapshot.Node.ToString(), UiTheme.BodyFontSize, Palette.RedDeep));
 
             foreach (var role in new[] { Role.Parent, Role.Child, Role.Teacher })
@@ -87,9 +116,13 @@ public partial class TruthReviewScreen : Control
                 row.AddChild(text);
             }
 
-            parent.AddChild(UiKit.Card($"{snapshot.Node} · {snapshot.Node.GetStandardName()}", row));
+            var card = UiKit.Card($"{snapshot.Node} · {snapshot.Node.GetStandardName()}", row);
+            ArtUi.ApplyPanel(card, "review_panel_normal", patch: 16, contentH: 16, contentV: 12);
+            parent.AddChild(card);
         }
     }
+
+    private static string WinText(bool win) => win ? "胜" : "负";
 
     // 复盘视图里展示的是三方真实数值；此数据只在解锁后下发
     private static string Describe(TruthSnapshot snapshot, Role role)

@@ -1,12 +1,13 @@
+using AFYG.Client.Art;
 using AFYG.Client.Visual;
 using Godot;
 
 namespace AFYG.Client.Drama;
 
 /// <summary>
-/// 情景剧生活场景矢量舞台画布：
-/// 通过 Godot 2D 矢量绘制与实时微动效（吊灯暖光、老式挂钟秒针、窗外细雨、茶杯热气），
-/// 呈现教室走廊、客厅餐桌、深夜卧室书桌、教师办公室 4 个真实生活空间，并带柔和淡入转场。
+/// 情景剧场景画布：
+/// 优先使用 <c>res://art/scenes</c> 的 1920×1080 正式场景图，并叠加雨雪尘埃粒子、暗角与荧光色罩；
+/// 素材缺失时回退到 Godot 2D 矢量绘制的 4 个生活空间，转场统一为 0.35s 交叉淡入。
 /// </summary>
 public partial class StageCanvas : Control
 {
@@ -14,9 +15,16 @@ public partial class StageCanvas : Control
 
     private DramaLocation _previousLocation = DramaLocation.LivingRoom;
 
+    private string _sceneKey = string.Empty;
+
+    private string _previousSceneKey = string.Empty;
+
     private float _transition = 1f;
 
     private double _elapsed;
+
+    /// <summary>当前场景素材 key；供截图与冒烟检查。</summary>
+    public string SceneKey => _sceneKey;
 
     public override void _Ready()
     {
@@ -34,25 +42,56 @@ public partial class StageCanvas : Control
         QueueRedraw();
     }
 
-    /// <summary>切换当前生活场景并触发 0.35s 柔和过渡。</summary>
+    /// <summary>切换到正式场景贴图；<paramref name="fallback"/> 用于贴图缺失时的矢量回退。</summary>
+    public void SetScene(string sceneKey, DramaLocation fallback, bool immediate = false)
+    {
+        if (immediate)
+        {
+            _sceneKey = sceneKey;
+            _previousSceneKey = sceneKey;
+            _location = fallback;
+            _previousLocation = fallback;
+            _transition = 1f;
+            QueueRedraw();
+            return;
+        }
+
+        if (_sceneKey == sceneKey && _location == fallback)
+        {
+            return;
+        }
+
+        _previousSceneKey = _sceneKey;
+        _previousLocation = _location;
+        _sceneKey = sceneKey;
+        _location = fallback;
+        _transition = 0f;
+        QueueRedraw();
+    }
+
+    /// <summary>切换当前生活场景并触发 0.35s 柔和过渡（无场景 key 时使用矢量场景）。</summary>
     public void SetLocation(DramaLocation location, bool immediate = false)
     {
         if (immediate)
         {
             _location = location;
             _previousLocation = location;
+            _sceneKey = string.Empty;
+            _previousSceneKey = string.Empty;
             _transition = 1f;
             QueueRedraw();
             return;
         }
 
-        if (_location == location)
+        if (_location == location && string.IsNullOrEmpty(_sceneKey))
         {
             return;
         }
 
         _previousLocation = _location;
+        _previousSceneKey = _sceneKey;
         _location = location;
+        _sceneKey = string.Empty;
         _transition = 0f;
         QueueRedraw();
     }
@@ -67,12 +106,65 @@ public partial class StageCanvas : Control
 
         if (_transition < 1f)
         {
-            DrawLocation(_previousLocation, size, 1f);
-            DrawLocation(_location, size, _transition);
+            DrawScene(_previousSceneKey, _previousLocation, size, 1f);
+            DrawScene(_sceneKey, _location, size, _transition);
+            return;
         }
-        else
+
+        DrawScene(_sceneKey, _location, size, 1f);
+    }
+
+    private void DrawScene(string sceneKey, DramaLocation location, Vector2 size, float alpha)
+    {
+        var key = string.IsNullOrEmpty(sceneKey) ? DefaultSceneFor(location) : sceneKey;
+        if (ArtCatalog.Scene(key) is { } texture)
         {
-            DrawLocation(_location, size, 1f);
+            DrawTextureRect(texture, new Rect2(Vector2.Zero, size), tile: false, new Color(1f, 1f, 1f, alpha));
+            DrawAtmosphere(key, size, alpha);
+            return;
+        }
+
+        DrawLocation(location, size, alpha);
+    }
+
+    private static string DefaultSceneFor(DramaLocation location) => location switch {
+        DramaLocation.Classroom => "classroom_day",
+        DramaLocation.LivingRoom => "livingroom_table_night",
+        DramaLocation.BedroomNight => "child_bedroom_desk_night",
+        _ => "teachers_office_night",
+    };
+
+    private void DrawAtmosphere(string sceneKey, Vector2 size, float alpha)
+    {
+        if (ArtCatalog.Vfx(ArtCatalog.VignetteFor(sceneKey)) is { } vignette)
+        {
+            DrawTextureRect(vignette, new Rect2(Vector2.Zero, size), tile: false, new Color(1f, 1f, 1f, alpha * 0.45f));
+        }
+
+        if (ArtCatalog.FluorescentFor(sceneKey) is { } fluorescent && ArtCatalog.Vfx(fluorescent) is { } tint)
+        {
+            DrawTextureRect(tint, new Rect2(Vector2.Zero, size), tile: false, new Color(1f, 1f, 1f, alpha * 0.10f));
+        }
+
+        if (ArtCatalog.AmbienceFor(sceneKey) is not { } ambience || ArtCatalog.Vfx(ambience) is not { } particle)
+        {
+            return;
+        }
+
+        var speed = ambience switch {
+            "particle_rain" => new Vector2(-46f, 220f),
+            "particle_snow" => new Vector2(16f, 48f),
+            _ => new Vector2(10f, -8f),
+        };
+        var spreadX = size.X + 160f;
+        var spreadY = size.Y + 160f;
+        for (var index = 0; index < 10; index++)
+        {
+            var x = ((index * 197f + (float)_elapsed * speed.X) % spreadX + spreadX) % spreadX - 80f;
+            var y = ((index * 131f + (float)_elapsed * speed.Y) % spreadY + spreadY) % spreadY - 80f;
+            var scale = ambience == "particle_snow" ? 1.1f : 1.0f;
+            DrawTextureRect(particle, new Rect2(x, y, 128f * scale, 128f * scale), tile: false,
+                new Color(1f, 1f, 1f, alpha * (ambience == "particle_dust" ? 0.18f : 0.32f)));
         }
     }
 

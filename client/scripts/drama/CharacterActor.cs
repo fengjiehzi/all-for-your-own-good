@@ -1,18 +1,25 @@
+using AFYG.Client.Art;
 using AFYG.Client.Visual;
+using AFYG.GameCore.Contracts;
 using Godot;
 
 namespace AFYG.Client.Drama;
 
 /// <summary>
 /// 手绘纸感半身人物立绘控件：
-/// 依据 <see cref="ActorId"/> 与 <see cref="ActorMood"/> 实时绘制三位主角的轮廓、服装特征与五官神态，
-/// 并提供说话提亮/微放大、非说话退暗与柔和呼吸动画。
+/// 优先使用 <c>res://art/characters</c> 的 1024×1400 正式立绘与 blink / 口型透明叠图，
+/// 并提供说话提亮/微放大、非说话退暗、眨眼、口型与柔和呼吸动画。
+/// 素材缺失时才回退到过程化轮廓绘制。
 /// </summary>
 public partial class CharacterActor : Control
 {
     private ActorId _actor = ActorId.None;
 
     private ActorMood _mood = ActorMood.Calm;
+
+    private NodeId _round = NodeId.R1;
+
+    private bool _echo;
 
     private bool _isSpeaking;
 
@@ -31,6 +38,9 @@ public partial class CharacterActor : Control
     private float _dragOffsetRight;
 
     public ActorId Actor => _actor;
+
+    /// <summary>当前使用的回合（决定年龄段与服装差分）。</summary>
+    public NodeId Round => _round;
 
     /// <summary>是否允许在场景内拖动站位、双击切换神态。</summary>
     public bool Draggable { get; set; }
@@ -115,12 +125,17 @@ public partial class CharacterActor : Control
         QueueRedraw();
     }
 
-    /// <summary>更新当前角色、神态与是否正在发言。</summary>
-    public void Configure(ActorId actor, ActorMood mood, bool isSpeaking, bool immediate = false)
+    /// <summary>更新当前角色、神态与是否正在发言；<paramref name="round"/> 决定年龄段与服装。</summary>
+    public void Configure(ActorId actor, ActorMood mood, bool isSpeaking, bool immediate = false, NodeId? round = null, bool echo = false)
     {
         _actor = actor;
         _mood = mood;
         _isSpeaking = isSpeaking;
+        _echo = echo;
+        if (round is { } value)
+        {
+            _round = value;
+        }
 
         if (immediate)
         {
@@ -151,6 +166,12 @@ public partial class CharacterActor : Control
         var alpha = _visibilityWeight;
         var breath = Mathf.Sin((float)_elapsed * 1.9f + (int)_actor * 1.3f) * 2.5f;
 
+        if (ArtCatalog.Character(_actor, _round, _mood, _echo) is { } texture)
+        {
+            DrawSprite(texture, w, h, scale, brightness, alpha, breath);
+            return;
+        }
+
         var cx = w * 0.5f;
         var baseY = h;
         var unit = Math.Min(w * 0.9f, h) * scale;
@@ -169,6 +190,39 @@ public partial class CharacterActor : Control
                 DrawTeacher(cx, baseY + breath, unit, Shade);
                 break;
         }
+    }
+
+    // 正式立绘：等比缩放、底边对齐；眨眼与口型是同一 1024×1400 画布的透明叠图，按同一矩形叠放即可对齐
+    private void DrawSprite(Texture2D texture, float w, float h, float scale, float brightness, float alpha, float breath)
+    {
+        var aspect = texture.GetWidth() / (float)texture.GetHeight();
+        var targetHeight = Math.Min(h, w / aspect) * scale;
+        var targetWidth = targetHeight * aspect;
+        var rect = new Rect2((w - targetWidth) * 0.5f, h - targetHeight + breath, targetWidth, targetHeight);
+        var tint = new Color(brightness, brightness, brightness, alpha);
+
+        DrawTextureRect(texture, rect, tile: false, tint);
+
+        if (ArtCatalog.Motion(_actor, _round, "blink", _echo) is { } blink && IsBlinking())
+        {
+            DrawTextureRect(blink, rect, tile: false, tint);
+        }
+
+        // 口型叠图以平静版为定位基准，只在 Calm 神态上叠加，避免和紧绷 / 受伤五官打架
+        if (_isSpeaking && _mood == ActorMood.Calm)
+        {
+            var motion = (int)(_elapsed / 0.11) % 2 == 0 ? "mouth_a" : "mouth_b";
+            if (ArtCatalog.Motion(_actor, _round, motion, _echo) is { } mouth)
+            {
+                DrawTextureRect(mouth, rect, tile: false, tint);
+            }
+        }
+    }
+
+    private bool IsBlinking()
+    {
+        var period = 4.2 + (int)_actor * 0.7;
+        return _elapsed % period < 0.13;
     }
 
     private void DrawChild(float cx, float baseY, float u, Func<Color, Color> shade)

@@ -1,4 +1,5 @@
 using AFYG.Client.App;
+using AFYG.Client.Art;
 using AFYG.Client.Drama;
 using AFYG.Client.Game;
 using AFYG.Client.Screens;
@@ -76,7 +77,9 @@ public partial class SmokeTest : Node
         await GoToAsync(Route.DramaPrototype, typeof(DramaStageScreen));
         await GoToAsync(Route.Settings, typeof(SettingsScreen));
         await GoToAsync(Route.Lobby, typeof(LobbyScreen));
+        await GoToAsync(Route.ArtGallery, typeof(ArtGalleryScreen));
 
+        VerifyArtAssets();
         VerifyDramaScriptAllRoles();
 
         foreach (var role in new[] { Role.Parent, Role.Child, Role.Teacher })
@@ -197,6 +200,33 @@ public partial class SmokeTest : Node
         }
 
         Check(leaks == 0, "剧情模式 · 三视角裁剪视图零泄露");
+    }
+
+    // 美术接入验收：清单中的 574 张 PNG 全部存在，并抽样加载每个类别
+    private void VerifyArtAssets()
+    {
+        Check(ArtManifest.All.Count == 574, $"美术素材 · 清单收录 574 张 PNG（实际 {ArtManifest.All.Count}）");
+        var missing = ArtManifest.All.Where(path => !ArtCatalog.Has(path)).ToList();
+        Check(missing.Count == 0, $"美术素材 · 全部 PNG 可被 Godot 解析（缺失 {missing.Count}）");
+        if (missing.Count > 0)
+        {
+            _failures.Add($"缺失素材：{string.Join(", ", missing.Take(10))}");
+        }
+
+        Check(ArtCatalog.Character(ActorId.Child, NodeId.R1, ActorMood.Calm) is not null, "美术素材 · 角色立绘可加载");
+        Check(ArtCatalog.Motion(ActorId.Child, NodeId.R1, "blink") is not null, "美术素材 · 眨眼叠层可加载");
+        Check(ArtCatalog.Portrait(ActorId.Child, NodeId.R13) is not null, "美术素材 · 角色胸像可加载");
+        Check(ArtCatalog.Scene("classroom_dusk") is not null, "美术素材 · 场景背景可加载");
+        Check(ArtCatalog.Prop("report_card") is not null, "美术素材 · 道具可加载");
+        Check(ArtCatalog.ActionCard("ACT-C01") is not null, "美术素材 · 行动牌可加载");
+        Check(ArtCatalog.ScriptCard("CARD_ATK_01") is not null, "美术素材 · 话术卡可加载");
+        Check(ArtCatalog.CardTemplate("script_ATK_base") is not null, "美术素材 · 卡牌底版可加载");
+        Check(ArtCatalog.Event("R4") is not null && ArtCatalog.Event("EVT-24") is not null, "美术素材 · 回合与随机事件插画可加载");
+        Check(ArtCatalog.Ending(EndingId.END_1) is not null && ArtCatalog.Echo(Role.Child, 1) is not null, "美术素材 · 结局与回响卡可加载");
+        Check(ArtCatalog.ChapterTitle(NodeId.R4) is not null, "美术素材 · 章节标题可加载");
+        Check(ArtCatalog.Panel("dialogue_normal") is not null && ArtCatalog.Icon("stat_san") is not null, "美术素材 · UI 面板与图标可加载");
+        Check(ArtCatalog.RankBadge("S") is not null && ArtCatalog.Sticker("warm") is not null, "美术素材 · 徽章与贴纸可加载");
+        Check(ArtCatalog.Vfx("redpen_01") is not null && ArtCatalog.Transition("page_turn", 11) is not null, "美术素材 · VFX 与转场帧可加载");
     }
 
     private void VerifyDramaScriptAllRoles()

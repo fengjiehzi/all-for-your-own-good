@@ -1,3 +1,4 @@
+using AFYG.Client.Art;
 using AFYG.Client.Visual;
 using Godot;
 
@@ -21,7 +22,12 @@ public static class UiKit
     public static HBoxContainer Row(int separation = 12) => Create<HBoxContainer>(separation);
 
     /// <summary>铺满父节点的纸面底色。</summary>
-    public static ColorRect PaperBackdrop() => new() { Color = Palette.Paper, MouseFilter = Control.MouseFilterEnum.Ignore };
+    public static ColorRect PaperBackdrop()
+    {
+        var rect = new ColorRect { Color = Palette.Paper, MouseFilter = Control.MouseFilterEnum.Ignore };
+        rect.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        return rect;
+    }
 
     /// <summary>文本。字号自动钳位不低于 <see cref="UiTheme.MinFontSize"/>，确保 720p 等效 &gt;= 13px。</summary>
     public static Label Label(string text, int fontSize, Color? color = null)
@@ -67,7 +73,8 @@ public static class UiKit
     /// <summary>一行指标：<c>代号　名称　数值</c>，返回数值标签以便刷新。小号警示红字统一用高对比度 <see cref="Palette.RedDeep"/>。</summary>
     public static Label StatLine(Control parent, string code, string name)
     {
-        var row = Row(10);
+        var row = Row(8);
+        ArtUi.AddImage(row, ArtCatalog.Icon(ArtCatalog.StatIcon(code)), new Vector2(24, 24));
         row.AddChild(Label(code, UiTheme.BodyFontSize, Palette.RedDeep));
         row.AddChild(Label(name, UiTheme.BodyFontSize));
         var value = Label(string.Empty, UiTheme.BodyFontSize, Palette.Ink);

@@ -1,3 +1,4 @@
+using AFYG.Client.Art;
 using Godot;
 
 namespace AFYG.Client.Visual;
@@ -58,14 +59,14 @@ public static class UiTheme
         // 禁用态文字使用高对比度深棕灰，避免 Kraft(#C8BEA8) 在纸面上仅 1.57:1
         theme.SetColor("font_disabled_color", "Button", Palette.Walnut);
         theme.SetFontSize("font_size", "Button", ButtonFontSize);
-        theme.SetStylebox("normal", "Button", Box(Palette.Paper, Palette.Kraft));
-        theme.SetStylebox("hover", "Button", Box(Palette.RedDocument, Palette.RedDeep));
-        theme.SetStylebox("pressed", "Button", Box(Palette.PaperShadow, Palette.RedDeep));
-        theme.SetStylebox("disabled", "Button", Box(Palette.PaperShadow, Palette.Kraft));
+        theme.SetStylebox("normal", "Button", (StyleBox?)ArtUi.Box("button_normal", contentH: 18, contentV: 8) ?? Box(Palette.Paper, Palette.Kraft));
+        theme.SetStylebox("hover", "Button", (StyleBox?)ArtUi.Box("button_hover", contentH: 18, contentV: 8) ?? Box(Palette.RedDocument, Palette.RedDeep));
+        theme.SetStylebox("pressed", "Button", (StyleBox?)ArtUi.Box("button_pressed", contentH: 18, contentV: 8) ?? Box(Palette.PaperShadow, Palette.RedDeep));
+        theme.SetStylebox("disabled", "Button", (StyleBox?)ArtUi.Box("button_disabled", contentH: 18, contentV: 8) ?? Box(Palette.PaperShadow, Palette.Kraft));
         theme.SetStylebox("focus", "Button", new StyleBoxEmpty());
 
-        theme.SetStylebox("panel", "PanelContainer", Box(Palette.Paper, Palette.Kraft));
-        theme.SetStylebox("panel", "Panel", Box(Palette.PaperShadow, Palette.PaperShadow));
+        theme.SetStylebox("panel", "PanelContainer", (StyleBox?)ArtUi.Box("option_panel_normal", patch: 16, contentH: 16, contentV: 12) ?? Box(Palette.Paper, Palette.Kraft));
+        theme.SetStylebox("panel", "Panel", (StyleBox?)ArtUi.Box("option_panel_normal", patch: 16, contentH: 16, contentV: 12) ?? Box(Palette.PaperShadow, Palette.PaperShadow));
 
         foreach (var type in new[] { "CheckBox", "CheckButton", "OptionButton", "HSlider", "Label" })
         {

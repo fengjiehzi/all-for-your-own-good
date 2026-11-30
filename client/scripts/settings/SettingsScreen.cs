@@ -1,4 +1,5 @@
 using AFYG.Client.App;
+using AFYG.Client.Art;
 using AFYG.Client.Audio;
 using AFYG.Client.Ui;
 using AFYG.Client.Visual;
@@ -63,13 +64,22 @@ public partial class SettingsScreen : Control
 
     private void AddToggle(Control parent, string text, bool initialValue, Action<bool> assign)
     {
+        var row = UiKit.Row(8);
+        var icon = ArtUi.AddImage(row, ArtCatalog.UiImage(initialValue ? "ui_accessibility_toggle_on" : "ui_accessibility_toggle_off"), new Vector2(24, 24));
+
         var check = new CheckBox { Text = text, ButtonPressed = initialValue };
         check.Toggled += pressed =>
         {
+            if (icon is not null)
+            {
+                icon.Texture = ArtCatalog.UiImage(pressed ? "ui_accessibility_toggle_on" : "ui_accessibility_toggle_off");
+            }
+
             assign(pressed);
             Save();
         };
-        parent.AddChild(check);
+        row.AddChild(check);
+        parent.AddChild(row);
     }
 
     private void AddSlider(Control parent, string text, float valueDb, Action<float> assign)

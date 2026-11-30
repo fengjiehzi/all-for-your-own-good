@@ -1,5 +1,6 @@
 using System.Text;
 using AFYG.Client.App;
+using AFYG.Client.Art;
 using AFYG.Client.Audio;
 using AFYG.Client.Session;
 using AFYG.Client.Ui;
@@ -7,6 +8,7 @@ using AFYG.Client.Visual;
 using AFYG.GameCore.Authority;
 using AFYG.GameCore.Config;
 using AFYG.GameCore.Contracts;
+using AFYG.GameCore.Endings;
 using AFYG.GameCore.Projection;
 using Godot;
 using AppHost = AFYG.Client.App.App;
@@ -49,21 +51,47 @@ public partial class StoryStageScreen : Control
 
     private StageCanvas _stageCanvas = null!;
 
+    private StageVfxLayer _stageVfx = null!;
+
+    private StageTransition _transition = null!;
+
+    private TextureRect? _chapterOverlay;
+
     private Control _stageRoot = null!;
 
     private Label _sceneLabel = null!;
 
+    private TextureRect? _eventRibbon;
+
+    private TextureRect? _phaseIcon;
+
     private Label _phaseLabel = null!;
+
+    private TextureRect? _timerIcon;
 
     private Label _timerLabel = null!;
 
+    private TextureRect? _filterIcon;
+
     private Label _biasLabel = null!;
+
+    private TextureRect? _managedIcon;
+
+    private TextureRect? _chorusIcon;
+
+    private TextureRect? _chorusSticker;
 
     private Label _chorusLabel = null!;
 
     private HBoxContainer _statsRow = null!;
 
     private PanelContainer _propCard = null!;
+
+    private TextureRect? _propArt;
+
+    private TextureRect? _propMark;
+
+    private TextureRect? _propStamp;
 
     private Label _propTitleLabel = null!;
 
@@ -85,7 +113,15 @@ public partial class StoryStageScreen : Control
 
     private Button _readyButton = null!;
 
-    private PanelContainer _endingOverlay = null!;
+    private Control _endingOverlay = null!;
+
+    private TextureRect? _endingBackdrop;
+
+    private TextureRect? _endingRank;
+
+    private TextureRect? _endingStamp;
+
+    private HBoxContainer _echoRow = null!;
 
     private Label _endingTitleLabel = null!;
 
@@ -105,11 +141,19 @@ public partial class StoryStageScreen : Control
 
     private DramaLocation? _lastLocation;
 
+    private string _lastSceneKey = string.Empty;
+
     private string _sceneKey = string.Empty;
 
     private string _usedChoiceKey = string.Empty;
 
     private string _companionKey = string.Empty;
+
+    private NodeId _lastRound = NodeId.R0;
+
+    private double _chapterClock;
+
+    private bool _captureStory;
 
     private int _visibleChars;
 
@@ -151,9 +195,10 @@ public partial class StoryStageScreen : Control
         _viewRole = _humanRole;
 
         _session.ViewChanged += OnViewChanged;
+        _captureStory = OS.GetCmdlineUserArgs().Contains("--capture-story");
         BindCurrent(immediate: true);
 
-        if (OS.GetCmdlineUserArgs().Contains("--capture-story"))
+        if (_captureStory)
         {
             _ = RunCaptureAsync();
         }
@@ -163,6 +208,17 @@ public partial class StoryStageScreen : Control
 
     public override void _Process(double delta)
     {
+        if (_chapterOverlay is { Visible: true })
+        {
+            _chapterClock += delta;
+            var alpha = Mathf.Clamp(1f - (float)((_chapterClock - 1.1) / 0.5), 0f, 1f);
+            _chapterOverlay.Modulate = new Color(1f, 1f, 1f, alpha);
+            if (alpha <= 0f)
+            {
+                _chapterOverlay.Visible = false;
+            }
+        }
+
         if (_ended || _endingOverlay.Visible)
         {
             return;
@@ -235,6 +291,14 @@ public partial class StoryStageScreen : Control
         _sceneKey = string.Empty;
         _usedChoiceKey = string.Empty;
         _companionKey = string.Empty;
+        _lastSceneKey = string.Empty;
+        _lastLocation = null;
+        _lastRound = NodeId.R0;
+        if (_chapterOverlay is not null)
+        {
+            _chapterOverlay.Visible = false;
+        }
+
         _chorusLines.Clear();
         _ended = false;
         _epilogue = false;
@@ -260,11 +324,28 @@ public partial class StoryStageScreen : Control
         UiKit.FillParent(_stageCanvas);
         _stageRoot.AddChild(_stageCanvas);
 
+        _stageVfx = new StageVfxLayer();
+        UiKit.FillParent(_stageVfx);
+        _stageRoot.AddChild(_stageVfx);
+
+        _chapterOverlay = new TextureRect {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        UiKit.FillParent(_chapterOverlay);
+        _stageRoot.AddChild(_chapterOverlay);
+
         BuildActors();
         BuildPropCard();
         BuildChoicesLayer();
         BuildDialogueBox();
         BuildEndingOverlay();
+
+        _transition = new StageTransition();
+        UiKit.FillParent(_transition);
+        _stageRoot.AddChild(_transition);
     }
 
     private Control BuildTopBar()
@@ -283,17 +364,29 @@ public partial class StoryStageScreen : Control
         _sceneLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         topRow.AddChild(_sceneLabel);
 
+        _phaseIcon = ArtUi.AddImage(topRow, ArtCatalog.Icon("phase_notice"), new Vector2(28, 28));
         _phaseLabel = UiKit.Label(string.Empty, UiTheme.CaptionFontSize, Palette.RedDeep);
         _phaseLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         topRow.AddChild(_phaseLabel);
 
+        _timerIcon = ArtUi.AddImage(topRow, ArtCatalog.Vfx("countdown_ring"), new Vector2(30, 30));
         _timerLabel = UiKit.Label(string.Empty, UiTheme.HeadingFontSize, Palette.RedDeep);
         _timerLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         topRow.AddChild(_timerLabel);
 
+        _filterIcon = ArtUi.AddImage(topRow, ArtCatalog.Icon("status_filter_l0"), new Vector2(24, 24));
         _biasLabel = UiKit.Label(string.Empty, UiTheme.CaptionFontSize, Palette.Walnut);
         _biasLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         topRow.AddChild(_biasLabel);
+
+        _eventRibbon = new TextureRect {
+            CustomMinimumSize = new Vector2(132, 74),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        topRow.AddChild(_eventRibbon);
 
         var bottomRow = UiKit.Row(12);
         column.AddChild(bottomRow);
@@ -301,10 +394,18 @@ public partial class StoryStageScreen : Control
         foreach (var (role, text) in new[] { (Role.Child, "孩子视角"), (Role.Parent, "家长视角"), (Role.Teacher, "老师视角") })
         {
             var button = MakeCompactButton(text);
+            var actor = role switch {
+                Role.Child => ActorId.Child,
+                Role.Parent => ActorId.Parent,
+                _ => ActorId.Teacher,
+            };
+            ArtUi.AddButtonIcon(button, ArtCatalog.Portrait(actor, NodeId.R1), 30);
             button.Pressed += () => SwitchPerspective(role);
             bottomRow.AddChild(button);
             _roleButtons[role] = button;
         }
+
+        _managedIcon = ArtUi.AddImage(bottomRow, ArtCatalog.Icon("solo_managed"), new Vector2(26, 26));
 
         _statsRow = UiKit.Row(10);
         _statsRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -367,13 +468,51 @@ public partial class StoryStageScreen : Control
             MouseFilter = MouseFilterEnum.Ignore,
         };
         _propCard.AddThemeStyleboxOverride("panel", MakeBox(new Color(0.99f, 0.96f, 0.94f, 0.95f), Palette.RedPen, 2, 18, 8));
+        ArtUi.ApplyPanel(_propCard, "prop_panel_normal", patch: 18, contentH: 22, contentV: 12);
+
+        var row = UiKit.Row(12);
+        _propArt = new TextureRect {
+            CustomMinimumSize = new Vector2(92, 92),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        row.AddChild(_propArt);
 
         var column = UiKit.Column(4);
+        column.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _propTitleLabel = UiKit.Label(string.Empty, UiTheme.BodyFontSize, Palette.RedDeep);
         _propBodyLabel = UiKit.Body(string.Empty);
         column.AddChild(_propTitleLabel);
         column.AddChild(_propBodyLabel);
-        _propCard.AddChild(column);
+        row.AddChild(column);
+        _propCard.AddChild(row);
+
+        _propMark = new TextureRect {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            AnchorLeft = 0.72f,
+            AnchorRight = 0.98f,
+            AnchorTop = -0.04f,
+            AnchorBottom = 0.26f,
+            Modulate = new Color(1f, 1f, 1f, 0.35f),
+        };
+        _propCard.AddChild(_propMark);
+
+        _propStamp = new TextureRect {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            AnchorLeft = 0.84f,
+            AnchorRight = 0.99f,
+            AnchorTop = 0.62f,
+            AnchorBottom = 0.98f,
+            Visible = false,
+            Modulate = new Color(1f, 0.92f, 0.9f, 0.85f),
+        };
+        _propCard.AddChild(_propStamp);
         _stageRoot.AddChild(_propCard);
     }
 
@@ -408,6 +547,7 @@ public partial class StoryStageScreen : Control
             MouseFilter = MouseFilterEnum.Stop,
         };
         panel.AddThemeStyleboxOverride("panel", MakeBox(new Color(0.96f, 0.94f, 0.89f, 0.96f), Palette.Walnut, 2, 28, 14));
+        ArtUi.ApplyPanel(panel, "dialogue_normal", patch: 16, contentH: 30, contentV: 16);
 
         var column = UiKit.Column(8);
         panel.AddChild(column);
@@ -419,10 +559,16 @@ public partial class StoryStageScreen : Control
         _speakerBadge.AddChild(_speakerLabel);
         headerRow.AddChild(_speakerBadge);
 
+        _chorusIcon = ArtUi.AddImage(headerRow, ArtCatalog.Vfx("message_typing"), new Vector2(24, 24));
+        var chorusBar = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        ArtUi.ApplyPanel(chorusBar, "solo_recent_line", patch: 12, contentH: 12, contentV: 4);
         _chorusLabel = UiKit.Label("拖动立绘可调整站位 · 双击立绘可切换神态", UiTheme.CaptionFontSize, Palette.Walnut);
         _chorusLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _chorusLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        headerRow.AddChild(_chorusLabel);
+        chorusBar.AddChild(_chorusLabel);
+        headerRow.AddChild(chorusBar);
+
+        _chorusSticker = ArtUi.AddImage(headerRow, ArtCatalog.Sticker("listen"), new Vector2(34, 34), keepAspect: false);
         column.AddChild(headerRow);
 
         _lineLabel = new RichTextLabel {
@@ -458,31 +604,71 @@ public partial class StoryStageScreen : Control
 
     private void BuildEndingOverlay()
     {
-        _endingOverlay = new PanelContainer {
+        _endingOverlay = new Control {
             Visible = false,
             MouseFilter = MouseFilterEnum.Stop,
         };
         UiKit.FillParent(_endingOverlay);
-        _endingOverlay.AddThemeStyleboxOverride("panel", MakeBox(new Color(0.14f, 0.13f, 0.12f, 0.72f), Palette.Night, 0, 140, 56));
+
+        var dim = new ColorRect { Color = new Color(0.10f, 0.10f, 0.11f, 0.58f), MouseFilter = MouseFilterEnum.Ignore };
+        UiKit.FillParent(dim);
+        _endingOverlay.AddChild(dim);
+
+        _endingBackdrop = new TextureRect {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Modulate = new Color(1f, 1f, 1f, 0.85f),
+        };
+        UiKit.FillParent(_endingBackdrop);
+        _endingOverlay.AddChild(_endingBackdrop);
+
+        var center = new CenterContainer();
+        UiKit.FillParent(center);
+        _endingOverlay.AddChild(center);
 
         var card = new PanelContainer();
+        card.CustomMinimumSize = new Vector2(820, 0);
         card.AddThemeStyleboxOverride("panel", MakeBox(Palette.Paper, Palette.Walnut, 2, 32, 26));
-        _endingOverlay.AddChild(card);
+        ArtUi.ApplyPanel(card, "review_panel_normal", patch: 18, contentH: 36, contentV: 26);
+        center.AddChild(card);
+
+        // 复盘面板贴图中心是半透明的，先垫一层不透明纸面，避免结局图透上来影响阅读
+        var paper = new ColorRect { Color = new Color(0.96f, 0.94f, 0.89f, 0.97f), MouseFilter = MouseFilterEnum.Ignore };
+        card.AddChild(paper);
 
         var column = UiKit.Column(16);
         card.AddChild(column);
 
+        var titleRow = UiKit.Row(12);
         _endingTitleLabel = UiKit.Label("R1–R12 已演完", UiTheme.HeadingFontSize, Palette.Ink);
-        column.AddChild(_endingTitleLabel);
+        _endingTitleLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        titleRow.AddChild(_endingTitleLabel);
+        _endingRank = new TextureRect {
+            CustomMinimumSize = new Vector2(64, 64),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        titleRow.AddChild(_endingRank);
+        _endingStamp = ArtUi.AddImage(titleRow, ArtCatalog.Vfx("stamp_ending"), new Vector2(64, 64));
+        column.AddChild(titleRow);
+
         _endingLabel = UiKit.Body(string.Empty);
         _endingLabel.AddThemeColorOverride("font_color", Palette.RedDeep);
         column.AddChild(_endingLabel);
         column.AddChild(UiKit.Body("剥除滤镜的真相时间轴此时才会解锁：三个人在同一回合里，各自承受的不是同一件事。"));
 
+        _echoRow = UiKit.Row(10);
+        _echoRow.Alignment = BoxContainer.AlignmentMode.Center;
+        column.AddChild(_echoRow);
+
         _endingActions = UiKit.Row(12);
         column.AddChild(_endingActions);
 
         _reviewButton = UiKit.Button("查看真相复盘");
+        ArtUi.AddButtonIcon(_reviewButton, ArtCatalog.Panel("review_timeline_node"), 24);
         _reviewButton.Pressed += () => AppHost.Instance.Router.GoTo(Route.TruthReview);
         _endingActions.AddChild(_reviewButton);
 
@@ -629,14 +815,64 @@ public partial class StoryStageScreen : Control
         _chorusLabel.Text = _chorusLines.Count == 0
             ? "拖动立绘可调整站位 · 双击立绘可切换神态"
             : string.Join("　｜　", _chorusLines);
+
+        if (_chorusIcon is not null)
+        {
+            _chorusIcon.Texture = ArtCatalog.Vfx(_chorusLines.Count == 0 ? "message_typing" : "message_unread");
+        }
+
+        if (_chorusSticker is not null)
+        {
+            _chorusSticker.Texture = ArtCatalog.Sticker(StickerFor(_session.View?.Round ?? NodeId.R1));
+        }
     }
+
+    private static string StickerFor(NodeId round) => round switch {
+        NodeId.R1 => "listen",
+        NodeId.R2 => "tense",
+        NodeId.R3 => "thinking",
+        NodeId.R4 => "sad",
+        NodeId.R5 => "tired",
+        NodeId.R6 => "wait",
+        NodeId.R7 => "surprised",
+        NodeId.R8 => "thanks",
+        NodeId.R9 => "breathe",
+        NodeId.R10 => "okay",
+        NodeId.R11 => "apology",
+        _ => "warm",
+    };
+
+    private static Texture2D? ChoiceTexture(StageChoice choice) => choice.ArtKind switch {
+        StageChoiceArt.ActionCard => ArtCatalog.ActionCard(choice.ArtId ?? string.Empty),
+        StageChoiceArt.ScriptCard => ArtCatalog.ScriptCard(choice.ArtId ?? string.Empty),
+        StageChoiceArt.Event => ArtCatalog.Event(choice.ArtId ?? string.Empty),
+        _ => null,
+    };
 
     private void RenderScene(StageScene scene, ProjectedView view, ProjectedView humanView, bool immediate)
     {
-        if (_lastLocation != scene.Location)
+        var sceneChanged = _lastLocation != scene.Location || _lastSceneKey != scene.SceneKey;
+        if (sceneChanged)
         {
-            _stageCanvas.SetLocation(scene.Location, immediate || _lastLocation is null);
+            _stageCanvas.SetScene(scene.SceneKey, scene.Location, immediate);
+            if (!immediate)
+            {
+                _transition.Play(TransitionKindFor(scene.SceneKey));
+            }
+
             _lastLocation = scene.Location;
+            _lastSceneKey = scene.SceneKey;
+        }
+
+        if (_lastRound != view.Round)
+        {
+            _lastRound = view.Round;
+            ShowChapterTitle(view.Round);
+        }
+
+        if (_eventRibbon is not null && scene.EventArtId is { } eventId)
+        {
+            _eventRibbon.Texture = ArtCatalog.Event(eventId);
         }
 
         _sceneLabel.Text = $"{view.Round} · {view.Round.GetStandardName()}　｜　{scene.SceneTitle}";
@@ -678,6 +914,11 @@ public partial class StoryStageScreen : Control
             _phaseLabel.Text = view.Phase;
         }
 
+        if (_phaseIcon is not null)
+        {
+            _phaseIcon.Texture = ArtCatalog.Icon(ArtCatalog.PhaseIcon(view.Phase));
+        }
+
         _timerLabel.Text = view.PhaseEndsInSeconds is { } remaining ? $"剩余 {Math.Max(0, remaining):0}s" : "—";
         var stage = VisualStageOf(view);
         var biasName = view.BiasLevel switch {
@@ -686,8 +927,13 @@ public partial class StoryStageScreen : Control
             _ => "轻度滤镜",
         };
         _biasLabel.Text = $"认知滤镜 {biasName} · 视觉异化 Lv.{stage}";
+        if (_filterIcon is not null)
+        {
+            _filterIcon.Texture = ArtCatalog.Icon($"status_filter_l{stage}");
+        }
 
         RefreshStatsBar(view);
+        _stageVfx.SetStage(stage);
         _distortion.SetStage(stage);
         _audio.UpdatePsychologicalFilter(view);
     }
@@ -700,35 +946,38 @@ public partial class StoryStageScreen : Control
             child.QueueFree();
         }
 
-        foreach (var (name, value) in VisibleStatsOf(view))
+        foreach (var (code, name, value) in VisibleStatsOf(view))
         {
             var pill = new PanelContainer();
-            pill.AddThemeStyleboxOverride("panel", MakeBox(Palette.PaperShadow, Palette.Kraft, 1, 10, 4));
-            pill.AddChild(UiKit.Label($"{name} {value}", UiTheme.CaptionFontSize, Palette.Ink));
+            pill.AddThemeStyleboxOverride("panel", MakeBox(Palette.PaperShadow, Palette.Kraft, 1, 8, 3));
+            var row = UiKit.Row(4);
+            ArtUi.AddImage(row, ArtCatalog.Icon(ArtCatalog.StatIcon(code)), new Vector2(20, 20));
+            row.AddChild(UiKit.Label($"{name} {value}", UiTheme.CaptionFontSize, Palette.Ink));
+            pill.AddChild(row);
             _statsRow.AddChild(pill);
         }
     }
 
     // 只展示当前视角自身的指标；他方数值在视图类型层面就不存在
-    private static IReadOnlyList<(string Name, string Value)> VisibleStatsOf(ProjectedView view) => view switch {
+    private static IReadOnlyList<(string Code, string Name, string Value)> VisibleStatsOf(ProjectedView view) => view switch {
         ChildView child => [
-            ("心理防线", child.SelfState.San.ToString()),
-            ("自我认同", child.SelfState.Self.ToString()),
-            ("精力值", child.SelfState.Sta.ToString()),
-            ("亲子信任", child.SelfState.TrustP.ToString()),
-            ("师生信任", child.SelfState.TrustT.ToString()),
+            ("SAN", "心理防线", child.SelfState.San.ToString()),
+            ("SELF", "自我认同", child.SelfState.Self.ToString()),
+            ("STA", "精力值", child.SelfState.Sta.ToString()),
+            ("TRUST_P", "亲子信任", child.SelfState.TrustP.ToString()),
+            ("TRUST_T", "师生信任", child.SelfState.TrustT.ToString()),
         ],
         ParentView parent => [
-            ("家庭资金", $"{parent.SelfState.FundK:0}K"),
-            ("攀比焦虑", parent.SelfState.AnxP.ToString()),
-            ("愧疚共情", parent.SelfState.EmpP.ToString()),
-            ("外部压力", parent.SelfState.ExtP.ToString()),
+            ("FUND", "家庭资金", $"{parent.SelfState.FundK:0}K"),
+            ("ANX_P", "攀比焦虑", parent.SelfState.AnxP.ToString()),
+            ("EMP_P", "愧疚共情", parent.SelfState.EmpP.ToString()),
+            ("EXT_P", "外部压力", parent.SelfState.ExtP.ToString()),
         ],
         TeacherView teacher => [
-            ("教学绩效", teacher.SelfState.KpiT.ToString()),
-            ("职业倦怠", teacher.SelfState.BurnoutT.ToString()),
-            ("教育初心", teacher.SelfState.IdealT.ToString()),
-            ("关注配额", teacher.SelfState.AttnT.ToString()),
+            ("KPI_T", "教学绩效", teacher.SelfState.KpiT.ToString()),
+            ("BURNOUT_T", "职业倦怠", teacher.SelfState.BurnoutT.ToString()),
+            ("IDEAL_T", "教育初心", teacher.SelfState.IdealT.ToString()),
+            ("ATTN_T", "关注配额", teacher.SelfState.AttnT.ToString()),
         ],
         _ => [],
     };
@@ -742,19 +991,35 @@ public partial class StoryStageScreen : Control
 
     private void RefreshRoleButtons(Role active)
     {
+        var round = _session.View?.Round ?? NodeId.R1;
         foreach (var (role, button) in _roleButtons)
         {
             var isActive = role == active;
             button.Modulate = isActive ? Colors.White : new Color(1f, 1f, 1f, 0.72f);
             button.AddThemeColorOverride("font_color", isActive ? Palette.RedDeep : Palette.Ink);
+            var actor = role switch {
+                Role.Child => ActorId.Child,
+                Role.Parent => ActorId.Parent,
+                _ => ActorId.Teacher,
+            };
+            button.Icon = isActive
+                ? ArtCatalog.Portrait(actor, round)
+                : ArtCatalog.Icon(ArtCatalog.RoleIcon(role));
+        }
+
+        if (_managedIcon is not null)
+        {
+            _managedIcon.Visible = _storyMode;
         }
     }
 
     private void RefreshActors(StageScene scene, bool immediate)
     {
+        var round = _session.View?.Round ?? NodeId.R1;
+        var echo = round == NodeId.R13;
         foreach (var actor in _actorViews.Values)
         {
-            actor.Configure(ActorId.None, ActorMood.Calm, isSpeaking: false, immediate);
+            actor.Configure(ActorId.None, ActorMood.Calm, isSpeaking: false, immediate, round, echo);
         }
 
         // 独角戏且带选项时，把 Centre 让到左侧，避免选项面板遮住面部
@@ -766,7 +1031,7 @@ public partial class StoryStageScreen : Control
             var slot = soloCenter ? StageSlot.Left : placement.Slot;
             if (_actorViews.TryGetValue(slot, out var actor))
             {
-                actor.Configure(placement.Actor, placement.Mood, placement.IsSpeaking, immediate);
+                actor.Configure(placement.Actor, placement.Mood, placement.IsSpeaking, immediate, round, echo);
             }
         }
     }
@@ -782,6 +1047,19 @@ public partial class StoryStageScreen : Control
         _propTitleLabel.Text = prop.Title;
         _propBodyLabel.Text = prop.Body;
         _propCard.Visible = true;
+
+        if (_propArt is not null)
+        {
+            _propArt.Texture = ArtCatalog.Prop(scene.PropArtId) ?? ArtCatalog.Event(scene.EventArtId);
+            _propArt.Visible = _propArt.Texture is not null;
+        }
+
+        if (_propMark is not null)
+        {
+            var round = _session.View?.Round ?? NodeId.R1;
+            var index = ((int)round + (int)(_session.View?.Phase?.Length ?? 0)) % 8 + 1;
+            _propMark.Texture = ArtCatalog.Vfx($"paper_mark_{index:00}");
+        }
     }
 
     private void BuildChoiceButtons(StageScene scene)
@@ -803,6 +1081,14 @@ public partial class StoryStageScreen : Control
             button.AddThemeFontSizeOverride("font_size", UiTheme.BodyFontSize);
             button.AddThemeStyleboxOverride("normal", MakeBox(new Color(0.98f, 0.96f, 0.92f, 0.97f), Palette.Walnut, 2, 16, 10));
             button.AddThemeStyleboxOverride("hover", MakeBox(Palette.RedDocument, Palette.RedDeep, 2, 16, 10));
+            ArtUi.ApplyButton(button, "choice_normal", "choice_key", "choice_final");
+            if (ChoiceTexture(choice) is { } texture)
+            {
+                button.Icon = texture;
+                button.ExpandIcon = true;
+                button.AddThemeConstantOverride("icon_max_width", 56);
+            }
+
             button.Pressed += () => SubmitChoice(choice);
             _choicesBox.AddChild(button);
         }
@@ -816,9 +1102,15 @@ public partial class StoryStageScreen : Control
         _readyButton.Text = scene.ReadyText;
         _readyButton.Disabled = !canAct || humanView.IsReady;
         _readyButton.Modulate = _readyButton.Disabled ? new Color(1f, 1f, 1f, 0.55f) : Colors.White;
+        ArtUi.AddButtonIcon(_readyButton, ArtCatalog.Icon("status_ready"), 20);
 
         var choiceUsed = _usedChoiceKey == _sceneKey;
         var choicesBlocked = !canAct || humanView.IsReady || choiceUsed;
+        if (_propStamp is not null)
+        {
+            _propStamp.Texture = ArtCatalog.Vfx(humanView.IsReady ? "stamp_read" : "stamp_locked");
+            _propStamp.Visible = _propCard.Visible && (humanView.IsReady || choiceUsed);
+        }
         foreach (var child in _choicesBox.GetChildren())
         {
             if (child is Button button)
@@ -915,6 +1207,8 @@ public partial class StoryStageScreen : Control
         _choicesPanel.Visible = false;
         _hintLabel.Text = string.Empty;
         _epilogueActions.Visible = false;
+        _stageVfx.SetStage(0);
+        _distortion.SetStage(0);
 
         var sampleOnly = _session.IdleSeatsAutoReady;
         _endingTitleLabel.Text = sampleOnly ? "R4 样片 · 本回合结束" : "R1–R12 已演完";
@@ -922,6 +1216,17 @@ public partial class StoryStageScreen : Control
         _endingLabel.Text = sampleOnly
             ? $"权威端已进入 {view.Round} · {view.Round.GetStandardName()}。本样片只演 R4，可换视角重演。"
             : $"权威端已进入 {view.Round} · {view.Round.GetStandardName()}。";
+        if (_endingBackdrop is not null)
+        {
+            _endingBackdrop.Texture = ArtCatalog.Event(view.Round.ToString()) ?? ArtCatalog.Scene("admissions_desk_day");
+        }
+
+        if (_endingRank is not null)
+        {
+            _endingRank.Visible = false;
+        }
+
+        ClearChildren(_echoRow);
         _endingOverlay.Visible = true;
     }
 
@@ -931,6 +1236,15 @@ public partial class StoryStageScreen : Control
         _epilogue = true;
         _choicesPanel.Visible = false;
         _hintLabel.Text = string.Empty;
+        _sceneLabel.Text = "R13 · 终章 · 高考放榜与志愿博弈";
+        _biasLabel.Text = "认知滤镜已剥除";
+        if (_filterIcon is not null)
+        {
+            _filterIcon.Texture = ArtCatalog.Icon("status_filter_l0");
+        }
+
+        _stageVfx.SetStage(0);
+        _distortion.SetStage(0);
         _endingOverlay.Visible = true;
         UpdateEpilogue(view);
     }
@@ -944,6 +1258,26 @@ public partial class StoryStageScreen : Control
         _reviewButton.Visible = unlocked;
         _reviewButton.Disabled = !unlocked;
         _epilogueActions.Visible = !unlocked;
+
+        if (view.EpilogueSettlement is { } verdict)
+        {
+            if (_endingBackdrop is not null)
+            {
+                _endingBackdrop.Texture = ArtCatalog.Ending(verdict.EndingId);
+            }
+
+            if (_endingRank is not null)
+            {
+                _endingRank.Texture = ArtCatalog.RankBadge(verdict.EndingSpectrum.ToString());
+                _endingRank.Visible = true;
+            }
+
+            UpdateEchoRow(verdict);
+        }
+        else if (_endingBackdrop is not null)
+        {
+            _endingBackdrop.Texture = ArtCatalog.Scene("admissions_desk_day");
+        }
 
         foreach (var child in _epilogueActions.GetChildren())
         {
@@ -964,6 +1298,7 @@ public partial class StoryStageScreen : Control
             }
 
             var fastForward = UiKit.Button("快进结算", UiTheme.CaptionFontSize);
+            ArtUi.AddButtonIcon(fastForward, ArtCatalog.Icon("solo_fast_forward"), 20);
             fastForward.Pressed += FastForwardEpilogue;
             _epilogueActions.AddChild(fastForward);
         }
@@ -1000,6 +1335,68 @@ public partial class StoryStageScreen : Control
         if (_session.View is { } view)
         {
             UpdateEpilogue(view);
+        }
+    }
+
+    private void UpdateEchoRow(EndingVerdict verdict)
+    {
+        ClearChildren(_echoRow);
+        foreach (var role in new[] { Role.Child, Role.Parent, Role.Teacher })
+        {
+            var index = ArtCatalog.EchoIndex(role, verdict.EndingId, verdict);
+            var card = UiKit.Column(4);
+            card.Alignment = BoxContainer.AlignmentMode.Center;
+            var image = new TextureRect {
+                Texture = ArtCatalog.Echo(role, index),
+                CustomMinimumSize = new Vector2(196, 110),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            card.AddChild(image);
+            card.AddChild(UiKit.Label($"{RoleName(role)} · 十年后回响", UiTheme.CaptionFontSize, Palette.Walnut));
+            _echoRow.AddChild(card);
+        }
+
+        _echoRow.Visible = true;
+    }
+
+    private void ShowChapterTitle(NodeId round)
+    {
+        if (_chapterOverlay is null || _captureStory || ArtCatalog.ChapterTitle(round) is not { } title)
+        {
+            return;
+        }
+
+        _chapterOverlay.Texture = title;
+        _chapterOverlay.Modulate = Colors.White;
+        _chapterOverlay.Visible = true;
+        _chapterClock = 0;
+    }
+
+    private static string TransitionKindFor(string sceneKey)
+    {
+        if (sceneKey.Contains("night", StringComparison.Ordinal))
+        {
+            return "lights_out";
+        }
+
+        if (sceneKey.Contains("corridor", StringComparison.Ordinal))
+        {
+            return "corridor";
+        }
+
+        return sceneKey.Contains("rally", StringComparison.Ordinal) || sceneKey.Contains("banquet", StringComparison.Ordinal)
+            ? "time_passage"
+            : "page_turn";
+    }
+
+    private static void ClearChildren(Control control)
+    {
+        foreach (var child in control.GetChildren())
+        {
+            control.RemoveChild(child);
+            child.QueueFree();
         }
     }
 
