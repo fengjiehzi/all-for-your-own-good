@@ -63,15 +63,7 @@ public partial class DramaStageScreen : Control
 
     private Label _continueHint = null!;
 
-    private PanelContainer _overlayModal = null!;
-
-    private Label _modalTitleLabel = null!;
-
-    private Label _modalSummaryLabel = null!;
-
-    private VBoxContainer _modalListBox = null!;
-
-    private HBoxContainer _modalActionsRow = null!;
+    private ModalDialog _dialog = null!;
 
     private DistortionOverlay _distortion = null!;
 
@@ -122,7 +114,7 @@ public partial class DramaStageScreen : Control
 
     public override void _Process(double delta)
     {
-        if (_isCapturing || _overlayModal.Visible)
+        if (_isCapturing || _dialog.IsOpen)
         {
             return;
         }
@@ -137,11 +129,11 @@ public partial class DramaStageScreen : Control
             return;
         }
 
-        if (_overlayModal.Visible)
+        if (_dialog.IsOpen)
         {
             if (key.Keycode == Key.Escape)
             {
-                _overlayModal.Visible = false;
+                _dialog.Close();
                 GetViewport().SetInputAsHandled();
             }
 
@@ -221,19 +213,19 @@ public partial class DramaStageScreen : Control
         roleRow.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         foreach (var (role, text) in new[] { (Role.Child, "孩子"), (Role.Parent, "家长"), (Role.Teacher, "老师") })
         {
-            var btn = MakeCompactButton(text);
+            var btn = UiKit.CompactButton(text);
             btn.Pressed += () => StartPerspective(role);
             roleRow.AddChild(btn);
             _roleButtons[role] = btn;
         }
         topRow.AddChild(roleRow);
 
-        var logBtn = MakeCompactButton("回看");
+        var logBtn = UiKit.CompactButton("回看");
         logBtn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         logBtn.Pressed += ShowHistoryModal;
         topRow.AddChild(logBtn);
 
-        var menuBtn = MakeCompactButton("主菜单");
+        var menuBtn = UiKit.CompactButton("主菜单");
         menuBtn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         menuBtn.Pressed += () => AppHost.Instance.Router.GoTo(Route.MainMenu);
         topRow.AddChild(menuBtn);
@@ -245,15 +237,6 @@ public partial class DramaStageScreen : Control
         outerCol.AddChild(_statsRow);
 
         return bar;
-    }
-
-    private static Button MakeCompactButton(string text)
-    {
-        var btn = UiKit.Button(text, UiTheme.CaptionFontSize);
-        btn.AddThemeStyleboxOverride("normal", MakeBox(Palette.Paper, Palette.Kraft, 1, 12, 3));
-        btn.AddThemeStyleboxOverride("hover", MakeBox(Palette.RedDocument, Palette.RedDeep, 1, 12, 3));
-        btn.AddThemeStyleboxOverride("pressed", MakeBox(Palette.PaperShadow, Palette.RedDeep, 1, 12, 3));
-        return btn;
     }
 
     private void BuildActorsOnStage()
@@ -314,7 +297,7 @@ public partial class DramaStageScreen : Control
         };
         _choicesPanel.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
 
-        _choicesBox = UiKit.Column(10);
+        _choicesBox = UiKit.Column(12);
         _choicesBox.Alignment = BoxContainer.AlignmentMode.End;
         _choicesPanel.AddChild(_choicesBox);
         _stageRoot.AddChild(_choicesPanel);
@@ -379,45 +362,16 @@ public partial class DramaStageScreen : Control
 
     private void BuildOverlayModal()
     {
-        _overlayModal = new PanelContainer {
-            Visible = false,
-            MouseFilter = MouseFilterEnum.Stop,
-        };
-        UiKit.FillParent(_overlayModal);
-        _overlayModal.AddThemeStyleboxOverride("panel", MakeBox(new Color(0.14f, 0.13f, 0.12f, 0.72f), Palette.Night, 0, 140, 56));
-
-        var card = new PanelContainer {
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            SizeFlagsVertical = SizeFlags.ExpandFill,
-        };
-        card.AddThemeStyleboxOverride("panel", MakeBox(Palette.Paper, Palette.Walnut, 2, 32, 26));
-        _overlayModal.AddChild(card);
-
-        var col = UiKit.Column(14);
-        card.AddChild(col);
-
-        _modalTitleLabel = UiKit.Label(string.Empty, UiTheme.HeadingFontSize, Palette.Ink);
-        col.AddChild(_modalTitleLabel);
-
-        _modalSummaryLabel = UiKit.Body(string.Empty);
-        _modalSummaryLabel.AddThemeColorOverride("font_color", Palette.RedDeep);
-        col.AddChild(_modalSummaryLabel);
-
-        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        _modalListBox = UiKit.Column(12);
-        _modalListBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        scroll.AddChild(_modalListBox);
-        col.AddChild(scroll);
-
-        _modalActionsRow = UiKit.Row(12);
-        col.AddChild(_modalActionsRow);
-
-        _stageRoot.AddChild(_overlayModal);
+        // 弹窗独立挂到高层 CanvasLayer：覆盖顶栏和视觉异化层，避免被舞台裁剪
+        var layer = new CanvasLayer { Name = "DialogLayer", Layer = 120 };
+        AddChild(layer);
+        _dialog = new ModalDialog { Name = "OverlayModal" };
+        layer.AddChild(_dialog);
     }
 
     private void StartPerspective(Role role, bool immediate = false)
     {
-        _overlayModal.Visible = false;
+        _dialog.Close();
         _lastLocation = null;
         _engine.StartRole(role);
         RefreshRoleSwitcher();
@@ -583,12 +537,7 @@ public partial class DramaStageScreen : Control
         {
             var index = i;
             var choice = choices[i];
-            var btn = new Button {
-                Text = $"[{i + 1} · {choice.StyleTag}]  {choice.Label}\n    {choice.SubHint}",
-                Alignment = HorizontalAlignment.Left,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            };
-            btn.AddThemeFontSizeOverride("font_size", UiTheme.BodyFontSize);
+            var btn = UiKit.ChoiceButton($"[{i + 1} · {choice.StyleTag}]  {choice.Label}\n    {choice.SubHint}");
             btn.AddThemeStyleboxOverride("normal", MakeBox(new Color(0.98f, 0.96f, 0.92f, 0.97f), Palette.Walnut, 2, 16, 10));
             btn.AddThemeStyleboxOverride("hover", MakeBox(Palette.RedDocument, Palette.RedDeep, 2, 16, 10));
             btn.Pressed += () => ChooseOption(index);
@@ -750,92 +699,81 @@ public partial class DramaStageScreen : Control
             summary: "演出中途仍遵守零泄露原则：仅复述你已亲自经历的对白与己方选择，真实动机对照将在幕末解锁。",
             revealTruth: false,
             includeRoleActions: false);
-        _overlayModal.Visible = true;
     }
 
-    private void ShowEpilogueModal()
+    private void ShowEpilogueModal(bool immediate = false)
     {
         PopulateModal(
             title: $"幕末余韵 · 剥除滤镜真相对照（{DramaSimEngine.ActorDisplayName(_engine.CurrentRole)}）",
             summary: _engine.GetEpilogueTruthSummary(),
             revealTruth: true,
-            includeRoleActions: true);
-        _overlayModal.Visible = true;
+            includeRoleActions: true,
+            immediate: immediate);
     }
 
-    private void PopulateModal(string title, string summary, bool revealTruth, bool includeRoleActions)
+    private void PopulateModal(
+        string title,
+        string summary,
+        bool revealTruth,
+        bool includeRoleActions,
+        bool immediate = false)
     {
-        _modalTitleLabel.Text = title;
-        _modalSummaryLabel.Text = summary;
+        _dialog.Open(
+            title,
+            summary,
+            body => PopulateReplayBody(body, revealTruth),
+            BuildModalActions(includeRoleActions),
+            animate: !immediate);
+    }
 
-        foreach (var child in _modalListBox.GetChildren())
-        {
-            _modalListBox.RemoveChild(child);
-            child.QueueFree();
-        }
-
+    private void PopulateReplayBody(VBoxContainer body, bool revealTruth)
+    {
         if (_engine.ReplayLogs.Count == 0)
         {
-            _modalListBox.AddChild(UiKit.Body("本幕刚刚开始，尚未留下抉择与失真转译记录。"));
+            body.AddChild(UiKit.Body("本幕刚刚开始，尚未留下抉择与失真转译记录。"));
+            return;
         }
-        else
+
+        foreach (var entry in _engine.ReplayLogs)
         {
-            foreach (var entry in _engine.ReplayLogs)
+            var card = new PanelContainer();
+            card.AddThemeStyleboxOverride("panel", MakeBox(Palette.PaperShadow, Palette.Kraft, 1, 16, 10));
+            var box = UiKit.Column(4);
+            box.AddChild(UiKit.Label($"{entry.SceneTitle}  ·  {entry.SpeakerName}  [{entry.ChoiceStyle}]",
+                UiTheme.CaptionFontSize, Palette.Walnut));
+            box.AddChild(UiKit.Body($"原话 / 动作：{entry.SpokenOrHeardLine}"));
+            if (!string.IsNullOrEmpty(entry.RedPenHeard))
             {
-                var card = new PanelContainer();
-                card.AddThemeStyleboxOverride("panel", MakeBox(Palette.PaperShadow, Palette.Kraft, 1, 16, 10));
-                var box = UiKit.Column(4);
-                box.AddChild(UiKit.Label($"{entry.SceneTitle}  ·  {entry.SpeakerName}  [{entry.ChoiceStyle}]",
-                    UiTheme.CaptionFontSize, Palette.Walnut));
-                box.AddChild(UiKit.Body($"原话 / 动作：{entry.SpokenOrHeardLine}"));
-                if (!string.IsNullOrEmpty(entry.RedPenHeard))
-                {
-                    var distorted = UiKit.Body(entry.RedPenHeard);
-                    distorted.AddThemeColorOverride("font_color", Palette.RedDeep);
-                    box.AddChild(distorted);
-                }
-
-                if (revealTruth)
-                {
-                    var truth = UiKit.Body($"真实心理与背景压力：{entry.UnderlyingTruth}");
-                    truth.AddThemeColorOverride("font_color", Palette.Blackboard);
-                    box.AddChild(truth);
-                }
-
-                card.AddChild(box);
-                _modalListBox.AddChild(card);
-            }
-        }
-
-        foreach (var child in _modalActionsRow.GetChildren())
-        {
-            _modalActionsRow.RemoveChild(child);
-            child.QueueFree();
-        }
-
-        if (includeRoleActions)
-        {
-            foreach (var (role, label) in new[] {
-                (Role.Child, "换孩子视角再演这晚"),
-                (Role.Parent, "换家长视角再演这晚"),
-                (Role.Teacher, "换老师视角再演这晚"),
-            })
-            {
-                var btn = UiKit.Button(label, UiTheme.CaptionFontSize);
-                btn.Pressed += () => StartPerspective(role);
-                _modalActionsRow.AddChild(btn);
+                var distorted = UiKit.Body(entry.RedPenHeard);
+                distorted.AddThemeColorOverride("font_color", Palette.RedDeep);
+                box.AddChild(distorted);
             }
 
-            var menuBtn = UiKit.Button("返回主菜单", UiTheme.CaptionFontSize);
-            menuBtn.Pressed += () => AppHost.Instance.Router.GoTo(Route.MainMenu);
-            _modalActionsRow.AddChild(menuBtn);
+            if (revealTruth)
+            {
+                var truth = UiKit.Body($"真实心理与背景压力：{entry.UnderlyingTruth}");
+                truth.AddThemeColorOverride("font_color", Palette.Blackboard);
+                box.AddChild(truth);
+            }
+
+            card.AddChild(box);
+            body.AddChild(card);
         }
-        else
+    }
+
+    private DialogAction[] BuildModalActions(bool includeRoleActions)
+    {
+        if (!includeRoleActions)
         {
-            var closeBtn = UiKit.Button("回到舞台继续演出");
-            closeBtn.Pressed += () => _overlayModal.Visible = false;
-            _modalActionsRow.AddChild(closeBtn);
+            return [new DialogAction("回到舞台继续演出", () => { })];
         }
+
+        return [
+            new DialogAction("换孩子视角再演这晚", () => StartPerspective(Role.Child)),
+            new DialogAction("换家长视角再演这晚", () => StartPerspective(Role.Parent)),
+            new DialogAction("换老师视角再演这晚", () => StartPerspective(Role.Teacher)),
+            new DialogAction("返回主菜单", () => AppHost.Instance.Router.GoTo(Route.MainMenu)),
+        ];
     }
 
     private async Task RunCaptureSequenceAsync()
@@ -871,7 +809,7 @@ public partial class DramaStageScreen : Control
         _engine.SelectChoice(1); // p3_milk -> p_06_milk
         _engine.Advance(); // p_06_milk -> p_end
         BindCurrentBeat(immediate: true);
-        ShowEpilogueModal();
+        ShowEpilogueModal(immediate: true);
         await WaitFramesAsync(3);
         await SaveShotAsync(Path.Combine(shotDir, "04_epilogue_truth_compare.png"));
 

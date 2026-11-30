@@ -67,9 +67,9 @@ public partial class StoryStageScreen : Control
 
     private Label _phaseLabel = null!;
 
-    private TextureRect? _timerIcon;
+    private CountdownWidget _countdown = null!;
 
-    private Label _timerLabel = null!;
+    private string _countdownKey = string.Empty;
 
     private TextureRect? _filterIcon;
 
@@ -302,6 +302,8 @@ public partial class StoryStageScreen : Control
         _chorusLines.Clear();
         _ended = false;
         _epilogue = false;
+        _countdownKey = string.Empty;
+        _countdown.Stop();
         _endingOverlay.Visible = false;
         BindCurrent(immediate: true);
     }
@@ -369,10 +371,8 @@ public partial class StoryStageScreen : Control
         _phaseLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         topRow.AddChild(_phaseLabel);
 
-        _timerIcon = ArtUi.AddImage(topRow, ArtCatalog.Vfx("countdown_ring"), new Vector2(30, 30));
-        _timerLabel = UiKit.Label(string.Empty, UiTheme.HeadingFontSize, Palette.RedDeep);
-        _timerLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        topRow.AddChild(_timerLabel);
+        _countdown = new CountdownWidget { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        topRow.AddChild(_countdown);
 
         _filterIcon = ArtUi.AddImage(topRow, ArtCatalog.Icon("status_filter_l0"), new Vector2(24, 24));
         _biasLabel = UiKit.Label(string.Empty, UiTheme.CaptionFontSize, Palette.Walnut);
@@ -393,7 +393,7 @@ public partial class StoryStageScreen : Control
 
         foreach (var (role, text) in new[] { (Role.Child, "孩子视角"), (Role.Parent, "家长视角"), (Role.Teacher, "老师视角") })
         {
-            var button = MakeCompactButton(text);
+            var button = UiKit.CompactButton(text);
             var actor = role switch {
                 Role.Child => ActorId.Child,
                 Role.Parent => ActorId.Parent,
@@ -412,26 +412,17 @@ public partial class StoryStageScreen : Control
         _statsRow.Alignment = BoxContainer.AlignmentMode.Center;
         bottomRow.AddChild(_statsRow);
 
-        var replay = MakeCompactButton("以当前视角重演");
+        var replay = UiKit.CompactButton("以当前视角重演");
         replay.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         replay.Pressed += () => ReplayAs(_viewRole);
         bottomRow.AddChild(replay);
 
-        var menu = MakeCompactButton("主菜单");
+        var menu = UiKit.CompactButton("主菜单");
         menu.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         menu.Pressed += () => AppHost.Instance.Router.GoTo(Route.MainMenu);
         bottomRow.AddChild(menu);
 
         return bar;
-    }
-
-    private static Button MakeCompactButton(string text)
-    {
-        var button = UiKit.Button(text, UiTheme.CaptionFontSize);
-        button.AddThemeStyleboxOverride("normal", MakeBox(Palette.Paper, Palette.Kraft, 1, 12, 3));
-        button.AddThemeStyleboxOverride("hover", MakeBox(Palette.RedDocument, Palette.RedDeep, 1, 12, 3));
-        button.AddThemeStyleboxOverride("pressed", MakeBox(Palette.PaperShadow, Palette.RedDeep, 1, 12, 3));
-        return button;
     }
 
     private void BuildActors()
@@ -529,7 +520,7 @@ public partial class StoryStageScreen : Control
         };
         _choicesPanel.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
 
-        _choicesBox = UiKit.Column(10);
+        _choicesBox = UiKit.Column(12);
         _choicesBox.Alignment = BoxContainer.AlignmentMode.End;
         _choicesPanel.AddChild(_choicesBox);
         _stageRoot.AddChild(_choicesPanel);
@@ -686,7 +677,11 @@ public partial class StoryStageScreen : Control
         menu.Pressed += () => AppHost.Instance.Router.GoTo(Route.MainMenu);
         _endingActions.AddChild(menu);
 
-        _stageRoot.AddChild(_endingOverlay);
+        // 结局层独立挂到高层 CanvasLayer：覆盖顶栏与视觉异化叠加层，避免被舞台裁剪或底层按钮穿透
+        var layer = new CanvasLayer { Name = "EndingLayer", Layer = 120 };
+        AddChild(layer);
+        _endingOverlay.Theme = UiKit.Theme;
+        layer.AddChild(_endingOverlay);
     }
 
     private void OnViewChanged(ProjectedView _) => BindCurrent();
@@ -919,7 +914,7 @@ public partial class StoryStageScreen : Control
             _phaseIcon.Texture = ArtCatalog.Icon(ArtCatalog.PhaseIcon(view.Phase));
         }
 
-        _timerLabel.Text = view.PhaseEndsInSeconds is { } remaining ? $"剩余 {Math.Max(0, remaining):0}s" : "—";
+        UpdateCountdown(view);
         var stage = VisualStageOf(view);
         var biasName = view.BiasLevel switch {
             BiasLevel.Moderate => "中度失真",
@@ -956,6 +951,36 @@ public partial class StoryStageScreen : Control
             pill.AddChild(row);
             _statsRow.AddChild(pill);
         }
+    }
+
+    // 倒计时仅在世界观要求限时抉择的关键剧情场景出现，普通阶段默认隐藏。
+    private void UpdateCountdown(ProjectedView view)
+    {
+        if (!CountdownPolicy.TryGetDuration(view, out var duration))
+        {
+            _countdownKey = string.Empty;
+            _countdown.Stop();
+            return;
+        }
+
+        var key = $"{view.Round}|{view.Phase}";
+        if (key == _countdownKey)
+        {
+            return;
+        }
+
+        _countdownKey = key;
+        _countdown.Configure(duration, OnCountdownFinished);
+        var remaining = view.PhaseEndsInSeconds is { } seconds && seconds > 0
+            ? Math.Min(seconds, duration)
+            : duration;
+        _countdown.StartCountdown(remaining);
+    }
+
+    private void OnCountdownFinished()
+    {
+        _hintLabel.Text = "限时已到：请立即做出这一轮选择。";
+        _audio.PlaySfx(SfxCatalog.ClockTickUrgent);
     }
 
     // 只展示当前视角自身的指标；他方数值在视图类型层面就不存在
@@ -1073,14 +1098,7 @@ public partial class StoryStageScreen : Control
         for (var index = 0; index < scene.Choices.Count; index++)
         {
             var choice = scene.Choices[index];
-            var button = new Button {
-                Text = $"[{index + 1}]  {choice.Label}\n    {choice.Hint}",
-                Alignment = HorizontalAlignment.Left,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            };
-            button.AddThemeFontSizeOverride("font_size", UiTheme.BodyFontSize);
-            button.AddThemeStyleboxOverride("normal", MakeBox(new Color(0.98f, 0.96f, 0.92f, 0.97f), Palette.Walnut, 2, 16, 10));
-            button.AddThemeStyleboxOverride("hover", MakeBox(Palette.RedDocument, Palette.RedDeep, 2, 16, 10));
+            var button = UiKit.ChoiceButton($"[{index + 1}]  {choice.Label}\n    {choice.Hint}");
             ArtUi.ApplyButton(button, "choice_normal", "choice_key", "choice_final");
             if (ChoiceTexture(choice) is { } texture)
             {
@@ -1204,6 +1222,8 @@ public partial class StoryStageScreen : Control
     private void ShowEnding(ProjectedView view)
     {
         _ended = true;
+        _countdownKey = string.Empty;
+        _countdown.Stop();
         _choicesPanel.Visible = false;
         _hintLabel.Text = string.Empty;
         _epilogueActions.Visible = false;
@@ -1234,6 +1254,8 @@ public partial class StoryStageScreen : Control
     private void ShowEpilogue(ProjectedView view)
     {
         _epilogue = true;
+        _countdownKey = string.Empty;
+        _countdown.Stop();
         _choicesPanel.Visible = false;
         _hintLabel.Text = string.Empty;
         _sceneLabel.Text = "R13 · 终章 · 高考放榜与志愿博弈";

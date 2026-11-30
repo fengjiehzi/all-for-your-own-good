@@ -4,6 +4,7 @@ using AFYG.Client.Drama;
 using AFYG.Client.Game;
 using AFYG.Client.Screens;
 using AFYG.Client.Session;
+using AFYG.Client.Ui;
 using AFYG.Client.Visual;
 using AFYG.GameCore.Actions;
 using AFYG.GameCore.Authority;
@@ -75,12 +76,15 @@ public partial class SmokeTest : Node
         await GoToAsync(Route.Boot, typeof(BootScreen));
         await GoToAsync(Route.MainMenu, typeof(MainMenuScreen));
         await GoToAsync(Route.DramaPrototype, typeof(DramaStageScreen));
+        VerifyModalDialog();
         await GoToAsync(Route.Settings, typeof(SettingsScreen));
         await GoToAsync(Route.Lobby, typeof(LobbyScreen));
         await GoToAsync(Route.ArtGallery, typeof(ArtGalleryScreen));
 
         VerifyArtAssets();
         VerifyDramaScriptAllRoles();
+        VerifyCountdownPolicy();
+        VerifyCountdownWidget();
 
         foreach (var role in new[] { Role.Parent, Role.Child, Role.Teacher })
         {
@@ -88,6 +92,69 @@ public partial class SmokeTest : Node
         }
 
         await VerifyR4StageSampleAsync();
+    }
+
+    // 统一弹窗组件：默认关闭，可打开 / 关闭，内容区与操作按钮均可布局
+    private void VerifyModalDialog()
+    {
+        var dialog = FindDescendant<ModalDialog>(GetTree().CurrentScene!);
+        Check(dialog is not null, "统一弹窗 · 情景剧舞台已挂载模态弹窗");
+        if (dialog is null)
+        {
+            return;
+        }
+
+        Check(!dialog.IsOpen, "统一弹窗 · 默认关闭");
+        dialog.Open(
+            "弹窗回归测试",
+            "内容区可滚动，操作按钮自动换行。",
+            body => body.AddChild(UiKit.Body("正文占位")),
+            [new DialogAction("关闭", static () => { })],
+            animate: false);
+        Check(dialog.IsOpen, "统一弹窗 · 可正常打开");
+        dialog.Close();
+        Check(!dialog.IsOpen, "统一弹窗 · 可正常关闭");
+    }
+
+    // 场景化倒计时策略：只在限时抉择的关键场景启用
+    private void VerifyCountdownPolicy()
+    {
+        Check(
+            CountdownPolicy.TryGetDuration(new ChildView { Round = NodeId.R4, Phase = "Communication" }, out var r4)
+            && Math.Abs(r4 - 120) < 0.001,
+            "倒计时策略 · R4 家长会沟通阶段启用 120s");
+        Check(
+            !CountdownPolicy.TryGetDuration(new ChildView { Round = NodeId.R4, Phase = "System" }, out _),
+            "倒计时策略 · R4 普通阶段默认隐藏");
+        Check(
+            CountdownPolicy.TryGetDuration(new ChildView { Round = NodeId.R10, Phase = "System" }, out var branch)
+            && Math.Abs(branch - 30) < 0.001,
+            "倒计时策略 · R10 一模关键盲选启用 30s");
+        Check(
+            !CountdownPolicy.TryGetDuration(new ChildView { Round = NodeId.R5, Phase = "Communication" }, out _),
+            "倒计时策略 · 常规沟通阶段默认隐藏");
+        Check(
+            CountdownPolicy.TryGetDuration(new ChildView { Round = NodeId.R13, Phase = "VolunteerLockIn" }, out var volunteer)
+            && Math.Abs(volunteer - 60) < 0.001,
+            "倒计时策略 · R13 志愿锁死博弈启用 60s");
+    }
+
+    // 倒计时组件：时长配置、归零回调与手动停止接口
+    private void VerifyCountdownWidget()
+    {
+        var widget = new CountdownWidget();
+        AddChild(widget);
+        var fired = 0;
+        widget.Configure(1.0, () => fired++);
+        widget.StartCountdown(0.05);
+        widget._Process(0.1);
+        Check(
+            fired == 1 && !widget.IsRunning && Math.Abs(widget.RemainingSeconds) < 0.001,
+            "倒计时组件 · 归零时触发一次结束回调");
+        Check(Math.Abs(widget.DurationSeconds - 1.0) < 0.001, "倒计时组件 · 时长配置保留");
+        widget.Stop();
+        Check(!widget.Visible, "倒计时组件 · Stop 后隐藏并停止");
+        widget.QueueFree();
     }
 
     // 方案 B 冒烟：R4 三视角舞台用真实裁剪视图演出，选择提交为真实 Intent
@@ -103,6 +170,9 @@ public partial class SmokeTest : Node
         Check(FindDescendant<DistortionOverlay>(screen) is not null, "R4 样片 · 视觉异化叠加层就绪");
 
         var stageScreen = (StoryStageScreen)screen;
+        var countdown = FindDescendant<CountdownWidget>(screen);
+        Check(countdown is not null, "R4 样片 · 舞台顶栏挂载倒计时组件");
+        Check(countdown is { Visible: false }, "R4 样片 · 阶段 1 倒计时默认隐藏");
         stageScreen.SwitchPerspective(Role.Parent);
         Check(stageScreen.ViewRole == Role.Parent && session.ViewFor(Role.Parent) is ParentView, "R4 样片 · 切到家长视角仍是家长裁剪视图");
         Check(session.PlayerRole == Role.Child, "R4 样片 · 观看视角不改变玩家席位");
@@ -113,11 +183,13 @@ public partial class SmokeTest : Node
         Check(session.Submit(new Acknowledge()).IsAccepted, "R4 样片 · 已阅提交为真实 Intent");
         session.Tick(StepSeconds);
         Check(session.View?.Phase == "Communication", "R4 样片 · 进入阶段 2 沟通");
+        Check(countdown is { Visible: true, IsRunning: true }, "R4 样片 · 阶段 2 沟通倒计时自动启用");
 
         Check(session.Submit(new PlayScriptCard("CARD_DEF_01", Channel.TrackA, ["嗯，知道了。"])).IsAccepted, "R4 样片 · 话术卡提交为真实 Intent");
         Check(session.Submit(new EndCommunication()).IsAccepted, "R4 样片 · 结束沟通提交为真实 Intent");
         session.Tick(StepSeconds);
         Check(session.View?.Phase == "SecretAction", "R4 样片 · 进入阶段 3 暗置");
+        Check(countdown is { Visible: false }, "R4 样片 · 阶段 3 倒计时自动隐藏");
 
         Check(session.Submit(new LockActions([new ActionSlotEntry("ACT-C10", CardPlacement.Open, 1)])).IsAccepted, "R4 样片 · 暗置行动牌提交为真实 Intent");
         session.Tick(StepSeconds);
@@ -268,6 +340,9 @@ public partial class SmokeTest : Node
         var screen = GetTree().CurrentScene!;
         Check(FindDescendant<Workbench>(screen)?.ForRole == role, $"{role} · 工作台按阵营加载");
         Check(FindDescendant<DistortionOverlay>(screen) is { Stage: >= 0 and <= 3 }, $"{role} · 视觉异化叠加层就绪");
+        var countdown = FindDescendant<CountdownWidget>(screen);
+        Check(countdown is not null, $"{role} · 对局顶栏挂载倒计时组件");
+        Check(countdown is { Visible: false }, $"{role} · R0 普通阶段倒计时默认隐藏");
 
         int steps = 0;
         while (session.View?.Round != NodeId.R13 && steps < MaxSteps)

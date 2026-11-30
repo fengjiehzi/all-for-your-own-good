@@ -51,11 +51,45 @@ public static class UiKit
     /// <summary>面板内的小节标题。</summary>
     public static Label Caption(string text) => Label(text, UiTheme.CaptionFontSize, Palette.Walnut);
 
-    /// <summary>按钮。</summary>
+    /// <summary>标准按钮最小点击高度，覆盖鼠标、触屏与手柄焦点。</summary>
+    public const float ButtonMinHeight = 52;
+
+    /// <summary>工具栏紧凑按钮最小点击高度。</summary>
+    public const float CompactButtonMinHeight = 44;
+
+    /// <summary>剧情选项按钮最小高度，容纳两行台词的同时保持可点。</summary>
+    public const float ChoiceButtonMinHeight = 60;
+
+    /// <summary>标准按钮：统一最小高度与键盘焦点。</summary>
     public static Button Button(string text, int fontSize = UiTheme.ButtonFontSize)
     {
-        var button = new Button { Text = text };
+        var button = new Button {
+            Text = text,
+            CustomMinimumSize = new Vector2(0, ButtonMinHeight),
+            FocusMode = Control.FocusModeEnum.All,
+        };
         button.AddThemeFontSizeOverride("font_size", Math.Max(fontSize, UiTheme.MinFontSize));
+        return button;
+    }
+
+    /// <summary>紧凑工具栏按钮：与标准按钮共用焦点与点击热区规范，只压缩内边距。</summary>
+    public static Button CompactButton(string text)
+    {
+        var button = Button(text, UiTheme.CaptionFontSize);
+        button.CustomMinimumSize = new Vector2(0, CompactButtonMinHeight);
+        button.AddThemeStyleboxOverride("normal", UiTheme.Box(Palette.Paper, Palette.Kraft, 1, 12, 3));
+        button.AddThemeStyleboxOverride("hover", UiTheme.Box(Palette.RedDocument, Palette.RedDeep, 1, 12, 3));
+        button.AddThemeStyleboxOverride("pressed", UiTheme.Box(Palette.PaperShadow, Palette.RedDeep, 1, 12, 3));
+        return button;
+    }
+
+    /// <summary>剧情选项按钮：左对齐、自动换行，保证长台词在多分辨率下不被裁断。</summary>
+    public static Button ChoiceButton(string text)
+    {
+        var button = Button(text, UiTheme.BodyFontSize);
+        button.CustomMinimumSize = new Vector2(0, ChoiceButtonMinHeight);
+        button.Alignment = HorizontalAlignment.Left;
+        button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         return button;
     }
 

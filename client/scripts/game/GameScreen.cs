@@ -52,7 +52,9 @@ public partial class GameScreen : Control
 
     private StyleBoxFlat _inactivePhaseBox = null!;
 
-    private Label _timerLabel = null!;
+    private CountdownWidget _countdown = null!;
+
+    private string _countdownKey = string.Empty;
 
     private Label _biasLabel = null!;
 
@@ -150,9 +152,8 @@ public partial class GameScreen : Control
 
         row.AddChild(phaseRow);
 
-        ArtUi.AddImage(row, ArtCatalog.Vfx("countdown_ring"), new Vector2(26, 26));
-        _timerLabel = UiKit.Label(string.Empty, UiTheme.HeadingFontSize, Palette.RedDeep);
-        row.AddChild(_timerLabel);
+        _countdown = new CountdownWidget { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        row.AddChild(_countdown);
 
         _biasLabel = UiKit.Label(string.Empty, UiTheme.CaptionFontSize, Palette.Walnut);
         row.AddChild(_biasLabel);
@@ -241,7 +242,7 @@ public partial class GameScreen : Control
             }
         }
 
-        _timerLabel.Text = view.PhaseEndsInSeconds is { } remaining ? $"{Math.Max(0, remaining):0}" : "—";
+        UpdateCountdown(view);
         var visualStage = Workbench.VisualStageOf(view);
         _biasLabel.Text = $"认知滤镜 {view.BiasLevel} · 视觉异化 Level {visualStage}";
         if (AppHost.Instance.Session?.PlayerRole is { } playerRole)
@@ -260,6 +261,36 @@ public partial class GameScreen : Control
 
         _actionButton.Text = ActionFor(view).Text;
         _actionButton.Disabled = view.Round == NodeId.R13 || view.IsReady;
+    }
+
+    // 倒计时只在逼玩家做选择的剧情场景出现；普通阶段整块隐藏并停止计时。
+    private void UpdateCountdown(ProjectedView view)
+    {
+        if (!CountdownPolicy.TryGetDuration(view, out var duration))
+        {
+            _countdownKey = string.Empty;
+            _countdown.Stop();
+            return;
+        }
+
+        var key = $"{view.Round}|{view.Phase}";
+        if (key == _countdownKey)
+        {
+            return;
+        }
+
+        _countdownKey = key;
+        _countdown.Configure(duration, OnCountdownFinished);
+        var remaining = view.PhaseEndsInSeconds is { } seconds && seconds > 0
+            ? Math.Min(seconds, duration)
+            : duration;
+        _countdown.StartCountdown(remaining);
+    }
+
+    private void OnCountdownFinished()
+    {
+        _hintLabel.Text = "限时已到：请立即做出本轮选择。";
+        _audio.PlaySfx(SfxCatalog.ClockTickUrgent);
     }
 
     private static StyleBoxFlat CreatePhaseStyleBox(Color background, Color border, int borderWidth)

@@ -59,11 +59,13 @@ public static class UiTheme
         // 禁用态文字使用高对比度深棕灰，避免 Kraft(#C8BEA8) 在纸面上仅 1.57:1
         theme.SetColor("font_disabled_color", "Button", Palette.Walnut);
         theme.SetFontSize("font_size", "Button", ButtonFontSize);
-        theme.SetStylebox("normal", "Button", (StyleBox?)ArtUi.Box("button_normal", contentH: 18, contentV: 8) ?? Box(Palette.Paper, Palette.Kraft));
-        theme.SetStylebox("hover", "Button", (StyleBox?)ArtUi.Box("button_hover", contentH: 18, contentV: 8) ?? Box(Palette.RedDocument, Palette.RedDeep));
-        theme.SetStylebox("pressed", "Button", (StyleBox?)ArtUi.Box("button_pressed", contentH: 18, contentV: 8) ?? Box(Palette.PaperShadow, Palette.RedDeep));
-        theme.SetStylebox("disabled", "Button", (StyleBox?)ArtUi.Box("button_disabled", contentH: 18, contentV: 8) ?? Box(Palette.PaperShadow, Palette.Kraft));
-        theme.SetStylebox("focus", "Button", new StyleBoxEmpty());
+        theme.SetStylebox("normal", "Button", (StyleBox?)ArtUi.Box("button_normal", contentH: 18, contentV: 12) ?? Box(Palette.Paper, Palette.Kraft));
+        theme.SetStylebox("hover", "Button", (StyleBox?)ArtUi.Box("button_hover", contentH: 18, contentV: 12) ?? Box(Palette.RedDocument, Palette.RedDeep));
+        theme.SetStylebox("pressed", "Button", (StyleBox?)ArtUi.Box("button_pressed", contentH: 18, contentV: 12) ?? Box(Palette.PaperShadow, Palette.RedDeep));
+        theme.SetStylebox("disabled", "Button", (StyleBox?)ArtUi.Box("button_disabled", contentH: 18, contentV: 12) ?? Box(Palette.PaperShadow, Palette.Kraft));
+        // 焦点态用深红描边标出键盘 / 手柄当前落点，避免只能靠 hover 颜色判断
+        var focusBox = Box(Colors.Transparent, Palette.RedDeep, borderWidth: 2);
+        theme.SetStylebox("focus", "Button", focusBox);
 
         theme.SetStylebox("panel", "PanelContainer", (StyleBox?)ArtUi.Box("option_panel_normal", patch: 16, contentH: 16, contentV: 12) ?? Box(Palette.Paper, Palette.Kraft));
         theme.SetStylebox("panel", "Panel", (StyleBox?)ArtUi.Box("option_panel_normal", patch: 16, contentH: 16, contentV: 12) ?? Box(Palette.PaperShadow, Palette.PaperShadow));
@@ -81,7 +83,7 @@ public static class UiTheme
         theme.SetStylebox("hover", "OptionButton", Box(Palette.RedDocument, Palette.RedDeep));
         theme.SetStylebox("pressed", "OptionButton", Box(Palette.PaperShadow, Palette.RedDeep));
         theme.SetStylebox("disabled", "OptionButton", Box(Palette.PaperShadow, Palette.Kraft));
-        theme.SetStylebox("focus", "OptionButton", new StyleBoxEmpty());
+        theme.SetStylebox("focus", "OptionButton", focusBox);
 
         theme.SetStylebox("panel", "PopupMenu", Box(Palette.Paper, Palette.Kraft));
         theme.SetColor("font_color", "PopupMenu", Palette.Ink);
@@ -90,7 +92,8 @@ public static class UiTheme
         return theme;
     }
 
-    private static StyleBoxFlat Box(Color background, Color border)
+    /// <summary>构造统一圆角样式盒；按钮、弹窗与倒计时共用同一套描边和圆角。</summary>
+    public static StyleBoxFlat Box(Color background, Color border, int borderWidth = 1, int padH = 16, int padV = 12)
     {
         var box = new StyleBoxFlat {
             BgColor = background,
@@ -99,12 +102,12 @@ public static class UiTheme
             CornerRadiusTopRight = 6,
             CornerRadiusBottomRight = 6,
             CornerRadiusBottomLeft = 6,
-            ContentMarginLeft = 16,
-            ContentMarginRight = 16,
-            ContentMarginTop = 12,
-            ContentMarginBottom = 12,
+            ContentMarginLeft = padH,
+            ContentMarginRight = padH,
+            ContentMarginTop = padV,
+            ContentMarginBottom = padV,
         };
-        box.SetBorderWidthAll(1);
+        box.SetBorderWidthAll(borderWidth);
         return box;
     }
 }

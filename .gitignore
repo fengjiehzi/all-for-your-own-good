@@ -44,6 +44,9 @@ logs/
 .trae-html-share-packages/
 /in
 
+# ---- 美术源文件压缩包（体积过大，不入库）----
+docs/art/artwork.zip
+
 # ---- 操作系统元数据 ----
 .DS_Store
 Thumbs.db
