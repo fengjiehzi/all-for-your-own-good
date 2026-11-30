@@ -1,0 +1,134 @@
+# 《都是为你好》美术素材
+
+行动牌为 768×1024，PSD 含插画、阵营卡框和文字三个图层。牌名、编号、明置／暗置和 AP 来自项目 action_cards.json。ACT-P03 的 AP 按 3K 档为 1、6K/10K 档为 2 的规则显示。话术卡含五类语气底版，逐张文案以项目原文为准。
+
+图像统一使用暖灰低饱和水粉、细铅笔线和纸纹。角色差分以同组平静版锁定服装、发型、光色和半身机位。
+
+将 `art/` 下所需文件合并到项目对应目录。正式接入前请将角色与实际舞台机位、对白框、席位位置放在同一画面复核。
+
+## 本包文件
+
+- `art/cards/card_action_ACT-C01.png` · 768×1024
+- `art/cards/card_action_ACT-C01.psd` · 768×1024
+- `art/cards/card_action_ACT-C02.png` · 768×1024
+- `art/cards/card_action_ACT-C02.psd` · 768×1024
+- `art/cards/card_action_ACT-C03.png` · 768×1024
+- `art/cards/card_action_ACT-C03.psd` · 768×1024
+- `art/cards/card_action_ACT-C04.png` · 768×1024
+- `art/cards/card_action_ACT-C04.psd` · 768×1024
+- `art/cards/card_action_ACT-C05.png` · 768×1024
+- `art/cards/card_action_ACT-C05.psd` · 768×1024
+- `art/cards/card_action_ACT-C06.png` · 768×1024
+- `art/cards/card_action_ACT-C06.psd` · 768×1024
+- `art/cards/card_action_ACT-C07.png` · 768×1024
+- `art/cards/card_action_ACT-C07.psd` · 768×1024
+- `art/cards/card_action_ACT-C08.png` · 768×1024
+- `art/cards/card_action_ACT-C08.psd` · 768×1024
+- `art/cards/card_action_ACT-C09.png` · 768×1024
+- `art/cards/card_action_ACT-C09.psd` · 768×1024
+- `art/cards/card_action_ACT-C10.png` · 768×1024
+- `art/cards/card_action_ACT-C10.psd` · 768×1024
+- `art/cards/card_action_ACT-C11.png` · 768×1024
+- `art/cards/card_action_ACT-C11.psd` · 768×1024
+- `art/cards/card_action_ACT-C12.png` · 768×1024
+- `art/cards/card_action_ACT-C12.psd` · 768×1024
+- `art/cards/card_action_ACT-P01.png` · 768×1024
+- `art/cards/card_action_ACT-P01.psd` · 768×1024
+- `art/cards/card_action_ACT-P02.png` · 768×1024
+- `art/cards/card_action_ACT-P02.psd` · 768×1024
+- `art/cards/card_action_ACT-P03.png` · 768×1024
+- `art/cards/card_action_ACT-P03.psd` · 768×1024
+- `art/cards/card_action_ACT-P04.png` · 768×1024
+- `art/cards/card_action_ACT-P04.psd` · 768×1024
+- `art/cards/card_action_ACT-P05.png` · 768×1024
+- `art/cards/card_action_ACT-P05.psd` · 768×1024
+- `art/cards/card_action_ACT-P06.png` · 768×1024
+- `art/cards/card_action_ACT-P06.psd` · 768×1024
+- `art/cards/card_action_ACT-P07.png` · 768×1024
+- `art/cards/card_action_ACT-P07.psd` · 768×1024
+- `art/cards/card_action_ACT-P08.png` · 768×1024
+- `art/cards/card_action_ACT-P08.psd` · 768×1024
+- `art/cards/card_action_ACT-P09.png` · 768×1024
+- `art/cards/card_action_ACT-P09.psd` · 768×1024
+- `art/cards/card_action_ACT-P10.png` · 768×1024
+- `art/cards/card_action_ACT-P10.psd` · 768×1024
+- `art/cards/card_action_ACT-P11.png` · 768×1024
+- `art/cards/card_action_ACT-P11.psd` · 768×1024
+- `art/cards/card_action_ACT-P12.png` · 768×1024
+- `art/cards/card_action_ACT-P12.psd` · 768×1024
+- `art/cards/card_action_ACT-T01.png` · 768×1024
+- `art/cards/card_action_ACT-T01.psd` · 768×1024
+- `art/cards/card_action_ACT-T02.png` · 768×1024
+- `art/cards/card_action_ACT-T02.psd` · 768×1024
+- `art/cards/card_action_ACT-T03.png` · 768×1024
+- `art/cards/card_action_ACT-T03.psd` · 768×1024
+- `art/cards/card_action_ACT-T04.png` · 768×1024
+- `art/cards/card_action_ACT-T04.psd` · 768×1024
+- `art/cards/card_action_ACT-T05.png` · 768×1024
+- `art/cards/card_action_ACT-T05.psd` · 768×1024
+- `art/cards/card_action_ACT-T06.png` · 768×1024
+- `art/cards/card_action_ACT-T06.psd` · 768×1024
+- `art/cards/card_action_ACT-T07.png` · 768×1024
+- `art/cards/card_action_ACT-T07.psd` · 768×1024
+- `art/cards/card_action_ACT-T08.png` · 768×1024
+- `art/cards/card_action_ACT-T08.psd` · 768×1024
+- `art/cards/card_action_ACT-T09.png` · 768×1024
+- `art/cards/card_action_ACT-T09.psd` · 768×1024
+- `art/cards/card_action_ACT-T10.png` · 768×1024
+- `art/cards/card_action_ACT-T10.psd` · 768×1024
+- `art/cards/card_action_ACT-T11.png` · 768×1024
+- `art/cards/card_action_ACT-T11.psd` · 768×1024
+- `art/cards/card_action_ACT-T12.png` · 768×1024
+- `art/cards/card_action_ACT-T12.psd` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C01.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C02.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C03.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C04.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C05.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C06.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C07.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C08.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C09.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C10.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C11.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-C12.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P01.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P02.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P03.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P04.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P05.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P06.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P07.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P08.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P09.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P10.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P11.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-P12.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T01.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T02.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T03.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T04.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T05.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T06.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T07.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T08.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T09.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T10.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T11.png` · 768×1024
+- `art/cards/illustrations/card_action_ACT-T12.png` · 768×1024
+- `art/cards/templates/card_action_child_frame.png` · 768×1024
+- `art/cards/templates/card_action_child_frame.svg`
+- `art/cards/templates/card_action_parent_frame.png` · 768×1024
+- `art/cards/templates/card_action_parent_frame.svg`
+- `art/cards/templates/card_action_teacher_frame.png` · 768×1024
+- `art/cards/templates/card_action_teacher_frame.svg`
+- `art/cards/templates/card_script_ATK_base.png` · 768×1024
+- `art/cards/templates/card_script_ATK_base.svg`
+- `art/cards/templates/card_script_COMP_base.png` · 768×1024
+- `art/cards/templates/card_script_COMP_base.svg`
+- `art/cards/templates/card_script_DEF_base.png` · 768×1024
+- `art/cards/templates/card_script_DEF_base.svg`
+- `art/cards/templates/card_script_GUILT_base.png` · 768×1024
+- `art/cards/templates/card_script_GUILT_base.svg`
+- `art/cards/templates/card_script_ICE_BREAK_base.png` · 768×1024
+- `art/cards/templates/card_script_ICE_BREAK_base.svg`
