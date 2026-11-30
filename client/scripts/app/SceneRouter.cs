@@ -24,6 +24,12 @@ public enum Route
 
     /// <summary>设置：无障碍与音频。</summary>
     Settings,
+
+    /// <summary>互动情景剧原型（R4 · 第一次家长会风暴）。</summary>
+    DramaPrototype,
+
+    /// <summary>单人剧情模式舞台：R1–R13，玩家固定席位，另外两席剧情托管。</summary>
+    StoryStage,
 }
 
 /// <summary>场景切换器。每个场景一个 <c>.tscn</c>，切换统一走这里。</summary>
@@ -36,6 +42,8 @@ public sealed class SceneRouter(Node sceneTreeOwner)
         [Route.Game] = "res://scenes/game/game_screen.tscn",
         [Route.TruthReview] = "res://scenes/review/truth_review.tscn",
         [Route.Settings] = "res://scenes/settings/settings_screen.tscn",
+        [Route.DramaPrototype] = "res://scenes/drama/drama_stage.tscn",
+        [Route.StoryStage] = "res://scenes/drama/story_stage.tscn",
     };
 
     /// <summary>当前所在场景。切换在帧末生效，所以它比画面领先一帧。</summary>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>都是为你好 · 热座试玩版</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <section id="boot" class="boot">
+      <div class="boot-card">
+        <div class="eyebrow">ALL FOR YOUR OWN GOOD</div>
+        <h1>都是为你好</h1>
+        <p class="lead">单机热座试玩版。一台屏幕，依次替家长、孩子、班主任做决定，走完 R1–R13。</p>
+        <div class="boot-meta">
+          <label>随机种子
+            <input id="seed" type="number" value="2026" min="0" max="999999">
+          </label>
+          <button id="startBtn" class="primary big">开始试玩</button>
+        </div>
+        <ul class="boot-notes">
+          <li>时间默认暂停：点「自动推进」让阶段倒计时走动，或直接「跳过本阶段」触发超时兜底。</li>
+          <li>每一阶段三方都点「就绪」会立即结束该阶段；也可以逐个席位慢慢操作。</li>
+          <li>R13 终章会展示结局、真相时间轴与三张十年后回响卡。</li>
+          <li>本页只消费服务端裁剪后的视图与公开配置表，不含正式房间的令牌鉴权。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="game" class="game hidden">
+      <header class="topbar">
+        <div class="round-block">
+          <span id="roundBadge" class="round-badge">R1</span>
+          <div class="round-text">
+            <strong id="roundName">高一上期中</strong>
+            <span id="actName" class="muted">第一幕·高一</span>
+          </div>
+        </div>
+        <div class="phase-block">
+          <div id="phaseTrack" class="phase-track"></div>
+          <div id="phaseLabel" class="phase-label">阶段 1 · 通报与外部压迫</div>
+        </div>
+        <div class="clock-block">
+          <div id="clock" class="clock">--</div>
+          <div class="muted small">阶段剩余</div>
+        </div>
+        <div class="control-block">
+          <button id="autoBtn" data-act="toggleAuto" class="ghost">自动推进：关</button>
+          <button data-act="advance" data-seconds="10" class="ghost">+10 秒</button>
+          <button id="skipBtn" data-act="skipPhase" class="ghost danger">跳过本阶段</button>
+          <button data-act="restart" class="ghost">重开</button>
+        </div>
+      </header>
+
+      <p id="hint" class="hint"></p>
+
+      <main id="main"></main>
+
+      <section id="records" class="records"></section>
+
+      <footer class="footer">
+        <span>热座试玩 · 阶段时钟由页面手动推进</span>
+        <span id="revision" class="muted small"></span>
+      </footer>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@ namespace AFYG.GameCore.Authority;
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "intent")]
 [JsonDerivedType(typeof(Acknowledge), "acknowledge")]
+[JsonDerivedType(typeof(ChooseEventOption), "chooseEventOption")]
 [JsonDerivedType(typeof(EndCommunication), "endCommunication")]
 [JsonDerivedType(typeof(PlayScriptCard), "playScriptCard")]
 [JsonDerivedType(typeof(LockActions), "lockActions")]
@@ -29,8 +30,11 @@ public abstract record PlayerIntent
     }
 }
 
-/// <summary>阶段 1：点击「已阅」。</summary>
+/// <summary>阶段 1：点击「已阅」（未选分支时按默认保守/顺从选项处理）。</summary>
 public sealed record Acknowledge() : PlayerIntent;
+
+/// <summary>阶段 1：为某个事件提交 A/B 盲选。可分别提交固定事件与随机事件，最后用「已阅」结束阶段。</summary>
+public sealed record ChooseEventOption(string EventId, string OptionId) : PlayerIntent;
 
 /// <summary>阶段 2：点击「结束沟通，进入行动规划」。</summary>
 public sealed record EndCommunication() : PlayerIntent;

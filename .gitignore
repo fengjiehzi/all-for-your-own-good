@@ -39,6 +39,11 @@ logs/
 .codex/
 .vscode/
 
+# ---- 本地临时产物 ----
+.screenshots/
+.trae-html-share-packages/
+/in
+
 # ---- 操作系统元数据 ----
 .DS_Store
 Thumbs.db

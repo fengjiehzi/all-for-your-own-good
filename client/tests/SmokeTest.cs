@@ -1,4 +1,5 @@
 using AFYG.Client.App;
+using AFYG.Client.Drama;
 using AFYG.Client.Game;
 using AFYG.Client.Screens;
 using AFYG.Client.Session;
@@ -72,12 +73,157 @@ public partial class SmokeTest : Node
 
         await GoToAsync(Route.Boot, typeof(BootScreen));
         await GoToAsync(Route.MainMenu, typeof(MainMenuScreen));
+        await GoToAsync(Route.DramaPrototype, typeof(DramaStageScreen));
         await GoToAsync(Route.Settings, typeof(SettingsScreen));
         await GoToAsync(Route.Lobby, typeof(LobbyScreen));
+
+        VerifyDramaScriptAllRoles();
 
         foreach (var role in new[] { Role.Parent, Role.Child, Role.Teacher })
         {
             await PlayLocalMatchAsync(role);
+        }
+
+        await VerifyR4StageSampleAsync();
+    }
+
+    // 方案 B 冒烟：R4 三视角舞台用真实裁剪视图演出，选择提交为真实 Intent
+    private async Task VerifyR4StageSampleAsync()
+    {
+        var session = AppHost.Instance.StartR4Sample(Role.Child);
+        Check(session.View is { Round: NodeId.R4, Phase: "System" }, $"R4 样片 · 真实推进到 R4 阶段 1（{session.View?.Round}/{session.View?.Phase}）");
+
+        await GoToAsync(Route.StoryStage, typeof(StoryStageScreen));
+        var screen = GetTree().CurrentScene!;
+        Check(FindDescendant<StageCanvas>(screen) is not null, "R4 样片 · 生活场景舞台就绪");
+        Check(FindDescendant<CharacterActor>(screen) is not null, "R4 样片 · 人物立绘嵌在场景中");
+        Check(FindDescendant<DistortionOverlay>(screen) is not null, "R4 样片 · 视觉异化叠加层就绪");
+
+        var stageScreen = (StoryStageScreen)screen;
+        stageScreen.SwitchPerspective(Role.Parent);
+        Check(stageScreen.ViewRole == Role.Parent && session.ViewFor(Role.Parent) is ParentView, "R4 样片 · 切到家长视角仍是家长裁剪视图");
+        Check(session.PlayerRole == Role.Child, "R4 样片 · 观看视角不改变玩家席位");
+        stageScreen.SwitchPerspective(Role.Child);
+        Check(stageScreen.ViewRole == Role.Child && session.View is ChildView, "R4 样片 · 切回孩子视角");
+
+        Check(session.Submit(new ChooseEventOption("R4", "B")).IsAccepted, "R4 样片 · 事件分支提交为真实 Intent");
+        Check(session.Submit(new Acknowledge()).IsAccepted, "R4 样片 · 已阅提交为真实 Intent");
+        session.Tick(StepSeconds);
+        Check(session.View?.Phase == "Communication", "R4 样片 · 进入阶段 2 沟通");
+
+        Check(session.Submit(new PlayScriptCard("CARD_DEF_01", Channel.TrackA, ["嗯，知道了。"])).IsAccepted, "R4 样片 · 话术卡提交为真实 Intent");
+        Check(session.Submit(new EndCommunication()).IsAccepted, "R4 样片 · 结束沟通提交为真实 Intent");
+        session.Tick(StepSeconds);
+        Check(session.View?.Phase == "SecretAction", "R4 样片 · 进入阶段 3 暗置");
+
+        Check(session.Submit(new LockActions([new ActionSlotEntry("ACT-C10", CardPlacement.Open, 1)])).IsAccepted, "R4 样片 · 暗置行动牌提交为真实 Intent");
+        session.Tick(StepSeconds);
+        Check(session.View?.Phase == "RevealAndResolution", "R4 样片 · 进入阶段 4 翻牌");
+
+        Check(session.Submit(new SkipPlayback()).IsAccepted, "R4 样片 · 跳过演示提交为真实 Intent");
+        session.Tick(StepSeconds);
+        Check(session.View?.Phase == "ExamAndRanking", "R4 样片 · 进入阶段 5 大考");
+        Check(session.Submit(new DismissReport()).IsAccepted, "R4 样片 · 收起成绩单提交为真实 Intent");
+        session.Tick(StepSeconds);
+        Check(session.View?.Phase == "Aftermath", "R4 样片 · 进入阶段 6 余韵");
+        Check(session.Submit(new ProceedToNextNode()).IsAccepted, "R4 样片 · 进入下一节点提交为真实 Intent");
+        session.Tick(StepSeconds);
+        Check(session.View?.Round == NodeId.R5, "R4 样片 · 演完 R4 后权威端进入 R5");
+
+        var leaks = 0;
+        foreach (var role in new[] { Role.Parent, Role.Child, Role.Teacher })
+        {
+            var view = session.ViewFor(role);
+            Check(view is not null, $"R4 样片 · {role} 裁剪视图可读");
+            if (view is not null)
+            {
+                leaks += ProjectionAudit.FindForbiddenFieldLeaks(view).Count;
+            }
+        }
+
+        Check(leaks == 0, "R4 样片 · 三视角裁剪视图零泄露");
+
+        await VerifyStoryModeAsync();
+    }
+
+    // 单人剧情模式冒烟：R1 → R13，两席由 StoryCompanion 真实托管，R13 解锁真相复盘
+    private async Task VerifyStoryModeAsync()
+    {
+        var session = AppHost.Instance.StartStory(Role.Child);
+        Check(session.View is { Round: NodeId.R1, Phase: "System" }, $"剧情模式 · 从 R1 阶段 1 开始（{session.View?.Round}/{session.View?.Phase}）");
+        Check(!session.IdleSeatsAutoReady, "剧情模式 · 关闭自动就绪，改由剧情托管驱动两席");
+
+        await GoToAsync(Route.StoryStage, typeof(StoryStageScreen));
+        var screen = (StoryStageScreen)GetTree().CurrentScene!;
+        Check(screen.ViewRole == Role.Child, "剧情模式 · 默认观看玩家席位");
+        screen.SwitchPerspective(Role.Teacher);
+        Check(screen.ViewRole == Role.Teacher && session.ViewFor(Role.Teacher) is TeacherView, "剧情模式 · 可只读观看老师视角");
+        screen.SwitchPerspective(Role.Child);
+
+        var companion = new StoryCompanion(GameConfig.LoadDefault());
+        var guard = 0;
+        while (session.View is { } view && view.Round != NodeId.R13 && guard++ < 600)
+        {
+            if (!view.IsReady)
+            {
+                foreach (var beat in companion.Plan(Role.Child, view))
+                {
+                    _ = session.Submit(beat.Intent);
+                }
+            }
+
+            session.Tick(StepSeconds);
+        }
+
+        Check(session.View?.Round == NodeId.R13, $"剧情模式 · R1 → R13 全流程（{session.View?.Round}）");
+
+        var epilogueGuard = 0;
+        while (session.TryGetTruthTimeline() is null && epilogueGuard++ < 40)
+        {
+            session.Tick(30);
+        }
+
+        Check(session.TryGetTruthTimeline() is { Count: >= 12 }, "剧情模式 · R13 终章结算后真相时间轴解锁");
+
+        var leaks = 0;
+        foreach (var role in new[] { Role.Parent, Role.Child, Role.Teacher })
+        {
+            var view = session.ViewFor(role);
+            Check(view is not null, $"剧情模式 · {role} 裁剪视图可读");
+            if (view is not null)
+            {
+                leaks += ProjectionAudit.FindForbiddenFieldLeaks(view).Count;
+            }
+        }
+
+        Check(leaks == 0, "剧情模式 · 三视角裁剪视图零泄露");
+    }
+
+    private void VerifyDramaScriptAllRoles()
+    {
+        var engine = new DramaSimEngine();
+        foreach (var role in new[] { Role.Child, Role.Parent, Role.Teacher })
+        {
+            engine.StartRole(role);
+            int guard = 0;
+            while (!engine.CurrentBeat.IsEndingSummary && guard < 30)
+            {
+                if (engine.CurrentBeat.Choices is { Count: > 0 })
+                {
+                    Check(engine.SelectChoice(0), $"{role} · 情景剧选项推进");
+                }
+                else
+                {
+                    Check(engine.Advance(), $"{role} · 情景剧对白推进");
+                }
+
+                guard++;
+            }
+
+            Check(engine.CurrentBeat.IsEndingSummary, $"{role} · 情景剧顺利抵达幕末余韵");
+            Check(engine.VisualStage is >= 0 and <= 3, $"{role} · 情景剧单端视觉异化等级合法 ({engine.VisualStage})");
+            Check(engine.ReplayLogs.Count > 0, $"{role} · 情景剧生成真相对照记录 ({engine.ReplayLogs.Count} 条)");
+            Check(!string.IsNullOrEmpty(engine.GetEpilogueTruthSummary()), $"{role} · 幕末真相对照解锁成功");
         }
     }
 
@@ -162,7 +308,13 @@ public partial class SmokeTest : Node
         _ => view.Phase switch {
             "System" => new Acknowledge(),
             "Communication" => new EndCommunication(),
-            "SecretAction" => new LockActions([]),
+            "SecretAction" => view switch {
+                ParentView parent when parent.SelfState.FundK < 5 => new LockActions([new ActionSlotEntry("ACT-P11", CardPlacement.Open, 1)]),
+                ParentView => new LockActions([new ActionSlotEntry("ACT-P04", CardPlacement.Open, 1)]),
+                ChildView => new LockActions([new ActionSlotEntry("ACT-C10", CardPlacement.Open, 1)]),
+                TeacherView => new LockActions([new ActionSlotEntry("ACT-T01", CardPlacement.Open, 1)]),
+                _ => new LockActions([]),
+            },
             "RevealAndResolution" => new SkipPlayback(),
             "ExamAndRanking" => new DismissReport(),
             "Aftermath" => new ProceedToNextNode(),

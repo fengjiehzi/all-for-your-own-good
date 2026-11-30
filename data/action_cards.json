@@ -1,0 +1,514 @@
+[
+  {
+    "id": "ACT-P01",
+    "name": "突击查房",
+    "role": "Parent",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P1",
+    "deltas": [{ "code": "TRUST_P", "delta": -8 }],
+    "conflictTag": "P1_Probe"
+  },
+  {
+    "id": "ACT-P02",
+    "name": "没收手机与电子设备",
+    "role": "Parent",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P1",
+    "deltas": [
+      { "code": "SAN", "delta": -8 },
+      { "code": "SELF", "delta": -6 },
+      { "code": "TRUST_P", "delta": -10 }
+    ],
+    "conflictTag": "P1_Confiscate"
+  },
+  {
+    "id": "ACT-P03",
+    "name": "报高价一对一冲刺课",
+    "role": "Parent",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "tutorTierK": 3,
+    "deltas": [{ "code": "ANX_P", "delta": -5 }],
+    "conflictTag": "P3_Tutor",
+    "note": "3K 档 1 AP，6K/10K 档 2 AP；提分与能耗统一走 docs/03 补习公式"
+  },
+  {
+    "id": "ACT-P04",
+    "name": "深夜热牛奶与客厅沉默守候",
+    "role": "Parent",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P4",
+    "deltas": [
+      { "code": "FUND", "delta": -1 },
+      { "code": "STA", "delta": 6 },
+      { "code": "EMP_P", "delta": 4 }
+    ],
+    "conflictTag": "P4_Nurture"
+  },
+  {
+    "id": "ACT-P05",
+    "name": "清除房间无关闲书画册",
+    "role": "Parent",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P1",
+    "deltas": [
+      { "code": "ACA", "delta": 6 },
+      { "code": "SELF", "delta": -14 },
+      { "code": "SAN", "delta": -10 },
+      { "code": "TRAUMA", "delta": 2 },
+      { "code": "TRUST_P", "delta": -15 }
+    ],
+    "conflictTag": "P1_Purge"
+  },
+  {
+    "id": "ACT-P06",
+    "name": "微信私聊班主任联合施压",
+    "role": "Parent",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P1",
+    "deltas": [{ "code": "KPI_T", "delta": 3 }],
+    "conflictTag": "P1_Alliance"
+  },
+  {
+    "id": "ACT-P07",
+    "name": "托关系调座位或换名师班",
+    "role": "Parent",
+    "placement": "Open",
+    "apCost": 2,
+    "priority": "P3",
+    "deltas": [
+      { "code": "FUND", "delta": -6 },
+      { "code": "ACA", "delta": 10 },
+      { "code": "EXT_P", "delta": 5 },
+      { "code": "SELF", "delta": -4 }
+    ],
+    "conflictTag": "P3_Seat"
+  },
+  {
+    "id": "ACT-P08",
+    "name": "亲戚群晒榜或转述陈子轩战绩",
+    "role": "Parent",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "deltas": [
+      { "code": "ANX_P", "delta": 10 },
+      { "code": "SAN", "delta": -8 },
+      { "code": "SELF", "delta": -6 }
+    ],
+    "conflictTag": "P3_Brag"
+  },
+  {
+    "id": "ACT-P09",
+    "name": "放下手机的平等长谈",
+    "role": "Parent",
+    "placement": "Open",
+    "apCost": 2,
+    "priority": "P4",
+    "deltas": [
+      { "code": "EMP_P", "delta": 12 },
+      { "code": "TRUST_P", "delta": 10 },
+      { "code": "ANX_P", "delta": 6 }
+    ],
+    "conflictTag": "P4_Talk",
+    "requirements": [
+      { "anyOf": [{ "code": "EMP_P", "op": "Gte", "value": 45 }] }
+    ],
+    "note": "前置 EMP_P >= 45"
+  },
+  {
+    "id": "ACT-P10",
+    "name": "签署保底退路口头协议",
+    "role": "Parent",
+    "placement": "Open",
+    "apCost": 2,
+    "priority": "P4",
+    "deltas": [
+      { "code": "SAN", "delta": 12 },
+      { "code": "MOD", "delta": 8 },
+      { "code": "TRUST_P", "delta": 8 },
+      { "code": "ANX_P", "delta": 10 }
+    ],
+    "conflictTag": "P4_SafetyNet"
+  },
+  {
+    "id": "ACT-P11",
+    "name": "加班赚钱缺席晚餐",
+    "role": "Parent",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "overtime": true,
+    "deltas": [
+      { "code": "EMP_P", "delta": -4 },
+      { "code": "TRUST_P", "delta": -4 }
+    ],
+    "conflictTag": "P3_Overtime"
+  },
+  {
+    "id": "ACT-P12",
+    "name": "托人买保健品或挂专家号",
+    "role": "Parent",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "deltas": [
+      { "code": "FUND", "delta": -3 },
+      { "code": "STA", "delta": 10 },
+      { "code": "SAN", "delta": 8 }
+    ],
+    "conflictTag": "P3_Supplement"
+  },
+  {
+    "id": "ACT-C01",
+    "name": "拼命死磕刷题",
+    "role": "Child",
+    "placement": "Open",
+    "apCost": 2,
+    "priority": "P3",
+    "studyAp": 2,
+    "deltas": [
+      { "code": "STA", "delta": -6 },
+      { "code": "SAN", "delta": -6 },
+      { "code": "SELF", "delta": -5 },
+      { "code": "TRUST_P", "delta": 4 },
+      { "code": "KPI_T", "delta": 3 }
+    ],
+    "conflictTag": "P3_Study",
+    "note": "study_ap=2 的 ACA/STA/SAN 基础项由公式结算，这里只放额外透支"
+  },
+  {
+    "id": "ACT-C02",
+    "name": "假装刷题桌下藏画放空",
+    "role": "Child",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P2",
+    "deltas": [
+      { "code": "STA", "delta": -4 },
+      { "code": "SAN", "delta": 6 },
+      { "code": "SELF", "delta": 5 },
+      { "code": "MOD", "delta": -3 }
+    ],
+    "conflictTag": "P2_Feign"
+  },
+  {
+    "id": "ACT-C03",
+    "name": "启用旧款备用机",
+    "role": "Child",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P2",
+    "deltas": [
+      { "code": "SAN", "delta": 8 },
+      { "code": "SELF", "delta": 4 },
+      { "code": "ACA", "delta": -4 }
+    ],
+    "conflictTag": "P2_BackupPhone"
+  },
+  {
+    "id": "ACT-C04",
+    "name": "加密日记深层倾诉",
+    "role": "Child",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P2",
+    "deltas": [
+      { "code": "STA", "delta": -6 },
+      { "code": "SAN", "delta": 8 },
+      { "code": "SELF", "delta": 6 }
+    ],
+    "conflictTag": "P2_Diary"
+  },
+  {
+    "id": "ACT-C05",
+    "name": "向林思远请教错题",
+    "role": "Child",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "deltas": [
+      { "code": "STA", "delta": -8 },
+      { "code": "ACA", "delta": 10 },
+      { "code": "MOD", "delta": 3 }
+    ],
+    "conflictTag": "P3_PeerAsk"
+  },
+  {
+    "id": "ACT-C06",
+    "name": "门缝偷听或截获微信",
+    "role": "Child",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P2",
+    "conflictTag": "P2_Stealth"
+  },
+  {
+    "id": "ACT-C07",
+    "name": "主动坦白考砸与脆弱",
+    "role": "Child",
+    "placement": "Open",
+    "apCost": 2,
+    "priority": "P4",
+    "deltas": [
+      { "code": "TRUST_P", "delta": 12 },
+      { "code": "SAN", "delta": 10 }
+    ],
+    "conflictTag": "P4_Confess"
+  },
+  {
+    "id": "ACT-C08",
+    "name": "麻木服从机械执行指令",
+    "role": "Child",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "deltas": [
+      { "code": "ACA", "delta": 12 },
+      { "code": "STA", "delta": -10 },
+      { "code": "SAN", "delta": -6 },
+      { "code": "SELF", "delta": -12 },
+      { "code": "ANX_P", "delta": -5 }
+    ],
+    "conflictTag": "P3_NumbObey",
+    "requirements": [
+      { "anyOf": [{ "code": "SAN", "op": "Lt", "value": 50 }] }
+    ],
+    "note": "前置 SAN < 50"
+  },
+  {
+    "id": "ACT-C09",
+    "name": "课堂沉默拒绝回答",
+    "role": "Child",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "deltas": [
+      { "code": "SELF", "delta": 3 },
+      { "code": "TRUST_T", "delta": -8 },
+      { "code": "KPI_T", "delta": -3 }
+    ],
+    "conflictTag": "P3_Silence"
+  },
+  {
+    "id": "ACT-C10",
+    "name": "申请体育课或周末半天喘息",
+    "role": "Child",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P4",
+    "deltas": [
+      { "code": "STA", "delta": 14 },
+      { "code": "SAN", "delta": 8 },
+      { "code": "MOD", "delta": 4 },
+      { "code": "ACA", "delta": -3 }
+    ],
+    "conflictTag": "P4_Rest"
+  },
+  {
+    "id": "ACT-C11",
+    "name": "偷偷准备自主招生或兴趣作品",
+    "role": "Child",
+    "placement": "Hidden",
+    "apCost": 2,
+    "priority": "P3",
+    "deltas": [
+      { "code": "STA", "delta": -10 },
+      { "code": "SELF", "delta": 12 },
+      { "code": "MOD", "delta": 3 },
+      { "code": "ACA", "delta": -4 }
+    ],
+    "conflictTag": "P3_Hobby"
+  },
+  {
+    "id": "ACT-C12",
+    "name": "反锁卧室门隔绝一切",
+    "role": "Child",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P2",
+    "deltas": [
+      { "code": "TRUST_P", "delta": -12 },
+      { "code": "ANX_P", "delta": 12 }
+    ],
+    "conflictTag": "P2_LockDoor"
+  },
+  {
+    "id": "ACT-T01",
+    "name": "全班大盘常规授课维护",
+    "role": "Teacher",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "classAp": 1,
+    "conflictTag": "P3_Class"
+  },
+  {
+    "id": "ACT-T02",
+    "name": "班会公开排名点名批评",
+    "role": "Teacher",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P1",
+    "deltas": [
+      { "code": "KPI_T", "delta": 5 },
+      { "code": "ACA", "delta": 6 },
+      { "code": "SAN", "delta": -10 },
+      { "code": "SELF", "delta": -8 },
+      { "code": "TRUST_T", "delta": -10 }
+    ],
+    "conflictTag": "P1_PublicShame"
+  },
+  {
+    "id": "ACT-T03",
+    "name": "课后办公室一对一约谈",
+    "role": "Teacher",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P4",
+    "deltas": [
+      { "code": "IDEAL_T", "delta": 6 },
+      { "code": "TRUST_T", "delta": 8 }
+    ],
+    "conflictTag": "P4_Talk",
+    "note": "数据表默认温和托底版"
+  },
+  {
+    "id": "ACT-T04",
+    "name": "微信私聊向家长告状施压",
+    "role": "Teacher",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P1",
+    "deltas": [
+      { "code": "ANX_P", "delta": 10 },
+      { "code": "TRUST_T", "delta": -10 }
+    ],
+    "conflictTag": "P1_Complain"
+  },
+  {
+    "id": "ACT-T05",
+    "name": "私下免除机械重复抄写",
+    "role": "Teacher",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P4",
+    "deltas": [
+      { "code": "STA", "delta": 8 },
+      { "code": "SAN", "delta": 6 },
+      { "code": "TRUST_T", "delta": 8 },
+      { "code": "KPI_T", "delta": -4 },
+      { "code": "IDEAL_T", "delta": 6 }
+    ],
+    "conflictTag": "P4_Relieve"
+  },
+  {
+    "id": "ACT-T06",
+    "name": "调整座位至林思远旁或讲台边",
+    "role": "Teacher",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "deltas": [
+      { "code": "ACA", "delta": 8 },
+      { "code": "SAN", "delta": -8 },
+      { "code": "TRUST_T", "delta": -6 }
+    ],
+    "conflictTag": "P3_Seat"
+  },
+  {
+    "id": "ACT-T07",
+    "name": "脱稿家访倾听真实困境",
+    "role": "Teacher",
+    "placement": "Open",
+    "apCost": 2,
+    "priority": "P4",
+    "deltas": [
+      { "code": "TRUST_T", "delta": 10 },
+      { "code": "EMP_P", "delta": 8 },
+      { "code": "KPI_T", "delta": -4 },
+      { "code": "BURNOUT_T", "delta": 6 }
+    ],
+    "conflictTag": "P4_HomeVisit",
+    "requirements": [
+      { "anyOf": [{ "code": "IDEAL_T", "op": "Gte", "value": 50 }] }
+    ],
+    "note": "前置 IDEAL_T >= 50"
+  },
+  {
+    "id": "ACT-T08",
+    "name": "教室贴出一本率倒计时红榜",
+    "role": "Teacher",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "deltas": [
+      { "code": "ACA", "delta": 6 },
+      { "code": "KPI_T", "delta": 6 },
+      { "code": "SAN", "delta": -6 }
+    ],
+    "conflictTag": "P3_RedBoard"
+  },
+  {
+    "id": "ACT-T09",
+    "name": "教研组力保临界生不被劝退",
+    "role": "Teacher",
+    "placement": "Hidden",
+    "apCost": 2,
+    "priority": "P4",
+    "deltas": [
+      { "code": "IDEAL_T", "delta": 12 },
+      { "code": "TRUST_T", "delta": 10 },
+      { "code": "KPI_T", "delta": -8 },
+      { "code": "BURNOUT_T", "delta": 10 }
+    ],
+    "conflictTag": "P4_Protect"
+  },
+  {
+    "id": "ACT-T10",
+    "name": "向家委会妥协统一加印套卷",
+    "role": "Teacher",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "deltas": [
+      { "code": "KPI_T", "delta": 5 },
+      { "code": "ANX_P", "delta": -4 },
+      { "code": "STA", "delta": -8 },
+      { "code": "IDEAL_T", "delta": -8 }
+    ],
+    "conflictTag": "P3_ExtraPapers"
+  },
+  {
+    "id": "ACT-T11",
+    "name": "深夜批改手写长评并留鼓励条",
+    "role": "Teacher",
+    "placement": "Hidden",
+    "apCost": 1,
+    "priority": "P4",
+    "deltas": [
+      { "code": "SAN", "delta": 8 },
+      { "code": "SELF", "delta": 6 },
+      { "code": "MOD", "delta": 5 },
+      { "code": "BURNOUT_T", "delta": 8 }
+    ],
+    "conflictTag": "P4_LongComment"
+  },
+  {
+    "id": "ACT-T12",
+    "name": "申请家庭喘息暂时卸下额外任务",
+    "role": "Teacher",
+    "placement": "Open",
+    "apCost": 1,
+    "priority": "P3",
+    "lifeAp": 1,
+    "deltas": [{ "code": "KPI_T", "delta": -2 }],
+    "conflictTag": "P3_Life"
+  }
+]

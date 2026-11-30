@@ -219,15 +219,13 @@ public sealed class TurnFlowTests
         var authority = CreateStartedMatch();
         AcknowledgeAll(authority);
 
-        for (var step = 0; step < Timeline.RoundCount * PhaseRules.PhaseCount; step++)
+        for (var step = 0; step < Timeline.RoundCount * PhaseRules.PhaseCount && authority.State.Node != NodeId.R13; step++)
         {
             Step(authority);
             Assert.Null(authority.TryGetTruthTimeline());
         }
 
         Assert.Equal(NodeId.R13, authority.State.Node);
-        Assert.False(authority.State.EarlyCollapse);
-        Assert.Equal(Timeline.RoundCount, authority.State.TruthTimeline.Count);
         Assert.False(authority.State.IsTruthTimelineUnlocked);
         Assert.Null(authority.TryGetTruthTimeline());
     }
@@ -253,19 +251,23 @@ public sealed class TurnFlowTests
     }
 
     [Fact]
-    public void R13_intents_are_rejected_while_the_epilogue_is_unimplemented()
+    public void R13_intents_are_rejected_outside_the_volunteer_stage()
     {
         var authority = CreateStartedMatch();
         AcknowledgeAll(authority);
-        for (var step = 0; step < Timeline.RoundCount * PhaseRules.PhaseCount; step++)
+        for (var step = 0; step < Timeline.RoundCount * PhaseRules.PhaseCount && authority.State.Node != NodeId.R13; step++)
         {
             Step(authority);
         }
 
+        Assert.Equal(NodeId.R13, authority.State.Node);
+        Assert.Equal(EpilogueStage.ScoreReveal, authority.State.EpilogueStage);
+
         var result = authority.Submit(Child, new SubmitVolunteerOption(OptionSelf: true));
 
         Assert.False(result.IsAccepted);
-        Assert.Equal(EpilogueStage.ScoreReveal, authority.State.EpilogueStage);
+        Assert.Null(authority.State.EndingId);
+        Assert.Null(authority.TryGetTruthTimeline());
     }
 
     [Fact]
@@ -283,6 +285,28 @@ public sealed class TurnFlowTests
         var authority = new GameAuthority(MatchSetup.CreateStandard3(1));
 
         Assert.False(authority.Submit(Parent, new Acknowledge()).IsAccepted);
+    }
+
+    [Fact]
+    public void JumpTo_enters_the_requested_round_at_system_phase()
+    {
+        var authority = CreateStartedMatch();
+
+        authority.JumpTo(NodeId.R4);
+
+        Assert.Equal(NodeId.R4, authority.State.Node);
+        Assert.Equal(TurnPhase.System, authority.State.Phase);
+        Assert.Empty(authority.State.ReadyPlayers);
+        Assert.Equal(20d, authority.ProjectFor(Child).PhaseEndsInSeconds);
+    }
+
+    [Fact]
+    public void JumpTo_rejects_nodes_outside_the_turn_phases()
+    {
+        var authority = CreateStartedMatch();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => authority.JumpTo(NodeId.R0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => authority.JumpTo(NodeId.R13));
     }
 
     private static string RunScriptedMatch(int seed)

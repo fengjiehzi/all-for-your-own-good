@@ -65,6 +65,7 @@ public sealed class StateProjection(AuthoritativeGameState state, FilterEngine f
             BiasLevel = biasLevel,
             IsReady = state.ReadyPlayers.Contains(player),
             LockSignals = BuildLockSignals(state, player),
+            EpilogueSettlement = state.Verdict,
         };
     }
 

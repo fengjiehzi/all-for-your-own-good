@@ -29,6 +29,17 @@ public sealed record ChildTruth
     public int TrustT { get; set; }
 
     public int Trauma { get; set; }
+
+    /// <summary>深拷贝。阶段 4 结算前需要保留 S<sub>t-1</sub> 供公式读取。</summary>
+    public ChildTruth DeepCopy() => new() {
+        Academic = new AcademicTruth { Aca = Academic.Aca, Rank = Academic.Rank, Mod = Academic.Mod },
+        San = San,
+        Self = Self,
+        Sta = Sta,
+        TrustP = TrustP,
+        TrustT = TrustT,
+        Trauma = Trauma,
+    };
 }
 
 /// <summary>家长侧真值。资金单位为 K（1K = 1000 元）。</summary>
@@ -57,6 +68,14 @@ public sealed record TeacherTruth
 
     /// <summary>关注配额，3 AP/回合。</summary>
     public int AttnT { get; set; }
+
+    /// <summary>深拷贝。</summary>
+    public TeacherTruth DeepCopy() => new() {
+        KpiT = KpiT,
+        BurnoutT = BurnoutT,
+        IdealT = IdealT,
+        AttnT = AttnT,
+    };
 }
 
 /// <summary>
@@ -106,11 +125,6 @@ public sealed record PlayerTruthState
             EmpP = Parent.EmpP,
             ExtP = Parent.ExtP,
         },
-        Teacher = Teacher is null ? null : new TeacherTruth {
-            KpiT = Teacher.KpiT,
-            BurnoutT = Teacher.BurnoutT,
-            IdealT = Teacher.IdealT,
-            AttnT = Teacher.AttnT,
-        },
+        Teacher = Teacher is null ? null : Teacher.DeepCopy(),
     };
 }

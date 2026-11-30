@@ -1,6 +1,7 @@
 using AFYG.GameCore.Actions;
 using AFYG.GameCore.Config;
 using AFYG.GameCore.Contracts;
+using AFYG.GameCore.Endings;
 
 namespace AFYG.GameCore.State;
 
@@ -19,6 +20,18 @@ public sealed class AuthoritativeGameState
     private readonly HashSet<PlayerId> _readyPlayers = [];
 
     private readonly HashSet<FamilyId> _dropoutFamilies = [];
+
+    private readonly Dictionary<string, int> _eventTriggers = [];
+
+    private readonly Dictionary<FamilyId, int> _alertLevels = [];
+
+    private readonly Dictionary<FamilyId, NodeId> _alertNodes = [];
+
+    private readonly Dictionary<FamilyId, int> _backupPhoneUses = [];
+
+    private readonly List<DiaryEntry> _diaryEntries = [];
+
+    private int _kpiBelowRedlineTurns;
 
     private AuthoritativeGameState(MatchSetup setup, Dictionary<PlayerId, PlayerTruthState> players)
     {
@@ -60,6 +73,30 @@ public sealed class AuthoritativeGameState
     /// <summary>结局定型后才有值。</summary>
     public EndingId? EndingId { get; internal set; }
 
+    /// <summary>R13 高考总分；未进入终章结算时为 null。</summary>
+    public int? ScoreGaokao { get; internal set; }
+
+    /// <summary>R13 志愿填报锁死博弈的结果。</summary>
+    public VolunteerOutcome? Volunteer { get; internal set; }
+
+    /// <summary>R13 双层终局结算视图。</summary>
+    public EndingVerdict? Verdict { get; internal set; }
+
+    /// <summary>R13 志愿博弈中孩子提交的草稿是否为自主方向；null 表示尚未提交。</summary>
+    public bool? VolunteerDraftSelf { get; internal set; }
+
+    /// <summary>家长是否已发动「动用验证码强改锁死志愿」。</summary>
+    public bool VolunteerForceLocked { get; internal set; }
+
+    /// <summary>老师是否打出《尊重学生志向背书》；null 表示尚未背书。</summary>
+    public bool? TeacherEndorsedRespect { get; internal set; }
+
+    /// <summary>R13 十年后代际回响卡编号（孩子、家长、老师各 1 张）。</summary>
+    public IReadOnlyList<string> EchoCardIds { get; internal set; } = [];
+
+    /// <summary>本回合的临时账本；R0 与 R13 为 null。</summary>
+    public TurnLedger? CurrentTurn { get; internal set; }
+
     /// <summary>每次状态变化自增，宿主据此决定是否需要重新下发视图。</summary>
     public long Revision { get; private set; }
 
@@ -71,6 +108,12 @@ public sealed class AuthoritativeGameState
 
     /// <summary>R0–R12 逐回合真值快照，仅权威端持有。</summary>
     public IReadOnlyList<TruthSnapshot> TruthTimeline => _truthTimeline;
+
+    /// <summary>R1–R12 阶段 6 写下的加密日记碎片，仅权威端持有，R13 复盘时随真相时间轴下发。</summary>
+    public IReadOnlyList<DiaryEntry> DiaryEntries => _diaryEntries;
+
+    /// <summary>KPI_T 已连续低于校方红线的回合数；触发约谈警告后清零。</summary>
+    public int KpiBelowRedlineTurns => _kpiBelowRedlineTurns;
 
     /// <summary>
     /// 真相时间轴是否已解锁。必须同时满足：已到 R13、结局已定型、
@@ -114,6 +157,23 @@ public sealed class AuthoritativeGameState
 
     /// <summary>当前未因休学冻结、仍参与回合就绪推进的活跃玩家人数。</summary>
     public int ActivePlayerCount => _players.Values.Count(player => !IsPlayerFrozen(player.Id));
+
+    /// <summary>
+    /// 终局判定的主角家庭：3 人局即唯一家庭；5 人局取首个未停摆家庭，全部停摆时退回家庭 A
+    /// （5 人局双层双轨结局尚未建模，此处只承载单轨结算）。
+    /// </summary>
+    public FamilyId PrimaryFamily
+    {
+        get
+        {
+            var family = _players.Values
+                .Where(player => player.Role == Role.Child && player.Family != FamilyId.None && !_dropoutFamilies.Contains(player.Family))
+                .OrderBy(static player => player.Family.Value)
+                .Select(static player => player.Family)
+                .FirstOrDefault();
+            return family != FamilyId.None ? family : FamilyId.A;
+        }
+    }
 
     /// <summary>判断某家庭是否已因孩子 SAN = 0 停摆冻结（<c>isDropout == true</c>）。</summary>
     public bool IsFamilyDropout(FamilyId family) => _dropoutFamilies.Contains(family);
@@ -162,6 +222,15 @@ public sealed class AuthoritativeGameState
         var child = _players.Values.FirstOrDefault(player => player.Family == family && player.Role == Role.Child);
         return child ?? throw new InvalidOperationException($"家庭 {family} 没有孩子。");
     }
+
+    /// <summary>取某家庭指定阵营的成员；不存在时返回 null。</summary>
+    public PlayerTruthState? FindFamilyMember(FamilyId family, Role role) =>
+        _players.Values.FirstOrDefault(player => player.Family == family && player.Role == role);
+
+    /// <summary>取唯一的班主任。</summary>
+    public PlayerTruthState GetTeacher() =>
+        _players.Values.FirstOrDefault(static player => player.Role == Role.Teacher)
+        ?? throw new InvalidOperationException("对局中没有老师。");
 
     private static PlayerTruthState CreatePlayer(PlayerSetup player, ArchetypeDefinition archetype)
     {
@@ -258,6 +327,85 @@ public sealed class AuthoritativeGameState
         }
 
         return newlyFrozen;
+    }
+
+    internal void BeginTurn(NodeId node) => CurrentTurn = new TurnLedger(node);
+
+    /// <summary>某随机事件在本局已触发过几次。</summary>
+    public int EventTriggerCount(string eventId) => _eventTriggers.GetValueOrDefault(eventId);
+
+    /// <summary>某家庭内部的潜行警觉等级（0–2，权威端内部维护，docs/04 §3.3）。</summary>
+    public int GetAlertLevel(FamilyId family) => _alertLevels.GetValueOrDefault(family);
+
+    /// <summary>某家庭本局已启用备用机的次数（C-05「首次瞒天过海」判定用）。</summary>
+    public int BackupPhoneUses(FamilyId family) => _backupPhoneUses.GetValueOrDefault(family);
+
+    /// <summary>记录一次备用机启用。</summary>
+    internal void RecordBackupPhoneUse(FamilyId family) => _backupPhoneUses[family] = BackupPhoneUses(family) + 1;
+
+    /// <summary>抬高警觉等级（上限 2），记录本次冲突所在节点。</summary>
+    internal void RaiseAlertLevel(FamilyId family)
+    {
+        _alertLevels[family] = Math.Min(2, GetAlertLevel(family) + 1);
+        _alertNodes[family] = Node;
+        Touch();
+    }
+
+    /// <summary>将某家庭的警觉等级直接置为指定值并记录节点。</summary>
+    internal void SetAlertLevel(FamilyId family, int level)
+    {
+        _alertLevels[family] = Math.Clamp(level, 0, 2);
+        _alertNodes[family] = Node;
+        Touch();
+    }
+
+    /// <summary>连续 2 个节点没有新冲突时警觉衰减 1 级。</summary>
+    internal void DecayAlertLevel(FamilyId family)
+    {
+        if (GetAlertLevel(family) <= 0 || (int)Node - (int)_alertNodes.GetValueOrDefault(family) < 2)
+        {
+            return;
+        }
+
+        _alertLevels[family] = GetAlertLevel(family) - 1;
+        _alertNodes[family] = Node;
+        Touch();
+    }
+
+    internal void RecordEventTrigger(string eventId) =>
+        _eventTriggers[eventId] = _eventTriggers.GetValueOrDefault(eventId) + 1;
+
+    /// <summary>孩子本回合（本阶段）是否已写过日记；每回合只允许 1 条。</summary>
+    internal bool HasDiaryEntry(NodeId node, PlayerId player) =>
+        _diaryEntries.Any(entry => entry.Node == node && entry.Player == player);
+
+    /// <summary>记录一条加密日记碎片。</summary>
+    internal void RecordDiary(PlayerId player, string entryId)
+    {
+        _diaryEntries.Add(new DiaryEntry(Node, player, entryId, GameTime));
+        Touch();
+    }
+
+    /// <summary>
+    /// 登记一次 KPI 红线检定：连续低于红线达到 <see cref="Rules.Teacher.KpiRedlineWarningTurns"/> 个回合时返回 true
+    /// 并清零计数（对应校领导约谈警告的 BURNOUT_T +10）。
+    /// </summary>
+    internal bool RegisterKpiRedlineCheck(bool belowRedline)
+    {
+        if (!belowRedline)
+        {
+            _kpiBelowRedlineTurns = 0;
+            return false;
+        }
+
+        _kpiBelowRedlineTurns++;
+        if (_kpiBelowRedlineTurns < Rules.Teacher.KpiRedlineWarningTurns)
+        {
+            return false;
+        }
+
+        _kpiBelowRedlineTurns = 0;
+        return true;
     }
 
     internal void SetSecretPlan(SecretPlan plan)

@@ -153,6 +153,22 @@ public static class Rules
 
         /// <summary>IDEAL_T &lt;= 25 为 END_5A 条件之一，且同步激活老师端重度认知滤镜（Level 3，D-04）。</summary>
         public const int IdealLowAt = 25;
+
+        /// <summary>连续多少个回合 KPI_T 低于红线触发校领导约谈与绩效警告。</summary>
+        public const int KpiRedlineWarningTurns = 2;
+
+        /// <summary>R13《尊重学生志向背书》的前置门槛：IDEAL_T &gt;= 50。</summary>
+        public const int EndorseRespectIdealAt = 50;
+
+        /// <summary>R13《保学校升学率建议》立即带来的 KPI_T 增额。</summary>
+        public const int EndorseRateKpiGain = 4;
+
+        /// <summary>校方 KPI 红线：高一 45 → 高二 55 → 高三 65（docs/03 §3.5）。</summary>
+        public static int KpiRedline(NodeId node) => node switch {
+            >= NodeId.R9 and <= NodeId.R12 => 65,
+            >= NodeId.R5 and <= NodeId.R8 => 55,
+            _ => 45,
+        };
     }
 
     /// <summary>三方独立胜负的判定阈值（docs/06 §2.1）。</summary>

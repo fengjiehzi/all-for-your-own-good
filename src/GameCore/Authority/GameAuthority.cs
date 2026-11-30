@@ -1,6 +1,7 @@
 using AFYG.GameCore.Actions;
 using AFYG.GameCore.Config;
 using AFYG.GameCore.Contracts;
+using AFYG.GameCore.Endings;
 using AFYG.GameCore.Projection;
 using AFYG.GameCore.Rng;
 using AFYG.GameCore.State;
@@ -48,6 +49,7 @@ public sealed class GameAuthority : IGameAuthority
     private readonly AuthoritativeGameState _state;
     private readonly TurnStateMachine _machine;
     private readonly StateProjection _projection;
+    private readonly IEpilogueResolver _resolver = new EndingResolver();
     private bool _started;
 
     /// <summary>按建卡参数创建一局。</summary>
@@ -95,7 +97,7 @@ public sealed class GameAuthority : IGameAuthority
 
         return _state.Node switch {
             NodeId.R0 => SubmitInPrologue(player, intent),
-            NodeId.R13 => IntentResult.Reject("终章流程尚未实现（骨架阶段）。"),
+            NodeId.R13 => EpilogueFlow.Submit(_state, _resolver, player, intent),
             _ => _machine.Submit(player, intent),
         };
     }
@@ -103,7 +105,18 @@ public sealed class GameAuthority : IGameAuthority
     /// <inheritdoc />
     public void Advance(TimeSpan delta)
     {
-        if (_started && _state.Node.RunsTurnPhases())
+        if (!_started)
+        {
+            return;
+        }
+
+        if (_state.Node == NodeId.R13)
+        {
+            EpilogueFlow.Advance(_state, _resolver, delta);
+            return;
+        }
+
+        if (_state.Node.RunsTurnPhases())
         {
             _machine.Advance(delta);
         }
@@ -114,6 +127,28 @@ public sealed class GameAuthority : IGameAuthority
 
     /// <inheritdoc />
     public IReadOnlyList<TruthSnapshot>? TryGetTruthTimeline() => _state.IsTruthTimelineUnlocked ? _state.TruthTimeline : null;
+
+    /// <summary>
+    /// 本地样片 / 调试入口：跳过前置节点，直接进入指定回合的第 1 阶段。
+    /// 只允许 R1–R12；被跳过的节点不会补写真相快照，因此 R13 复盘里也不会出现它们。
+    /// </summary>
+    /// <param name="node">目标节点。</param>
+    public void JumpTo(NodeId node)
+    {
+        if (!_started)
+        {
+            throw new InvalidOperationException("对局尚未开始。");
+        }
+
+        if (!node.RunsTurnPhases())
+        {
+            throw new ArgumentOutOfRangeException(nameof(node), node, "只能跳到 R1–R12 的回合节点。");
+        }
+
+        _state.ClearReady();
+        _state.ClearSecretPlans();
+        _machine.BeginRound(node);
+    }
 
     // R0 建卡：三方都点「已阅」即进入 R1 第 1 阶段。建卡阶段的交互式选原型流程尚未实现，原型取自建卡参数。
     private IntentResult SubmitInPrologue(PlayerId player, PlayerIntent intent)

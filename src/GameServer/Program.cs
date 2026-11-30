@@ -26,6 +26,11 @@ public sealed class Program
 
         var app = builder.Build();
 
+        // 单机试玩版：wwwroot 下的静态页面 + 本机热座接口
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
+        app.MapSoloDemo();
+
         app.MapGet("/health", (RoomRegistry registry) => Results.Ok(new {
             status = "ok",
             gameCore = typeof(GameAuthority).Assembly.GetName().Version?.ToString(),

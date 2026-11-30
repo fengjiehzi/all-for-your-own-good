@@ -11,3 +11,9 @@ public sealed record TruthSnapshot(
     TurnPhase? Phase,
     TimeSpan GameTime,
     IReadOnlyDictionary<PlayerId, PlayerTruthState> Players);
+
+/// <summary>
+/// 阶段 6 免费写下的 1 条加密日记碎片（docs/01 §3.2、docs/07 §5）。
+/// 与真相快照一样只存在于权威端内存，R13 复盘时才允许随真相时间轴一起下发。
+/// </summary>
+public sealed record DiaryEntry(NodeId Node, PlayerId Player, string EntryId, TimeSpan GameTime);

@@ -13,7 +13,11 @@ public enum CardPlacement
 }
 
 /// <summary>行动牌置入卡槽的一条记录（docs/02 §1.2、docs/05 §3）。</summary>
-public sealed record ActionSlotEntry(string CardId, CardPlacement Placement, int ApCost);
+/// <param name="CardId">卡牌编号。</param>
+/// <param name="Placement">置牌方式。</param>
+/// <param name="ApCost">玩家申报的 AP 消耗。</param>
+/// <param name="TutorTierK">补习档位（K）；仅 ACT-P03 使用。</param>
+public sealed record ActionSlotEntry(string CardId, CardPlacement Placement, int ApCost, int? TutorTierK = null);
 
 /// <summary>
 /// 玩家在一回合内的暗置方案真值。阶段 3 结束前对其余玩家绝对不可见：

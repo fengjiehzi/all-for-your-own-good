@@ -34,11 +34,22 @@ public static class UiTheme
     /// <summary>构建主题。</summary>
     public static Theme Build()
     {
-        var theme = new Theme { DefaultFontSize = BodyFontSize };
+        var font = new SystemFont {
+            FontNames = ["Noto Sans SC", "Microsoft YaHei UI", "SimHei"],
+            Antialiasing = TextServer.FontAntialiasing.Gray,
+            MultichannelSignedDistanceField = false,
+        };
+
+        var theme = new Theme { DefaultFont = font, DefaultFontSize = BodyFontSize };
 
         theme.SetColor("font_color", "Label", Palette.Ink);
         theme.SetFontSize("font_size", "Label", BodyFontSize);
         theme.SetConstant("line_spacing", "Label", BodyLineSpacing);
+
+        theme.SetColor("default_color", "RichTextLabel", Palette.Ink);
+        theme.SetFontSize("normal_font_size", "RichTextLabel", BodyFontSize);
+        theme.SetFontSize("bold_font_size", "RichTextLabel", BodyFontSize);
+        theme.SetConstant("line_separation", "RichTextLabel", BodyLineSpacing);
 
         theme.SetColor("font_color", "Button", Palette.Ink);
         theme.SetColor("font_hover_color", "Button", Palette.RedDeep);

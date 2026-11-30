@@ -9,7 +9,7 @@ public static class IntentPolicy
 {
     /// <summary>某意图是否允许在该阶段提交。R13 终章意图与 6 阶段回合互斥，恒为 false。</summary>
     public static bool IsAllowedInPhase(PlayerIntent intent, TurnPhase phase) => intent switch {
-        Acknowledge => phase == TurnPhase.System,
+        Acknowledge or ChooseEventOption => phase == TurnPhase.System,
         EndCommunication or PlayScriptCard => phase == TurnPhase.Communication,
         LockActions => phase == TurnPhase.SecretAction,
         AnswerConfrontation => phase == TurnPhase.RevealAndResolution,

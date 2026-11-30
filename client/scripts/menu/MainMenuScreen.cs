@@ -1,6 +1,7 @@
 using AFYG.Client.App;
 using AFYG.Client.Ui;
 using AFYG.Client.Visual;
+using AFYG.GameCore.Contracts;
 using Godot;
 using AppHost = AFYG.Client.App.App;
 
@@ -26,9 +27,29 @@ public partial class MainMenuScreen : Control
         center.AddChild(column);
 
         column.AddChild(UiKit.Label("都是为你好", UiTheme.TitleFontSize, Palette.Ink));
-        column.AddChild(UiKit.Label("回合制非对称策略博弈 · 家长 / 孩子 / 班主任", UiTheme.BodyFontSize, Palette.Walnut));
+        column.AddChild(UiKit.Label("回合制非对称互动情景剧 · 家长 / 孩子 / 班主任", UiTheme.BodyFontSize, Palette.Walnut));
 
-        var start = UiKit.Button("开始对局（本地房主 · 单人练习）");
+        var story = UiKit.Button("单人剧情模式（R1–R13 · 另外两席剧情托管）");
+        story.Pressed += () =>
+        {
+            _ = app.StartStory(Role.Child);
+            app.Router.GoTo(Route.StoryStage);
+        };
+        column.AddChild(story);
+
+        var sample = UiKit.Button("R4 舞台样片（单章 · 三视角观看）", UiTheme.BodyFontSize);
+        sample.Pressed += () =>
+        {
+            _ = app.StartR4Sample(Role.Child);
+            app.Router.GoTo(Route.StoryStage);
+        };
+        column.AddChild(sample);
+
+        var drama = UiKit.Button("情景剧原型（独立剧本 · 不接对局）", UiTheme.BodyFontSize);
+        drama.Pressed += () => app.Router.GoTo(Route.DramaPrototype);
+        column.AddChild(drama);
+
+        var start = UiKit.Button("查看系统骨架（原工作台 · 本地练习）", UiTheme.BodyFontSize);
         start.Pressed += () => app.Router.GoTo(Route.Lobby);
         column.AddChild(start);
 
@@ -40,7 +61,7 @@ public partial class MainMenuScreen : Control
         quit.Pressed += () => GetTree().Quit();
         column.AddChild(quit);
 
-        column.AddChild(UiKit.Label("骨架阶段：Steam 好友房与路人匹配尚未接入；各阶段结算尚未实现。", UiTheme.CaptionFontSize, Palette.Walnut));
+        column.AddChild(UiKit.Label("当前可体验 R4《第一次家长会风暴》三视角互动情景剧原型；联机对战与全14幕内容待后续扩展。", UiTheme.CaptionFontSize, Palette.Walnut));
     }
 
     private void OpenSettings()

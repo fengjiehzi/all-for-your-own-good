@@ -20,6 +20,9 @@ public sealed class Room
     public required IGameAuthority Authority { get; init; }
 
     public required IReadOnlyDictionary<PlayerId, Guid> SessionTokens { get; init; }
+
+    /// <summary>是否由 <see cref="RoomTicker"/> 自动推进权威时钟。单机试玩房关闭，由页面手动推进。</summary>
+    public bool AutoAdvance { get; init; } = true;
 }
 
 /// <summary>
@@ -32,7 +35,7 @@ public sealed class RoomRegistry
 
     public IReadOnlyCollection<Room> Rooms => _rooms.Values.ToArray();
 
-    public Room Create(MatchSetup setup)
+    public Room Create(MatchSetup setup, bool autoAdvance = true)
     {
         var authority = new GameAuthority(setup);
         authority.Start();
@@ -41,6 +44,7 @@ public sealed class RoomRegistry
             Id = Guid.NewGuid(),
             Authority = authority,
             SessionTokens = authority.Players.ToDictionary(player => player, _ => Guid.NewGuid()),
+            AutoAdvance = autoAdvance,
         };
 
         _rooms[room.Id] = room;

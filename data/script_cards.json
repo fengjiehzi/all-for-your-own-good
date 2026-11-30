@@ -1,0 +1,472 @@
+[
+  {
+    "id": "CARD_ATK_01",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA"],
+    "line": "考这点分你还有脸吃饭？",
+    "overtIntent": "震慑敲打，强调成绩底线",
+    "trueEffect": "孩子 SAN -10、SELF -6、TRUST_P -8；家长 ANX_P -3",
+    "deltas": [
+      { "code": "SAN", "delta": -10 },
+      { "code": "SELF", "delta": -6 },
+      { "code": "TRUST_P", "delta": -8 },
+      { "code": "ANX_P", "delta": -3 }
+    ],
+    "isValued": true,
+    "canDistort": false,
+    "note": "孩子 SAN < 40 时 TRAUMA +1"
+  },
+  {
+    "id": "CARD_ATK_02",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA"],
+    "line": "老师表扬你两句你就飘了是不是？",
+    "overtIntent": "防止孩子骄傲自满",
+    "trueEffect": "孩子 SELF -8、TRUST_P -6、MOD -5",
+    "deltas": [
+      { "code": "SELF", "delta": -8 },
+      { "code": "TRUST_P", "delta": -6 },
+      { "code": "MOD", "delta": -5 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_ATK_03",
+    "applicableRoles": ["Parent", "Teacher"],
+    "channels": ["TrackA"],
+    "line": "我就不信全班就你一个人做不出来，还是脑子懒！",
+    "overtIntent": "归因于懒惰，逼迫孩子自我加压",
+    "trueEffect": "孩子 SAN -8、SELF -8、STA -5；老师打出时 TRUST_T -10",
+    "deltas": [
+      { "code": "SAN", "delta": -8 },
+      { "code": "SELF", "delta": -8 },
+      { "code": "STA", "delta": -5 },
+      { "code": "TRUST_T", "delta": -10 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_ATK_04",
+    "applicableRoles": ["Teacher"],
+    "channels": ["TrackA"],
+    "line": "你们这一届是我带过最散漫、最没紧迫感的一届！",
+    "overtIntent": "群体威慑，拉齐冲刺节奏",
+    "trueEffect": "孩子 SAN -6、TRUST_T -5、MOD +4；老师 BURNOUT_T -2、KPI_T +2",
+    "deltas": [
+      { "code": "SAN", "delta": -6 },
+      { "code": "TRUST_T", "delta": -5 },
+      { "code": "MOD", "delta": 4 },
+      { "code": "BURNOUT_T", "delta": -2 },
+      { "code": "KPI_T", "delta": 2 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_ATK_05",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA"],
+    "line": "考不上重点大学，你以后去工地搬砖都没人要！",
+    "overtIntent": "描绘社会底层恐惧",
+    "trueEffect": "家长 ANX_P +6；孩子 SAN -12、SELF -7、TRUST_P -7",
+    "deltas": [
+      { "code": "ANX_P", "delta": 6 },
+      { "code": "SAN", "delta": -12 },
+      { "code": "SELF", "delta": -7 },
+      { "code": "TRUST_P", "delta": -7 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_ATK_06",
+    "applicableRoles": ["Parent", "Teacher"],
+    "channels": ["TrackA"],
+    "line": "这道送分题都能错，我看你这三年书都读到狗肚子里去了！",
+    "overtIntent": "严厉纠错，防止粗心失分",
+    "trueEffect": "孩子 MOD -8、SAN -9、SELF -6",
+    "deltas": [
+      { "code": "MOD", "delta": -8 },
+      { "code": "SAN", "delta": -9 },
+      { "code": "SELF", "delta": -6 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_ATK_07",
+    "applicableRoles": ["Parent", "Teacher"],
+    "channels": ["TrackA", "TrackB"],
+    "line": "这点抗压能力都没有，到了社会上谁惯着你？",
+    "overtIntent": "否定孩子情绪痛苦",
+    "trueEffect": "孩子 SAN -10、TRUST_P -9；老师打出时改为 TRUST_T -9",
+    "deltas": [
+      { "code": "SAN", "delta": -10 },
+      { "code": "TRUST_P", "delta": -9 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_GUILT_01",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA"],
+    "line": "我这辈子就指望你了，你可千万别让我失望。",
+    "overtIntent": "倾注全部期许，激发责任感",
+    "trueEffect": "孩子 SAN -8、SELF -10、MOD -6；家长 ANX_P +5",
+    "deltas": [
+      { "code": "SAN", "delta": -8 },
+      { "code": "SELF", "delta": -10 },
+      { "code": "MOD", "delta": -6 },
+      { "code": "ANX_P", "delta": 5 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_GUILT_02",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA"],
+    "line": "你妈你爸天天加班低三下四为了谁？还不是为了给你凑补习费！",
+    "overtIntent": "让孩子体谅家庭经济辛劳",
+    "trueEffect": "孩子 SAN -9、TRUST_P -5；家长 EMP_P -3",
+    "deltas": [
+      { "code": "SAN", "delta": -9 },
+      { "code": "TRUST_P", "delta": -5 },
+      { "code": "EMP_P", "delta": -3 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_GUILT_03",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA"],
+    "line": "家里省吃俭用供你读重点高中，你拿这个名次怎么对得起我们？",
+    "overtIntent": "强调投入产出比",
+    "trueEffect": "孩子 SELF -8、SAN -8、TRUST_P -7",
+    "deltas": [
+      { "code": "SELF", "delta": -8 },
+      { "code": "SAN", "delta": -8 },
+      { "code": "TRUST_P", "delta": -7 }
+    ],
+    "isValued": true,
+    "canDistort": false,
+    "note": "FUND < 10K 时孩子 TRAUMA +1"
+  },
+  {
+    "id": "CARD_GUILT_04",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA"],
+    "line": "只要你考上好大学，爸妈再苦再累砸锅卖铁也心甘情愿。",
+    "overtIntent": "表达无私奉献",
+    "trueEffect": "孩子 TRUST_P +2、SELF -7、SAN -5",
+    "deltas": [
+      { "code": "TRUST_P", "delta": 2 },
+      { "code": "SELF", "delta": -7 },
+      { "code": "SAN", "delta": -5 }
+    ],
+    "isValued": true,
+    "canDistort": true
+  },
+  {
+    "id": "CARD_GUILT_05",
+    "applicableRoles": ["Teacher"],
+    "channels": ["TrackA"],
+    "line": "老师每天早上六点陪你们到晚上十点，图你们什么？",
+    "overtIntent": "以师德奉献感化学生",
+    "trueEffect": "孩子 TRUST_T +3（TRUST_T >= 50）或 SAN -6；老师 BURNOUT_T -3",
+    "deltas": [
+      { "code": "TRUST_T", "delta": 3 },
+      { "code": "BURNOUT_T", "delta": -3 }
+    ],
+    "isValued": true,
+    "canDistort": true
+  },
+  {
+    "id": "CARD_GUILT_06",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA"],
+    "line": "当年要不是为了照顾你上学，我早就升职离开这个单位了。",
+    "overtIntent": "揭示自身牺牲，换取孩子听话",
+    "trueEffect": "孩子 SAN -12、TRUST_P -10、SELF -8",
+    "deltas": [
+      { "code": "SAN", "delta": -12 },
+      { "code": "TRUST_P", "delta": -10 },
+      { "code": "SELF", "delta": -8 }
+    ],
+    "isValued": true,
+    "canDistort": false,
+    "note": "EXT_P >= 70 时必留 TRAUMA +1"
+  },
+  {
+    "id": "CARD_GUILT_07",
+    "applicableRoles": ["Teacher"],
+    "channels": ["TrackB"],
+    "line": "家长您如果实在管不了，我们老师也没办法对一个学生倾家荡产式付出。",
+    "overtIntent": "划清责任边界，倒逼家长配合",
+    "trueEffect": "老师 BURNOUT_T -5；家长 ANX_P +14、EMP_P -5",
+    "deltas": [
+      { "code": "BURNOUT_T", "delta": -5 },
+      { "code": "ANX_P", "delta": 14 },
+      { "code": "EMP_P", "delta": -5 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_COMP_01",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA"],
+    "line": "看看你表哥陈子轩，人家早就保送 985 了，过年亲戚问起来我脸往哪搁？",
+    "overtIntent": "树立家族榜样",
+    "trueEffect": "家长 ANX_P +8；孩子 SAN -9、SELF -8、TRUST_P -8",
+    "deltas": [
+      { "code": "ANX_P", "delta": 8 },
+      { "code": "SAN", "delta": -9 },
+      { "code": "SELF", "delta": -8 },
+      { "code": "TRUST_P", "delta": -8 }
+    ],
+    "isValued": true,
+    "canDistort": false,
+    "note": "RANK > 20 时 MOD -6"
+  },
+  {
+    "id": "CARD_COMP_02",
+    "applicableRoles": ["Parent", "Teacher"],
+    "channels": ["TrackA"],
+    "line": "同桌林思远怎么就能稳居年级前五？每天吃一样的饭坐一样的教室，差距在哪？",
+    "overtIntent": "寻找近身参照系",
+    "trueEffect": "孩子 SAN -8、SELF -6、TRUST_P -5",
+    "deltas": [
+      { "code": "SAN", "delta": -8 },
+      { "code": "SELF", "delta": -6 },
+      { "code": "TRUST_P", "delta": -5 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_COMP_03",
+    "applicableRoles": ["Parent", "Teacher"],
+    "channels": ["TrackA"],
+    "line": "这一分就是几千个排名！你少睡半小时就能甩开一千个人！",
+    "overtIntent": "量化竞争残酷性",
+    "trueEffect": "孩子 STA -10、ACA +4、SAN -7、SELF -5",
+    "deltas": [
+      { "code": "STA", "delta": -10 },
+      { "code": "ACA", "delta": 4 },
+      { "code": "SAN", "delta": -7 },
+      { "code": "SELF", "delta": -5 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_COMP_04",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA", "TrackB"],
+    "line": "隔壁班某某家长昨天又给孩子请了名校特级教师一对一，咱们不能输在起跑线上。",
+    "overtIntent": "同步军备竞赛信息",
+    "trueEffect": "家长 ANX_P +10；发给孩子时孩子 SAN -6",
+    "deltas": [
+      { "code": "ANX_P", "delta": 10 },
+      { "code": "SAN", "delta": -6 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_COMP_05",
+    "applicableRoles": ["Teacher"],
+    "channels": ["TrackA", "TrackB"],
+    "line": "重点班的末位淘汰名额就摆在教务处桌上，我不点名，有些人自己心里有数。",
+    "overtIntent": "制造淘汰危机感",
+    "trueEffect": "孩子 MOD +8、SAN -11、TRUST_T -7；家长 ANX_P +12",
+    "deltas": [
+      { "code": "MOD", "delta": 8 },
+      { "code": "SAN", "delta": -11 },
+      { "code": "TRUST_T", "delta": -7 },
+      { "code": "ANX_P", "delta": 12 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_COMP_06",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackB"],
+    "line": "老师您尽管严管，别看他面子，该罚站罚站，回家我也一定把手机锁死！",
+    "overtIntent": "向老师递交严管授权书",
+    "trueEffect": "老师 KPI_T +3",
+    "deltas": [{ "code": "KPI_T", "delta": 3 }],
+    "isValued": true,
+    "canDistort": false,
+    "note": "被孩子偷看微信发现时 TRUST_P -15、TRAUMA +1"
+  },
+  {
+    "id": "CARD_COMP_07",
+    "applicableRoles": ["Parent", "Teacher"],
+    "channels": ["TrackA"],
+    "line": "人家小孩高三都把兴趣班全停了，就你在那儿还惦记着画画看闲书？",
+    "overtIntent": "清理非高考无关项",
+    "trueEffect": "孩子 SELF -12、SAN -8、TRUST_P -8",
+    "deltas": [
+      { "code": "SELF", "delta": -12 },
+      { "code": "SAN", "delta": -8 },
+      { "code": "TRUST_P", "delta": -8 }
+    ],
+    "isValued": true,
+    "canDistort": false
+  },
+  {
+    "id": "CARD_DEF_01",
+    "applicableRoles": ["Child"],
+    "channels": ["TrackA"],
+    "line": "嗯，知道了。",
+    "overtIntent": "表面顺从，快速结束说教",
+    "trueEffect": "孩子 SAN -2；对方滤镜下会附加 TRUST_P -3",
+    "deltas": [
+      { "code": "SAN", "delta": -2 },
+      { "code": "TRUST_P", "delta": -3 }
+    ],
+    "isValued": true,
+    "canDistort": true
+  },
+  {
+    "id": "CARD_DEF_02",
+    "applicableRoles": ["Child"],
+    "channels": ["TrackA"],
+    "line": "你根本不懂，说了你也不会听。",
+    "overtIntent": "情绪反抗，划定心理边界",
+    "trueEffect": "孩子 SELF +4；家长 ANX_P +10、EMP_P -5、TRUST_P -10",
+    "deltas": [
+      { "code": "SELF", "delta": 4 },
+      { "code": "ANX_P", "delta": 10 },
+      { "code": "EMP_P", "delta": -5 },
+      { "code": "TRUST_P", "delta": -10 }
+    ],
+    "isValued": true,
+    "canDistort": true
+  },
+  {
+    "id": "CARD_DEF_03",
+    "applicableRoles": ["Child"],
+    "channels": ["TrackA"],
+    "line": "我知道错了，这次我会按您的要求把卷子刷完。",
+    "overtIntent": "主动迎合期待",
+    "trueEffect": "家长 ANX_P -6、老师 TRUST_T +3；孩子 STA -6、SELF -6",
+    "deltas": [
+      { "code": "ANX_P", "delta": -6 },
+      { "code": "TRUST_T", "delta": 3 },
+      { "code": "STA", "delta": -6 },
+      { "code": "SELF", "delta": -6 }
+    ],
+    "isValued": true,
+    "canDistort": true
+  },
+  {
+    "id": "CARD_DEF_04",
+    "applicableRoles": ["Child"],
+    "channels": ["TrackA"],
+    "line": "（低头扒完最后一口饭，默默回房间轻轻带上门）",
+    "overtIntent": "物理隔离与冷沉默",
+    "trueEffect": "免疫本回合后续轨道 A 嘴炮附加伤害；孩子 TRUST_P -6、SAN -3",
+    "deltas": [
+      { "code": "TRUST_P", "delta": -6 },
+      { "code": "SAN", "delta": -3 }
+    ],
+    "isValued": true,
+    "canDistort": true
+  },
+  {
+    "id": "CARD_DEF_05",
+    "applicableRoles": ["Child"],
+    "channels": ["TrackA"],
+    "line": "行，反正我说什么都是错的，那我以后什么都不说了。",
+    "overtIntent": "彻底关闭沟通大门",
+    "trueEffect": "孩子 SAN -5；家长 EMP_P +4（EMP_P >= 50）或 ANX_P +8",
+    "deltas": [
+      { "code": "SAN", "delta": -5 },
+      { "code": "ANX_P", "delta": 8 }
+    ],
+    "isValued": true,
+    "canDistort": true
+  },
+  {
+    "id": "CARD_DEF_06",
+    "applicableRoles": ["Child"],
+    "channels": ["TrackA"],
+    "line": "我不想让你们花这么多钱，我也没求着你们去报那个冲刺班。",
+    "overtIntent": "拒绝道德债务捆绑",
+    "trueEffect": "孩子 SELF +6、TRUST_P -8；FUND < 15K 时家长 ANX_P +10、EMP_P +6",
+    "deltas": [
+      { "code": "SELF", "delta": 6 },
+      { "code": "TRUST_P", "delta": -8 }
+    ],
+    "isValued": true,
+    "canDistort": true
+  },
+  {
+    "id": "CARD_DEF_07",
+    "applicableRoles": ["Child"],
+    "channels": ["TrackA"],
+    "line": "我今天其实考砸了……但我真的很怕跟你们说。",
+    "overtIntent": "罕见破冰：冒挨骂风险求助",
+    "trueEffect": "被接住时 SAN +12、TRUST_P +12、EMP_P +12；被错杀时 SAN -18、TRAUMA +2、TRUST_P -25",
+    "deltas": [
+      { "code": "SAN", "delta": 12 },
+      { "code": "TRUST_P", "delta": 12 },
+      { "code": "EMP_P", "delta": 12 }
+    ],
+    "isValued": true,
+    "canDistort": true,
+    "requirements": [
+      { "anyOf": [
+        { "code": "TRUST_P", "op": "Gte", "value": 40 },
+        { "code": "TRUST_T", "op": "Gte", "value": 40 }
+      ] },
+      { "anyOf": [{ "code": "SAN", "op": "Gte", "value": 20 }] }
+    ]
+  },
+  {
+    "id": "CARD_ICE_BREAK_P",
+    "applicableRoles": ["Parent"],
+    "channels": ["TrackA"],
+    "line": "今天先不谈分数，你晚饭想吃点什么？累了就早点睡。",
+    "overtIntent": "主动退后半步接住孩子脆弱",
+    "trueEffect": "孩子 SAN +10、TRUST_P +10；家长 EMP_P +6、ANX_P +4",
+    "deltas": [
+      { "code": "SAN", "delta": 10 },
+      { "code": "TRUST_P", "delta": 10 },
+      { "code": "EMP_P", "delta": 6 },
+      { "code": "ANX_P", "delta": 4 }
+    ],
+    "isValued": true,
+    "canDistort": true,
+    "requirements": [
+      { "anyOf": [{ "code": "EMP_P", "op": "Gte", "value": 55 }] }
+    ]
+  },
+  {
+    "id": "CARD_ICE_BREAK_T",
+    "applicableRoles": ["Teacher"],
+    "channels": ["TrackA", "TrackB"],
+    "line": "卷子先放一边，我们聊聊你最近睡得好不好，家长那边我替你解释。",
+    "overtIntent": "以专业背书护住学生心智",
+    "trueEffect": "轨道 A：孩子 SAN +10、TRUST_T +12、IDEAL_T +6、BURNOUT_T +4；轨道 B：家长 ANX_P -6、EMP_P +6",
+    "deltas": [
+      { "code": "SAN", "delta": 10 },
+      { "code": "TRUST_T", "delta": 12 },
+      { "code": "IDEAL_T", "delta": 6 },
+      { "code": "BURNOUT_T", "delta": 4 }
+    ],
+    "isValued": true,
+    "canDistort": true,
+    "requirements": [
+      { "anyOf": [{ "code": "IDEAL_T", "op": "Gte", "value": 65 }] }
+    ]
+  }
+]

@@ -1,6 +1,7 @@
 using AFYG.GameCore.Authority;
 using AFYG.GameCore.Config;
 using AFYG.GameCore.Contracts;
+using AFYG.GameCore.Numerics;
 using AFYG.GameCore.Rng;
 using AFYG.GameCore.State;
 
@@ -13,6 +14,9 @@ namespace AFYG.GameCore.TurnFlow;
 /// </summary>
 public sealed class TurnStateMachine
 {
+    /// <summary>R13 成绩放榜演出的最短停留时长（秒）。</summary>
+    private const int ScoreRevealSeconds = 10;
+
     private readonly AuthoritativeGameState _state;
     private readonly IGameRng _rng;
     private readonly GameConfig _config;
@@ -47,6 +51,7 @@ public sealed class TurnStateMachine
         }
 
         _state.Node = node;
+        _state.BeginTurn(node);
         Enter(TurnPhase.System);
     }
 
@@ -55,13 +60,27 @@ public sealed class TurnStateMachine
     public void BeginEpilogue(bool earlyCollapse)
     {
         _state.Node = NodeId.R13;
+        _state.CurrentTurn = null;
         _state.EarlyCollapse = earlyCollapse;
         _state.Phase = null;
         _state.EpilogueStage = EpilogueStage.ScoreReveal;
-        _state.PhaseDeadline = null;
+        _state.PhaseDeadline = _state.GameTime + TimeSpan.FromSeconds(ScoreRevealSeconds);
+        _state.ScoreGaokao = earlyCollapse ? 0 : ComputeGaokaoScore();
+        _state.VolunteerDraftSelf = null;
+        _state.VolunteerForceLocked = false;
+        _state.TeacherEndorsedRespect = null;
         _state.ClearReady();
         _state.ClearSecretPlans();
         _state.Touch();
+    }
+
+    /// <summary>Score_gaokao = clamp(ACA_12 + MOD_13, 0, 750)，MOD_13 按 R12 末快照用权威种子抽取。</summary>
+    private int ComputeGaokaoScore()
+    {
+        var child = _state.FindFamilyMember(_state.PrimaryFamily, Role.Child)?.Child;
+        return child is null
+            ? 0
+            : Math.Clamp(child.Academic.Aca + StatFormulas.ExamMod(child, _rng), 0, 750);
     }
 
     /// <summary>提交意图。校验失败或处理器拒绝时不改变就绪态。</summary>

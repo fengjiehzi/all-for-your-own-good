@@ -26,7 +26,10 @@ public sealed class RoomTicker(RoomRegistry registry, IOptions<RelayOptions> opt
 
                 foreach (var room in registry.Rooms)
                 {
-                    room.Authority.Advance(elapsed);
+                    if (room.AutoAdvance)
+                    {
+                        room.Authority.Advance(elapsed);
+                    }
                 }
             }
         }

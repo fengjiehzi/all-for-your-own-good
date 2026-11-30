@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>都是为你好 · 三幕家庭情景剧</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232c2a29'/%3E%3Cpath d='M18 12h28v40H18z' fill='%23f2ede2'/%3E%3Cpath d='M24 24h16M24 32h16M24 40h10' stroke='%23c93b3b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body data-scene="dining">
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-kicker">互动情景剧 · 三幕短篇</span>
+        <h1>都是为你好</h1>
+      </div>
+
+      <div class="act-track" id="actTrack" aria-label="幕次进度">
+        <span class="act-pill" data-act="0"><b>一</b><i>六十二分</i></span>
+        <span class="act-line"></span>
+        <span class="act-pill" data-act="1"><b>二</b><i>门缝里的灯</i></span>
+        <span class="act-line"></span>
+        <span class="act-pill" data-act="2"><b>三</b><i>志愿表</i></span>
+      </div>
+
+      <div class="top-actions">
+        <button class="ghost" id="restartBtn" type="button">重新开始</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="scene" id="scene" aria-hidden="true">
+        <svg class="scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="wallDining" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#45362d"/>
+              <stop offset="0.62" stop-color="#5a4639"/>
+              <stop offset="1" stop-color="#332720"/>
+            </linearGradient>
+            <linearGradient id="wallBedroom" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1b2532"/>
+              <stop offset="0.7" stop-color="#243244"/>
+              <stop offset="1" stop-color="#141b25"/>
+            </linearGradient>
+            <linearGradient id="wallLiving" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3b3d3a"/>
+              <stop offset="0.68" stop-color="#4b4b44"/>
+              <stop offset="1" stop-color="#2a2b28"/>
+            </linearGradient>
+            <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0b1524"/>
+              <stop offset="0.7" stop-color="#16263b"/>
+              <stop offset="1" stop-color="#1f3348"/>
+            </linearGradient>
+            <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#ffd98a" stop-opacity="0.95"/>
+              <stop offset="0.42" stop-color="#f5b700" stop-opacity="0.38"/>
+              <stop offset="1" stop-color="#f5b700" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="screenGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#a8d8ff" stop-opacity="0.72"/>
+              <stop offset="1" stop-color="#a8d8ff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7b5538"/>
+              <stop offset="1" stop-color="#4a3222"/>
+            </linearGradient>
+            <linearGradient id="doorLight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffd48a" stop-opacity="0.7"/>
+              <stop offset="1" stop-color="#ffd48a" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <g class="scene-art" data-art="dining">
+            <rect width="1600" height="900" fill="url(#wallDining)"/>
+            <rect y="690" width="1600" height="210" fill="#241b16"/>
+            <rect x="80" y="120" width="430" height="420" rx="8" fill="#1a2433" stroke="#2b211a" stroke-width="26"/>
+            <rect x="102" y="142" width="386" height="376" fill="url(#nightSky)"/>
+            <g fill="#f5b700" opacity="0.72">
+              <rect x="140" y="392" width="18" height="10" rx="2"/>
+              <rect x="184" y="352" width="22" height="12" rx="2"/>
+              <rect x="250" y="406" width="16" height="8" rx="2"/>
+              <rect x="318" y="368" width="24" height="12" rx="2"/>
+              <rect x="376" y="428" width="18" height="9" rx="2"/>
+              <rect x="420" y="330" width="26" height="12" rx="2"/>
+            </g>
+            <g fill="#e8dcc8" opacity="0.18">
+              <circle cx="214" cy="236" r="32"/>
+              <circle cx="354" cy="282" r="18"/>
+            </g>
+            <path d="M40 120h70v470H40z" fill="#6b3d31"/>
+            <path d="M510 120h70v470h-70z" fill="#6b3d31"/>
+            <path d="M520 120h10v470h-10z" fill="#8a5140" opacity="0.7"/>
+            <rect x="1310" y="250" width="220" height="520" rx="16" fill="#c8c2b5"/>
+            <rect x="1326" y="266" width="188" height="488" rx="10" fill="#b5aea0"/>
+            <rect x="1342" y="420" width="12" height="128" rx="6" fill="#8c8578"/>
+            <circle cx="1420" cy="500" r="7" fill="#6d675b"/>
+            <path d="M0 690h1600v210H0z" fill="#2a201a"/>
+            <path d="M0 690h1600v16H0z" fill="#8a6a4c" opacity="0.35"/>
+            <g>
+              <rect x="380" y="632" width="840" height="34" rx="12" fill="#8f6746"/>
+              <rect x="410" y="666" width="780" height="168" fill="url(#wood)"/>
+              <rect x="430" y="700" width="740" height="10" fill="#a77a55" opacity="0.5"/>
+              <rect x="470" y="834" width="36" height="66" fill="#3a271b"/>
+              <rect x="1094" y="834" width="36" height="66" fill="#3a271b"/>
+            </g>
+            <g>
+              <ellipse cx="560" cy="646" rx="92" ry="20" fill="#e9dfcd" opacity="0.9"/>
+              <ellipse cx="560" cy="642" rx="64" ry="12" fill="#c9b89d"/>
+              <ellipse cx="980" cy="646" rx="92" ry="20" fill="#e9dfcd" opacity="0.9"/>
+              <ellipse cx="980" cy="642" rx="64" ry="12" fill="#c9b89d"/>
+              <path d="M700 634h150v10a24 24 0 0 1-24 24h-102a24 24 0 0 1-24-24z" fill="#d9c7a8"/>
+              <ellipse cx="775" cy="634" rx="75" ry="16" fill="#f0e4cd"/>
+              <path d="M740 610h70v28h-70z" fill="#b98b54" opacity="0.35"/>
+              <rect x="860" y="590" width="128" height="44" rx="4" transform="rotate(-6 924 612)" fill="#efe9da"/>
+              <text x="890" y="622" transform="rotate(-6 924 612)" font-family="serif" font-size="30" font-weight="700" fill="#b62f2f">62</text>
+              <rect x="600" y="588" width="74" height="52" rx="14" fill="#e6d9c2"/>
+              <path d="M674 604h18a16 16 0 0 1 0 32h-18" fill="none" stroke="#e6d9c2" stroke-width="12"/>
+            </g>
+            <g>
+              <rect x="1050" y="584" width="96" height="70" rx="20" fill="#ece5d8"/>
+              <ellipse cx="1098" cy="584" rx="48" ry="12" fill="#f7f2e8"/>
+              <rect x="1090" y="568" width="16" height="12" rx="5" fill="#c9bda9"/>
+              <circle cx="1098" cy="620" r="5" fill="#c93b3b"/>
+              <rect x="1064" y="612" width="26" height="6" rx="3" fill="#d5cbbb"/>
+            </g>
+            <g transform="translate(1170 142)">
+              <rect width="96" height="122" rx="3" fill="#efe9da"/>
+              <rect width="96" height="27" rx="3" fill="#b83a3a"/>
+              <text x="48" y="19" text-anchor="middle" font-family="serif" font-size="12" fill="#fff">十一月</text>
+              <g stroke="#bdb19c" stroke-width="1">
+                <path d="M12 44h72M12 64h72M12 84h72M12 104h72"/>
+                <path d="M28 34v86M52 34v86M76 34v86"/>
+              </g>
+              <rect x="40" y="54" width="24" height="16" fill="#f5b700" opacity="0.55"/>
+            </g>
+            <g opacity="0.95">
+              <path d="M900 0v210" stroke="#2b211a" stroke-width="8"/>
+              <path d="M806 210h188l-58 48H864z" fill="#3a2a21"/>
+              <ellipse cx="900" cy="258" rx="58" ry="18" fill="#f5b700" opacity="0.85"/>
+              <path d="M900 258L620 690h560z" fill="url(#lampGlow)" opacity="0.34"/>
+            </g>
+          </g>
+
+          <g class="scene-art" data-art="bedroom">
+            <rect width="1600" height="900" fill="url(#wallBedroom)"/>
+            <rect y="690" width="1600" height="210" fill="#121820"/>
+            <rect x="150" y="160" width="420" height="330" rx="6" fill="#0c1420" stroke="#2b3442" stroke-width="18"/>
+            <rect x="168" y="178" width="384" height="294" fill="url(#nightSky)"/>
+            <g fill="#f5b700" opacity="0.55">
+              <rect x="210" y="390" width="16" height="8" rx="2"/>
+              <rect x="268" y="340" width="22" height="10" rx="2"/>
+              <rect x="346" y="398" width="14" height="8" rx="2"/>
+              <rect x="420" y="356" width="22" height="10" rx="2"/>
+              <rect x="486" y="414" width="16" height="8" rx="2"/>
+            </g>
+            <g transform="translate(650 118)">
+              <rect width="128" height="170" fill="#2b3542" stroke="#3d4a58" stroke-width="4"/>
+              <path d="M64 138V56M64 80L34 58M64 98l32-22M64 116l-38-24" stroke="#c8bea8" stroke-width="3" fill="none"/>
+              <circle cx="64" cy="44" r="27" fill="none" stroke="#8a9a7a" stroke-width="2"/>
+              <path d="M18 150h92" stroke="#4b5a68" stroke-width="2"/>
+            </g>
+            <path d="M1260 90h270v690h-270z" fill="#2f3a48"/>
+            <path d="M1278 108h234v672h-234z" fill="#101720"/>
+            <path d="M1500 112h45v668h-45z" fill="url(#doorLight)" opacity="0.8"/>
+            <rect x="1248" y="70" width="300" height="24" rx="6" fill="#3f4a57"/>
+            <rect x="1210" y="640" width="60" height="120" rx="12" fill="#4a5764" opacity="0.6"/>
+            <g>
+              <rect x="420" y="610" width="690" height="30" rx="8" fill="#6b4c33"/>
+              <rect x="440" y="640" width="650" height="150" fill="#33251b"/>
+              <rect x="470" y="830" width="26" height="70" fill="#241a13"/>
+              <rect x="1030" y="830" width="26" height="70" fill="#241a13"/>
+              <path d="M560 610l-18-150h30l22 150z" fill="#1d242e"/>
+              <path d="M600 460h150l-20 80H596z" fill="#d8c6a6"/>
+              <ellipse cx="690" cy="610" rx="92" ry="16" fill="#f5b700" opacity="0.4"/>
+              <path d="M660 610L560 900h300z" fill="url(#lampGlow)" opacity="0.2"/>
+              <rect x="690" y="566" width="160" height="44" rx="4" transform="rotate(4 770 588)" fill="#efe6d5"/>
+              <rect x="704" y="574" width="132" height="8" rx="4" fill="#c9bda9"/>
+              <rect x="704" y="590" width="96" height="6" rx="3" fill="#c9bda9"/>
+              <rect x="840" y="548" width="112" height="62" rx="4" transform="rotate(-8 896 579)" fill="#3a3f46"/>
+              <path d="M862 566h60v10h-60z" fill="#8b949e" opacity="0.6"/>
+              <path d="M862 584h42v8h-42z" fill="#8b949e" opacity="0.45"/>
+              <rect x="560" y="690" width="120" height="18" rx="6" fill="#b08d64"/>
+            </g>
+            <g>
+              <rect x="1120" y="640" width="150" height="80" rx="10" fill="#2a3442"/>
+              <rect x="1140" y="660" width="110" height="60" rx="6" fill="#202935"/>
+            </g>
+            <g opacity="0.55">
+              <circle cx="340" cy="80" r="80" fill="#f5b700" opacity="0.12"/>
+              <path d="M340 0v70" stroke="#2b3442" stroke-width="6"/>
+              <path d="M300 80h80l-24 34h-32z" fill="#1f2834"/>
+            </g>
+          </g>
+
+          <g class="scene-art" data-art="living">
+            <rect width="1600" height="900" fill="url(#wallLiving)"/>
+            <rect y="690" width="1600" height="210" fill="#222321"/>
+            <rect x="1040" y="130" width="470" height="420" rx="8" fill="#0c1420" stroke="#2f2f2b" stroke-width="22"/>
+            <rect x="1058" y="148" width="434" height="386" fill="url(#nightSky)"/>
+            <g fill="#f5b700" opacity="0.62">
+              <rect x="1110" y="420" width="20" height="9" rx="2"/>
+              <rect x="1180" y="370" width="24" height="11" rx="2"/>
+              <rect x="1270" y="430" width="18" height="8" rx="2"/>
+              <rect x="1360" y="384" width="24" height="10" rx="2"/>
+              <rect x="1430" y="444" width="18" height="8" rx="2"/>
+            </g>
+            <g opacity="0.9">
+              <rect x="90" y="470" width="520" height="230" rx="26" fill="#3f4a44"/>
+              <rect x="120" y="500" width="220" height="170" rx="18" fill="#4d5952"/>
+              <rect x="360" y="500" width="220" height="170" rx="18" fill="#4d5952"/>
+              <rect x="150" y="430" width="180" height="90" rx="18" fill="#55625a"/>
+              <rect x="360" y="430" width="180" height="90" rx="18" fill="#55625a"/>
+              <rect x="120" y="700" width="30" height="110" fill="#2a2f2b"/>
+              <rect x="550" y="700" width="30" height="110" fill="#2a2f2b"/>
+            </g>
+            <g>
+              <rect x="560" y="640" width="680" height="34" rx="12" fill="#4c4032"/>
+              <rect x="600" y="674" width="600" height="120" fill="#3a3026"/>
+              <rect x="640" y="704" width="520" height="8" fill="#6b5a46" opacity="0.5"/>
+            </g>
+            <g>
+              <rect x="710" y="540" width="190" height="110" rx="10" fill="#1c232b"/>
+              <rect x="724" y="554" width="162" height="82" rx="4" fill="#a8d8ff" opacity="0.82"/>
+              <path d="M710 650h190l16 20H694z" fill="#161b21"/>
+              <ellipse cx="805" cy="590" rx="180" ry="110" fill="url(#screenGlow)" opacity="0.38"/>
+              <rect x="950" y="596" width="120" height="48" rx="5" transform="rotate(6 1010 620)" fill="#efe6d5"/>
+              <path d="M968 612h84v5h-84z" fill="#b83a3a" opacity="0.7"/>
+              <path d="M968 624h60v4h-60z" fill="#9e9688"/>
+              <rect x="600" y="596" width="80" height="48" rx="10" fill="#d6cbb8"/>
+              <path d="M680 608h14a14 14 0 0 1 0 26h-14" fill="none" stroke="#d6cbb8" stroke-width="10"/>
+            </g>
+            <g opacity="0.8">
+              <path d="M800 0v58" stroke="#2b2b28" stroke-width="7"/>
+              <ellipse cx="800" cy="70" rx="110" ry="12" fill="#262622"/>
+              <path d="M690 70h220" stroke="#3b3b36" stroke-width="8"/>
+              <path d="M800 70l-90 40M800 70l90 40" stroke="#3b3b36" stroke-width="6"/>
+            </g>
+            <g transform="translate(555 150) rotate(-2)">
+              <rect width="94" height="72" fill="#d9cbb5" stroke="#6b5a46" stroke-width="5"/>
+              <rect x="12" y="12" width="70" height="48" fill="#3f4f5f"/>
+              <circle cx="38" cy="34" r="10" fill="#c8bea8"/>
+              <circle cx="62" cy="39" r="7" fill="#c8bea8"/>
+              <path d="M20 58h54" stroke="#8a9a7a" stroke-width="2"/>
+            </g>
+            <g opacity="0.6">
+              <rect x="120" y="120" width="360" height="250" rx="4" fill="#2c2d29"/>
+              <rect x="136" y="136" width="328" height="218" fill="#3a3b36"/>
+              <rect x="170" y="180" width="260" height="10" rx="5" fill="#6b6b61"/>
+              <rect x="170" y="210" width="190" height="8" rx="4" fill="#5a5a52"/>
+            </g>
+          </g>
+        </svg>
+
+        <div class="scene-photo" data-photo="dining"></div>
+        <div class="scene-photo" data-photo="bedroom"></div>
+        <div class="scene-photo" data-photo="living"></div>
+
+        <div class="scene-grain"></div>
+        <div class="scene-vignette"></div>
+      </div>
+
+      <div class="scene-caption">
+        <span class="scene-time" id="sceneTime"></span>
+        <span class="scene-location" id="sceneLocation"></span>
+        <span class="scene-perspective" id="scenePerspective"></span>
+      </div>
+
+      <div class="cast" id="cast" aria-label="场景人物">
+        <div class="character character-mom" data-character="mom" tabindex="0" role="button"
+             aria-label="妈妈立绘，拖动调整站位，点击切换神态">
+          <img class="character-img" src="./assets/characters/mom_body.png" alt="妈妈" draggable="false">
+        </div>
+        <div class="character character-child" data-character="xiaoyu" tabindex="0" role="button"
+             aria-label="小宇立绘，拖动调整站位，点击切换神态">
+          <img class="character-img" src="./assets/characters/xiaoyu_body.png" alt="小宇" draggable="false">
+        </div>
+      </div>
+
+      <div class="cast-hint" id="castHint">拖动人物调整站位 · 点击人物切换神态</div>
+
+      <div class="hud">
+        <div class="stat-panel" id="statPanel" aria-label="关系指标"></div>
+        <div class="hud-note" id="hudNote">你只能看见自己的选择，和它留下的痕迹。</div>
+      </div>
+
+      <section class="dialogue-wrap" id="dialogueWrap" aria-live="polite">
+        <div class="dialogue-panel" id="dialoguePanel">
+          <div class="speaker-row">
+            <span class="speaker" id="speaker">旁白</span>
+            <span class="speaker-tag" id="speakerTag"></span>
+            <span class="line-count" id="lineCount"></span>
+          </div>
+          <p class="dialogue-text is-narration" id="dialogueText"></p>
+          <div class="choices" id="choices" hidden></div>
+          <div class="advance-hint" id="advanceHint">
+            <span class="hint-label">点击继续</span>
+            <span class="key">Space</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="act-flash" id="actFlash" aria-hidden="true"></div>
+    </main>
+
+    <footer class="footer">
+      <span>三幕家庭情景剧 · 所有选择都会留下痕迹</span>
+      <span id="progressLabel">第一幕 / 共三幕</span>
+    </footer>
+  </div>
+
+  <section class="cover" id="cover">
+    <div class="cover-curtain"></div>
+    <div class="cover-inner">
+      <div class="cover-kicker">ALL FOR YOUR OWN GOOD</div>
+      <h2 class="cover-title">都是为你好</h2>
+      <p class="cover-subtitle">三幕家庭情景剧</p>
+      <p class="cover-tagline">一张卷子，一扇门，一张志愿表。<br>每一次“为你好”，都在悄悄改写这个家的距离。</p>
+
+      <div class="cover-acts">
+        <article>
+          <span>第一幕</span>
+          <h3>饭桌上的六十二分</h3>
+          <p>一张被压在电饭煲底下的数学卷子，让一顿晚饭变得很长。</p>
+        </article>
+        <article>
+          <span>第二幕</span>
+          <h3>门缝里的灯</h3>
+          <p>台灯下压着一本素描本。门把手动了一下，又停住。</p>
+        </article>
+        <article>
+          <span>第三幕</span>
+          <h3>志愿表上的两行字</h3>
+          <p>分数够用了。志愿表还空着。截止时间在明天下午五点。</p>
+        </article>
+      </div>
+
+      <button class="primary big" id="startBtn" type="button">开始第一幕</button>
+      <p class="cover-note">点击或按空格推进对话，数字键 1–3 选择。你做出的每个选择，都会改变最后那扇门开着的角度。</p>
+      <p class="cover-content-note">内容提示：本作包含家庭冲突、学业压力与代际沟通情节，不含血腥、猎奇或极端描写。</p>
+    </div>
+  </section>
+
+  <section class="modal-layer" id="modalLayer" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-curtain"></div>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </section>
+
+  <script src="./story.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

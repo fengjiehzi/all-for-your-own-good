@@ -1,0 +1,834 @@
+[
+  {
+    "id": "R1",
+    "title": "第一张没有排名的条形码",
+    "node": "R1",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "截图转发给孩子，让他看看差距",
+        "deltas": [
+          { "code": "ANX_P", "delta": 6 },
+          { "code": "ACA", "delta": 6 },
+          { "code": "SAN", "delta": -5 },
+          { "code": "TRUST_P", "delta": -4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "收起手机，问一句难不难",
+        "deltas": [
+          { "code": "EMP_P", "delta": 5 },
+          { "code": "TRUST_P", "delta": 5 },
+          { "code": "ANX_P", "delta": 2 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "默不作声把试卷折进夹层",
+        "deltas": [
+          { "code": "SAN", "delta": -4 },
+          { "code": "SELF", "delta": -3 },
+          { "code": "MOD", "delta": -2 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "拿着错题去问林思远",
+        "deltas": [
+          { "code": "ACA", "delta": 8 },
+          { "code": "STA", "delta": -6 },
+          { "code": "TRUST_T", "delta": 3 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "班会通报重点线标准线",
+        "deltas": [
+          { "code": "KPI_T", "delta": 5 },
+          { "code": "BURNOUT_T", "delta": 3 },
+          { "code": "SAN", "delta": -4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "逐一在卷面写简短手写评语",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 5 },
+          { "code": "TRUST_T", "delta": 6 },
+          { "code": "BURNOUT_T", "delta": 5 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R2",
+    "title": "寒假补课班的早鸟价",
+    "node": "R2",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "咬牙刷卡报两科线下大班",
+        "deltas": [
+          { "code": "FUND", "delta": -5 },
+          { "code": "ACA", "delta": 12 },
+          { "code": "STA", "delta": -10 },
+          { "code": "ANX_P", "delta": -4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "买成套教辅在家自主刷题",
+        "deltas": [
+          { "code": "FUND", "delta": -1 },
+          { "code": "ACA", "delta": 5 },
+          { "code": "EXT_P", "delta": 4 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "咽下抱怨签字去上课",
+        "deltas": [
+          { "code": "SELF", "delta": -6 },
+          { "code": "SAN", "delta": -6 },
+          { "code": "TRUST_P", "delta": -3 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "提出只补弱科并留出三天休息",
+        "deltas": [
+          { "code": "SELF", "delta": 5 },
+          { "code": "STA", "delta": 8 },
+          { "code": "ANX_P", "delta": 5 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "群发寒假不进则退打卡清单",
+        "deltas": [
+          { "code": "KPI_T", "delta": 6 },
+          { "code": "ACA", "delta": 6 },
+          { "code": "BURNOUT_T", "delta": 4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "私聊劝家长注意孩子睡眠节奏",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 6 },
+          { "code": "EMP_P", "delta": 4 },
+          { "code": "KPI_T", "delta": -2 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R3",
+    "title": "物理化学与画板之间的剪刀",
+    "node": "R3",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "强硬划掉原勾选项，代签纯理组合",
+        "deltas": [
+          { "code": "ACA", "delta": 10 },
+          { "code": "SELF", "delta": -15 },
+          { "code": "TRUST_P", "delta": -12 },
+          { "code": "TRAUMA", "delta": 1 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "与孩子共同分析就业与赋分后协商",
+        "deltas": [
+          { "code": "EMP_P", "delta": 8 },
+          { "code": "TRUST_P", "delta": 6 },
+          { "code": "ANX_P", "delta": 6 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "默默划掉理想方向改签家长意愿",
+        "deltas": [
+          { "code": "SELF", "delta": -12 },
+          { "code": "SAN", "delta": -8 },
+          { "code": "ACA", "delta": 6 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "坚持签下自己真正擅长的组合",
+        "deltas": [
+          { "code": "SELF", "delta": 10 },
+          { "code": "SAN", "delta": 6 },
+          { "code": "MOD", "delta": 4 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "配合家长劝说理科保底更稳妥",
+        "deltas": [
+          { "code": "KPI_T", "delta": 8 },
+          { "code": "TRUST_T", "delta": -8 },
+          { "code": "IDEAL_T", "delta": -6 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "向家长展示孩子的真实学科潜力分布",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 8 },
+          { "code": "TRUST_T", "delta": 8 },
+          { "code": "KPI_T", "delta": -4 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R4",
+    "title": "第一次家长会风暴",
+    "node": "R4",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "当着同学家长面数落孩子丢人",
+        "deltas": [
+          { "code": "ANX_P", "delta": 5 },
+          { "code": "SAN", "delta": -10 },
+          { "code": "SELF", "delta": -8 },
+          { "code": "TRUST_P", "delta": -8 },
+          { "code": "TRAUMA", "delta": 1 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "忍住焦灼，先接过孩子背着的书包",
+        "deltas": [
+          { "code": "EMP_P", "delta": 8 },
+          { "code": "TRUST_P", "delta": 6 },
+          { "code": "ANX_P", "delta": 3 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "提前躲进楼梯间避开家长眼神",
+        "deltas": [
+          { "code": "SAN", "delta": -6 },
+          { "code": "TRUST_P", "delta": -5 },
+          { "code": "TRUST_T", "delta": -4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "主动拿出整理好的错题分析表",
+        "deltas": [
+          { "code": "ACA", "delta": 8 },
+          { "code": "TRUST_P", "delta": 5 },
+          { "code": "STA", "delta": -5 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "大屏幕高亮展示吊车尾预警线",
+        "deltas": [
+          { "code": "KPI_T", "delta": 7 },
+          { "code": "ANX_P", "delta": 10 },
+          { "code": "IDEAL_T", "delta": -5 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "留出十分钟肯定非分数类的努力",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 6 },
+          { "code": "SAN", "delta": 5 },
+          { "code": "KPI_T", "delta": -3 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R5",
+    "title": "重点班末位淘汰通知",
+    "node": "R5",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "紧急加报高价冲刺密训班保名额",
+        "deltas": [
+          { "code": "FUND", "delta": -8 },
+          { "code": "ACA", "delta": 15 },
+          { "code": "STA", "delta": -12 },
+          { "code": "EXT_P", "delta": 5 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "明确表态去普通班也能自己学",
+        "deltas": [
+          { "code": "ANX_P", "delta": 8 },
+          { "code": "EMP_P", "delta": 7 },
+          { "code": "SAN", "delta": 6 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "砍掉全部睡眠时间死磕理科套卷",
+        "deltas": [
+          { "code": "ACA", "delta": 14 },
+          { "code": "STA", "delta": -18 },
+          { "code": "SAN", "delta": -10 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "按真实节奏复习，接受浮动风险",
+        "deltas": [
+          { "code": "SAN", "delta": 4 },
+          { "code": "SELF", "delta": 5 },
+          { "code": "ACA", "delta": 6 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "向教务处立军令状保住全班不下车",
+        "deltas": [
+          { "code": "KPI_T", "delta": 8 },
+          { "code": "BURNOUT_T", "delta": 10 },
+          { "code": "SAN", "delta": -6 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "单独评估孩子承受力，建议保底策略",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 7 },
+          { "code": "TRUST_T", "delta": 6 },
+          { "code": "KPI_T", "delta": -6 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R6",
+    "title": "带锁抽屉里的青春期",
+    "node": "R6",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "趁孩子不在家翻查抽屉与书包",
+        "deltas": [
+          { "code": "TRUST_P", "delta": -14 },
+          { "code": "ANX_P", "delta": 6 },
+          { "code": "TRAUMA", "delta": 1 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "把纸条放回原处，只在晚饭时聊近况",
+        "deltas": [
+          { "code": "EMP_P", "delta": 8 },
+          { "code": "TRUST_P", "delta": 7 },
+          { "code": "ANX_P", "delta": 4 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "给抽屉换上密码锁并把日记加密",
+        "deltas": [
+          { "code": "SELF", "delta": 4 },
+          { "code": "TRUST_P", "delta": -6 },
+          { "code": "SAN", "delta": -4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "主动把社团或兴趣作品摆上桌面沟通",
+        "deltas": [
+          { "code": "SELF", "delta": 8 },
+          { "code": "TRUST_P", "delta": 5 },
+          { "code": "SAN", "delta": 4 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "配合政教处开展突击收缴与思想排查",
+        "deltas": [
+          { "code": "KPI_T", "delta": 5 },
+          { "code": "TRUST_T", "delta": -10 },
+          { "code": "BURNOUT_T", "delta": 4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "私下提醒孩子把分寸守在课后",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 6 },
+          { "code": "TRUST_T", "delta": 8 },
+          { "code": "KPI_T", "delta": -3 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R7",
+    "title": "一轮前置与家庭震荡",
+    "node": "R7",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "隐瞒家庭困境，继续借钱透支维持补课",
+        "deltas": [
+          { "code": "FUND", "delta": -7 },
+          { "code": "EXT_P", "delta": 12 },
+          { "code": "ANX_P", "delta": 10 },
+          { "code": "TRUST_P", "delta": -4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "坦诚告诉孩子家里近期手头紧",
+        "deltas": [
+          { "code": "EMP_P", "delta": 9 },
+          { "code": "EXT_P", "delta": -4 },
+          { "code": "ANX_P", "delta": 5 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "退掉画册社团资料专心刷题",
+        "deltas": [
+          { "code": "ACA", "delta": 10 },
+          { "code": "SELF", "delta": -10 },
+          { "code": "SAN", "delta": -6 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "假装顺从，深夜保留自我角落",
+        "deltas": [
+          { "code": "SELF", "delta": 5 },
+          { "code": "SAN", "delta": -4 },
+          { "code": "MOD", "delta": -3 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "开启高强度一轮前置周考制",
+        "deltas": [
+          { "code": "ACA", "delta": 10 },
+          { "code": "KPI_T", "delta": 6 },
+          { "code": "STA", "delta": -10 },
+          { "code": "BURNOUT_T", "delta": 6 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "缩减机械抄写，只抓核心错题微专题",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 7 },
+          { "code": "STA", "delta": 5 },
+          { "code": "KPI_T", "delta": -3 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R8",
+    "title": "暑假七天与魔鬼集训",
+    "node": "R8",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "咬牙报名全封闭高价暑期集训营",
+        "deltas": [
+          { "code": "FUND", "delta": -10 },
+          { "code": "ACA", "delta": 16 },
+          { "code": "STA", "delta": -16 },
+          { "code": "SAN", "delta": -10 },
+          { "code": "TRAUMA", "delta": 1 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "同意校内自愿补课，周末留一天不谈学习",
+        "deltas": [
+          { "code": "FUND", "delta": -2 },
+          { "code": "ACA", "delta": 8 },
+          { "code": "EMP_P", "delta": 6 },
+          { "code": "STA", "delta": 8 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "全盘接受集训安排，关闭情绪开关",
+        "deltas": [
+          { "code": "SAN", "delta": -8 },
+          { "code": "SELF", "delta": -10 },
+          { "code": "ACA", "delta": 10 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "明确提出需要一周完整喘息时间",
+        "deltas": [
+          { "code": "STA", "delta": 12 },
+          { "code": "SELF", "delta": 6 },
+          { "code": "ANX_P", "delta": 8 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "签发全员自愿返校协议不留空档",
+        "deltas": [
+          { "code": "KPI_T", "delta": 8 },
+          { "code": "BURNOUT_T", "delta": 10 },
+          { "code": "SAN", "delta": -6 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "允许状态不佳的学生分批请假调休",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 8 },
+          { "code": "TRUST_T", "delta": 8 },
+          { "code": "KPI_T", "delta": -5 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R9",
+    "title": "一轮高压与过载警报",
+    "node": "R9",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "买保健品并继续加码夜宵督学",
+        "deltas": [
+          { "code": "FUND", "delta": -4 },
+          { "code": "STA", "delta": -8 },
+          { "code": "SAN", "delta": -10 },
+          { "code": "TRAUMA", "delta": 1 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "主动带孩子散步半小时不谈成绩",
+        "deltas": [
+          { "code": "EMP_P", "delta": 10 },
+          { "code": "SAN", "delta": 10 },
+          { "code": "TRUST_P", "delta": 8 },
+          { "code": "ACA", "delta": -4 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "把写不完的卷子塞进夹层维持完美假象",
+        "deltas": [
+          { "code": "MOD", "delta": -6 },
+          { "code": "SAN", "delta": -10 },
+          { "code": "TRUST_P", "delta": -6 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "在作业本角落写下我最近记不住东西",
+        "deltas": [
+          { "code": "TRUST_T", "delta": 6 },
+          { "code": "SAN", "delta": 4 },
+          { "code": "SELF", "delta": 4 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "办公室严肃训话最后一年不能松劲",
+        "deltas": [
+          { "code": "KPI_T", "delta": 5 },
+          { "code": "SAN", "delta": -12 },
+          { "code": "TRUST_T", "delta": -10 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "减免重复抄写并要求睡够七小时",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 8 },
+          { "code": "SAN", "delta": 8 },
+          { "code": "KPI_T", "delta": -4 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R10",
+    "title": "百日誓师前夜",
+    "node": "R10",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "信中写满全家指望你改写命运",
+        "deltas": [
+          { "code": "ANX_P", "delta": 6 },
+          { "code": "ACA", "delta": 6 },
+          { "code": "SAN", "delta": -10 },
+          { "code": "TRAUMA", "delta": 1 },
+          { "code": "TRUST_P", "delta": -6 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "信中只写无论考几分家里门都为你开着",
+        "deltas": [
+          { "code": "EMP_P", "delta": 12 },
+          { "code": "SAN", "delta": 10 },
+          { "code": "TRUST_P", "delta": 10 },
+          { "code": "ACA", "delta": -3 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "当晚把信折叠塞回信封不愿拆读",
+        "deltas": [
+          { "code": "SAN", "delta": -6 },
+          { "code": "TRUST_P", "delta": -6 },
+          { "code": "SELF", "delta": -4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "在信纸背面写下自己真实害怕的事情",
+        "deltas": [
+          { "code": "TRUST_P", "delta": 8 },
+          { "code": "SAN", "delta": 6 },
+          { "code": "SELF", "delta": 6 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "按校方通稿全力动员提高一分干掉千人",
+        "deltas": [
+          { "code": "KPI_T", "delta": 8 },
+          { "code": "BURNOUT_T", "delta": 6 },
+          { "code": "SAN", "delta": -5 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "发言结尾脱稿加一句先把饭吃饱把觉睡好",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 10 },
+          { "code": "TRUST_T", "delta": 10 },
+          { "code": "KPI_T", "delta": -4 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R11",
+    "title": "百日誓师后的悬崖拉锯",
+    "node": "R11",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "停掉自习请假冲刺天价押题私教",
+        "deltas": [
+          { "code": "FUND", "delta": -12 },
+          { "code": "ACA", "delta": 10 },
+          { "code": "STA", "delta": -15 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "配合学校节奏主动减少晚间盘问",
+        "deltas": [
+          { "code": "EMP_P", "delta": 8 },
+          { "code": "STA", "delta": 8 },
+          { "code": "MOD", "delta": 6 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "用风油精和浓茶硬扛每天多刷两套卷",
+        "deltas": [
+          { "code": "ACA", "delta": 8 },
+          { "code": "STA", "delta": -16 },
+          { "code": "MOD", "delta": -8 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "向老师坦白看字串行需要降负荷",
+        "deltas": [
+          { "code": "TRUST_T", "delta": 6 },
+          { "code": "SAN", "delta": 6 },
+          { "code": "STA", "delta": 6 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "约谈下死命令每天加交一张限时空白卷",
+        "deltas": [
+          { "code": "KPI_T", "delta": 6 },
+          { "code": "BURNOUT_T", "delta": 8 },
+          { "code": "SAN", "delta": -10 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "帮孩子把目标调整为保住基础盘",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 8 },
+          { "code": "MOD", "delta": 8 },
+          { "code": "KPI_T", "delta": -4 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R12",
+    "title": "考前最后十天与保温卷",
+    "node": "R12",
+    "defaultOptionId": "A",
+    "options": [
+      {
+        "id": "A",
+        "role": "Parent",
+        "label": "反复叮嘱别粗心爸妈花这么多钱不容易",
+        "deltas": [
+          { "code": "ANX_P", "delta": 5 },
+          { "code": "MOD", "delta": -10 },
+          { "code": "SAN", "delta": -8 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Parent",
+        "label": "只说一句考完我们一起去吃顿火锅",
+        "deltas": [
+          { "code": "EMP_P", "delta": 10 },
+          { "code": "MOD", "delta": 10 },
+          { "code": "TRUST_P", "delta": 8 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Child",
+        "label": "把全部参考书封箱发誓再也不碰",
+        "deltas": [
+          { "code": "SELF", "delta": 4 },
+          { "code": "SAN", "delta": 4 },
+          { "code": "MOD", "delta": -4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Child",
+        "label": "平静整理文具袋并给林思远留字条",
+        "deltas": [
+          { "code": "MOD", "delta": 8 },
+          { "code": "SAN", "delta": 6 },
+          { "code": "TRUST_T", "delta": 4 }
+        ]
+      },
+      {
+        "id": "A",
+        "role": "Teacher",
+        "label": "最后一晚仍在群里发考场抢分绝密套路",
+        "deltas": [
+          { "code": "KPI_T", "delta": 4 },
+          { "code": "BURNOUT_T", "delta": 6 },
+          { "code": "MOD", "delta": -4 }
+        ]
+      },
+      {
+        "id": "B",
+        "role": "Teacher",
+        "label": "给每个孩子发一颗糖并说你们不止这一张卷子",
+        "deltas": [
+          { "code": "IDEAL_T", "delta": 12 },
+          { "code": "MOD", "delta": 8 },
+          { "code": "TRUST_T", "delta": 10 }
+        ]
+      }
+    ]
+  }
+]

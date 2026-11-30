@@ -67,8 +67,14 @@ internal static class Program
         Console.WriteLine();
         Console.WriteLine($"阶段流转 {transitions} 次，抵达 {authority.State.Node}（{(authority.State.EarlyCollapse ? "SAN = 0 提前熔断" : "正常完考")}）。");
         Console.WriteLine($"真相时间轴已记录 {authority.State.TruthTimeline.Count} 回合，当前{(authority.TryGetTruthTimeline() is null ? "保持锁定" : "已解锁")}。");
+
+        // R13：成绩放榜 → 60s 志愿锁死（挂机走超时兜底）→ 结局判定 → 真相复盘 → 回响卡。
+        authority.Advance(TimeSpan.FromHours(1));
+        leaks += AuditViews(authority, options);
+        var verdict = authority.State.Verdict;
+        Console.WriteLine($"终章：{authority.State.EndingId} · {verdict?.EndingSpectrum} 级 · 高考 {verdict?.ScoreGaokao} 分 · 回响卡 {string.Join(" / ", authority.State.EchoCardIds)}");
+        Console.WriteLine($"真相时间轴当前{(authority.TryGetTruthTimeline() is null ? "保持锁定" : "已解锁")}。");
         Console.WriteLine($"零泄露审计：{(leaks == 0 ? "通过" : $"发现 {leaks} 处泄露")}。");
-        Console.WriteLine("终章结局判定与各阶段结算尚未实现（骨架阶段）。");
 
         return leaks == 0 ? 0 : 1;
     }
