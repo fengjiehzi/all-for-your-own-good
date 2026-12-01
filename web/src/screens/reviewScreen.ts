@@ -1,0 +1,450 @@
+import { EndingId, ENDING_CATALOG, EndingSpectrum, NodeId, Role, TIMELINE, TurnPhase } from '../core/contracts';
+import type { EndingVerdict } from '../core/endings/endings';
+import type { PlayerIntent } from '../core/authority/types';
+import type { MatchSnapshot, TruthRevealPayloadView } from '../app/localMatchController';
+import { artImage, echoIndexFor, echoPath, endingPath, renderArt, scenePathFor } from '../art/artCatalog';
+import { audioDirector } from '../audio/audioDirector';
+import { mountDistortionOverlay, type DistortionOverlayHandle } from '../visual/distortionOverlay';
+import { createCountdown } from '../ui/countdown';
+import { el, button } from './dom';
+import { formatNumber, phaseLabel, roleLabel } from '../ui/labels';
+import type { ScreenDeps, ScreenRender } from './types';
+
+/** 5. 终章与真相复盘（R13）。 */
+export const renderReviewScreen: ScreenRender = (deps: ScreenDeps) => {
+  const controller = deps.getController();
+  if (controller === null) {
+    deps.router.navigate('menu', true);
+    return;
+  }
+
+  let disposed = false;
+  let updateCountdown: ((seconds: number | null) => void) | null = null;
+  let distortion: DistortionOverlayHandle | null = null;
+  let draftSubmitted = false;
+  let forceTried = false;
+  let endorseTried = false;
+
+  const render = (snapshot: MatchSnapshot): void => {
+    if (disposed) {
+      return;
+    }
+    if (snapshot.view.round !== NodeId.R13) {
+      deps.router.navigate('game');
+      return;
+    }
+
+    const view = snapshot.view;
+    const role = view.role === 'Parent' ? Role.Parent : view.role === 'Child' ? Role.Child : Role.Teacher;
+    const screen = el('div', 'screen review-screen');
+
+    distortion?.destroy();
+    distortion = mountDistortionOverlay(screen, {
+      stage: view.selfState.visualStage,
+      weight: view.selfState.distortionWeight,
+      lowStimulation: deps.getSettings().lowStimulation,
+    });
+
+    const background = el('div', 'scene-background');
+    renderArt(background, scenePathFor(NodeId.R13, view.phase, role), '');
+    screen.append(background);
+
+    const header = el('header', 'review-header paper');
+    header.append(el('h1', 'screen-title', '终章 · 高考放榜与志愿博弈'));
+    header.append(el('p', 'screen-subtitle', phaseText(view.phase)));
+    const clock = el('span', 'countdown-slot');
+    updateCountdown = createCountdown(clock);
+    header.append(clock);
+    screen.append(header);
+
+    const body = el('main', 'review-main');
+    body.append(buildRolePanel(snapshot, { draftSubmitted }));
+    body.append(buildStagePanel(snapshot, deps, {
+      draftSubmitted,
+      forceTried,
+      endorseTried,
+      submit: (intent) => {
+        const result = controller.submit(intent);
+        if (!result.isAccepted) {
+          deps.toast(result.reason ?? '操作未通过校验。');
+          return false;
+        }
+        return true;
+      },
+      onDraftSubmitted: () => {
+        draftSubmitted = true;
+      },
+      onForceTried: () => {
+        forceTried = true;
+      },
+      onEndorseTried: () => {
+        endorseTried = true;
+      },
+      onAdvance: () => controller.forceAdvance(),
+      refresh: () => render(controller.getSnapshot()),
+    }));
+    screen.append(body);
+
+    deps.root.replaceChildren(screen);
+    updateCountdown(view.phaseEndsInSeconds);
+
+    audioDirector.updateView(view);
+    audioDirector.setClock(snapshot.clockPaused ? null : view.phaseEndsInSeconds);
+  };
+
+  const activateAudio = (): void => {
+    audioDirector.unlock();
+    audioDirector.startScene();
+    const snapshot = controller.getSnapshot();
+    audioDirector.updateView(snapshot.view);
+    audioDirector.setClock(snapshot.clockPaused ? null : snapshot.view.phaseEndsInSeconds);
+  };
+
+  const unsubscribe = controller.subscribe(render);
+  document.addEventListener('pointerdown', activateAudio);
+  document.addEventListener('keydown', activateAudio);
+
+  let lastTime = performance.now();
+  let frame = 0;
+  const loop = (now: number): void => {
+    if (disposed) {
+      return;
+    }
+    const delta = now - lastTime;
+    lastTime = now;
+    controller.tick(delta);
+    const live = controller.getSnapshot();
+    updateCountdown?.(live.view.phaseEndsInSeconds);
+    audioDirector.setClock(live.clockPaused ? null : live.view.phaseEndsInSeconds);
+    frame = requestAnimationFrame(loop);
+  };
+  frame = requestAnimationFrame(loop);
+
+  return () => {
+    disposed = true;
+    unsubscribe();
+    cancelAnimationFrame(frame);
+    document.removeEventListener('pointerdown', activateAudio);
+    document.removeEventListener('keydown', activateAudio);
+    distortion?.destroy();
+    distortion = null;
+    audioDirector.stopScene();
+  };
+};
+
+interface StageDeps {
+  draftSubmitted: boolean;
+  forceTried: boolean;
+  endorseTried: boolean;
+  submit(intent: PlayerIntent): boolean;
+  onDraftSubmitted(): void;
+  onForceTried(): void;
+  onEndorseTried(): void;
+  onAdvance(): void;
+  refresh(): void;
+}
+
+function buildRolePanel(snapshot: MatchSnapshot, extra: { draftSubmitted: boolean }): HTMLElement {
+  const panel = el('aside', 'review-side paper');
+  const view = snapshot.view;
+  const role = view.role === 'Parent' ? Role.Parent : view.role === 'Child' ? Role.Child : Role.Teacher;
+  panel.append(el('h2', 'review-side-title', `${roleLabel(role)}的终章`));
+
+  const rows = view.role === 'Parent'
+    ? [
+        ['家庭资金（K）', String(view.selfState.FUND_K)],
+        ['社会体面 / 攀比焦虑', String(view.selfState.ANX_P)],
+        ['愧疚与共情', String(view.selfState.EMP_P)],
+      ]
+    : view.role === 'Child'
+      ? [
+          ['自我认同', String(view.selfState.SELF)],
+          ['心理防线', String(view.selfState.SAN)],
+          ['亲子信任', String(view.selfState.TRUST_P)],
+          ['师生信任', String(view.selfState.TRUST_T)],
+        ]
+      : [
+          ['教学绩效', String(view.selfState.KPI_T)],
+          ['教育初心', String(view.selfState.IDEAL_T)],
+          ['职业倦怠', String(view.selfState.BURNOUT_T)],
+        ];
+  const grid = el('div', 'stat-grid');
+  for (const [label, value] of rows) {
+    const chip = el('div', 'stat-chip');
+    chip.append(el('span', 'stat-label', label), el('span', 'stat-value', value));
+    grid.append(chip);
+  }
+  panel.append(grid);
+
+  if (view.role === 'Child') {
+    panel.append(
+      el('p', 'review-hint', extra.draftSubmitted ? '你已提交志愿草稿。' : '若自我认同为 0，自主志愿会被系统改写为顺从安排。'),
+    );
+  } else if (view.role === 'Parent') {
+    panel.append(el('p', 'review-hint', '强改锁死只能针对孩子已提交的自主志愿，并且会留下无法撤回的创伤。'));
+  } else {
+    panel.append(el('p', 'review-hint', '教育初心 ≥ 50 时，才能打出《尊重学生志向背书》。'));
+  }
+  return panel;
+}
+
+function buildStagePanel(
+  snapshot: MatchSnapshot,
+  deps: ScreenDeps,
+  stage: StageDeps,
+): HTMLElement {
+  const view = snapshot.view;
+  const panel = el('section', 'review-stage paper');
+  switch (view.phase) {
+    case 'ScoreReveal':
+      panel.append(el('h2', 'stage-title', '放榜'));
+      panel.append(el('p', 'stage-text', '高考成绩正在放榜。接下来是 60 秒的志愿锁死博弈——每一方都只能看到自己的桌面。'));
+      break;
+    case 'VolunteerLockIn':
+      panel.append(el('h2', 'stage-title', '志愿锁死博弈'));
+      panel.append(el('p', 'stage-text', '孩子提交草稿，家长可以强改，老师可以选择为升学率或为学生的志向背书。'));
+      const actions = el('div', 'stage-actions vertical');
+      if (view.role === 'Child') {
+        actions.append(
+          button('提交「坚持自我」志愿', 'btn btn-primary', () => {
+            if (stage.submit({ intent: 'submitVolunteerOption', optionSelf: true })) {
+              stage.onDraftSubmitted();
+              stage.refresh();
+            }
+          }),
+        );
+        actions.append(
+          button('提交「顺从安排」志愿', 'btn btn-secondary', () => {
+            if (stage.submit({ intent: 'submitVolunteerOption', optionSelf: false })) {
+              stage.onDraftSubmitted();
+              stage.refresh();
+            }
+          }),
+        );
+      } else if (view.role === 'Parent') {
+        actions.append(
+          button(stage.forceTried ? '强改锁死已发动' : '强改锁死志愿', 'btn btn-danger', () => {
+            if (stage.submit({ intent: 'forceLockVolunteer' })) {
+              stage.onForceTried();
+              stage.refresh();
+            }
+          }),
+        );
+        actions.append(el('p', 'field-hint', '此操作不可撤回，会同时扣除孩子的信任、自我认同与心理防线。'));
+      } else {
+        actions.append(
+          button('《尊重学生志向》背书', 'btn btn-secondary', () => {
+            if (stage.submit({ intent: 'endorseVolunteer', respectStudent: true })) {
+              stage.onEndorseTried();
+              stage.refresh();
+            }
+          }),
+        );
+        actions.append(
+          button('为升学率背书', 'btn btn-danger', () => {
+            if (stage.submit({ intent: 'endorseVolunteer', respectStudent: false })) {
+              stage.onEndorseTried();
+              stage.refresh();
+            }
+          }),
+        );
+      }
+      panel.append(actions);
+      break;
+    case 'Epilogue_Settlement':
+      panel.append(buildVerdictBlock(view.epilogueSettlement));
+      break;
+    case 'R13_Epilogue_Review':
+      panel.append(buildVerdictBlock(view.epilogueSettlement));
+      panel.append(el('p', 'stage-text', '真相时间轴已解锁：那些当时看不到的数字与选择，现在可以并排放在一起。'));
+      panel.append(buildTruthTimeline(snapshot.truthReveal));
+      if (view.epilogueSettlement !== null) {
+        panel.append(buildEchoCards(view.epilogueSettlement));
+      }
+      break;
+    default:
+      panel.append(buildEndingBlock(snapshot, deps));
+      break;
+  }
+
+  if (snapshot.lastRejectedReason !== null) {
+    panel.append(el('p', 'rejection-note', `未通过：${snapshot.lastRejectedReason}`));
+  }
+  if (snapshot.canAdvance && view.phase !== 'Echo') {
+    panel.append(
+      button(view.phase === 'VolunteerLockIn' ? '结束志愿博弈，进入结算' : '继续', 'btn btn-primary btn-large', () => {
+        stage.onAdvance();
+      }),
+    );
+  }
+  if (!snapshot.canAdvance && view.phase === 'VolunteerLockIn' && snapshot.clockPaused) {
+    panel.append(el('p', 'field-hint', '倒计时归零后将自动进入结算。'));
+  }
+  return panel;
+}
+
+function buildVerdictBlock(verdict: EndingVerdict | null): HTMLElement {
+  const wrap = el('div', 'verdict-block');
+  if (verdict === null) {
+    wrap.append(el('p', 'stage-text', '等待结算…'));
+    return wrap;
+  }
+  const definition = ENDING_CATALOG.get(verdict.endingId);
+  const art = el('div', 'ending-art');
+  renderArt(art, endingPath(verdict.endingId), definition.title);
+  wrap.append(art);
+  wrap.append(el('h2', 'ending-title', definition.title));
+  wrap.append(el('p', 'ending-score', `高考成绩：${verdict.scoreGaokao} 分`));
+  const chips = el('div', 'win-chips');
+  chips.append(winChip('孩子', verdict.verdicts.winChild));
+  chips.append(winChip('家长', verdict.verdicts.winParent));
+  chips.append(winChip('班主任', verdict.verdicts.winTeacher));
+  wrap.append(chips);
+  wrap.append(el('p', 'ending-spectrum', `结局光谱：${spectrumName(definition.spectrum)}`));
+  return wrap;
+}
+
+function buildEndingBlock(snapshot: MatchSnapshot, deps: ScreenDeps): HTMLElement {
+  const wrap = el('div', 'ending-block');
+  const verdict = snapshot.view.epilogueSettlement;
+  if (verdict === null) {
+    wrap.append(el('p', 'stage-text', '本局已经结束。'));
+  } else {
+    wrap.append(buildVerdictBlock(verdict));
+    wrap.append(buildEchoCards(verdict));
+    if (needsSupportBanner(verdict.endingId)) {
+      wrap.append(
+        el(
+          'p',
+          'support-banner',
+          '如果你或身边的人正在经历类似的压力与痛苦，请优先寻求专业心理支持：可联系学校心理老师、当地心理援助热线或可信赖的成年人。你不需要独自扛下这一切。',
+        ),
+      );
+    }
+  }
+  const actions = el('div', 'stage-actions');
+  actions.append(button('返回主菜单', 'btn btn-primary', () => deps.router.navigate('menu')));
+  actions.append(button('结局图鉴', 'btn btn-secondary', () => deps.router.navigate('endings')));
+  wrap.append(actions);
+  return wrap;
+}
+
+function buildTruthTimeline(reveal: TruthRevealPayloadView | null): HTMLElement {
+  const wrap = el('section', 'truth-timeline');
+  wrap.append(el('h3', 'truth-title', '真相时间轴'));
+  if (reveal === null || reveal.rows.length === 0) {
+    wrap.append(el('p', 'stage-text', '真相时间轴尚未解锁。'));
+    return wrap;
+  }
+  const scroller = el('div', 'truth-scroll');
+  for (const row of reveal.rows) {
+    const item = el('article', 'truth-row');
+    const head = el('header', 'truth-row-head');
+    head.append(el('span', 'truth-node', TIMELINE.standardName(row.node)));
+    head.append(el('span', 'truth-phase', row.phase === null ? '节点切换' : phaseLabel(TurnPhase[row.phase])));
+    head.append(el('span', 'truth-time', `第 ${Math.round(row.gameTimeMs / 60000)} 分钟`));
+    item.append(head);
+
+    const cells = el('div', 'truth-cells');
+    cells.append(
+      truthCell('家长', row.parent === null ? null : [
+        ['资金', `${formatNumber(row.parent.fundK)}K`],
+        ['攀比焦虑', formatNumber(row.parent.anxP)],
+        ['愧疚共情', formatNumber(row.parent.empP)],
+        ['外部压力', formatNumber(row.parent.extP)],
+      ]),
+      truthCell('孩子', row.child === null ? null : [
+        ['学业', formatNumber(row.child.aca)],
+        ['排名', row.child.rank === null ? '—' : String(row.child.rank)],
+        ['心理防线', formatNumber(row.child.san)],
+        ['自我认同', formatNumber(row.child.self)],
+        ['亲子信任', formatNumber(row.child.trustP)],
+        ['师生信任', formatNumber(row.child.trustT)],
+        ['创伤', formatNumber(row.child.trauma)],
+      ]),
+      truthCell('班主任', row.teacher === null ? null : [
+        ['教学绩效', formatNumber(row.teacher.kpiT)],
+        ['职业倦怠', formatNumber(row.teacher.burnoutT)],
+        ['教育初心', formatNumber(row.teacher.idealT)],
+        ['关注度', formatNumber(row.teacher.attnT)],
+      ]),
+    );
+    item.append(cells);
+    scroller.append(item);
+  }
+  wrap.append(scroller);
+  return wrap;
+}
+
+function truthCell(title: string, metrics: readonly (readonly [string, string])[] | null): HTMLElement {
+  const cell = el('div', 'truth-cell');
+  cell.append(el('span', 'truth-cell-title', title));
+  if (metrics === null) {
+    cell.append(el('span', 'truth-metric muted', '本回合无数据'));
+    return cell;
+  }
+  for (const [label, value] of metrics) {
+    const metric = el('span', 'truth-metric');
+    metric.append(el('em', '', label), el('b', '', value));
+    cell.append(metric);
+  }
+  return cell;
+}
+
+function buildEchoCards(verdict: EndingVerdict): HTMLElement {
+  const wrap = el('div', 'echo-section');
+  wrap.append(el('h3', 'echo-title', '十年后 · 回响'));
+  const grid = el('div', 'echo-grid');
+  for (const role of [Role.Child, Role.Parent, Role.Teacher]) {
+    const index = echoIndexFor(role, verdict.endingId, verdict.verdicts.winChild, verdict.verdicts.winTeacher);
+    const card = el('figure', 'echo-card');
+    const art = el('div', 'echo-art');
+    const image = artImage(echoPath(role, index), `${roleLabel(role)}的十年后回响`, 'echo-img');
+    if (image !== null) {
+      art.append(image);
+    } else {
+      art.append(el('div', 'art-fallback', roleLabel(role)));
+    }
+    card.append(art);
+    card.append(el('figcaption', 'echo-caption', `${roleLabel(role)} · 回响 ${index}`));
+    grid.append(card);
+  }
+  wrap.append(grid);
+  return wrap;
+}
+
+function winChip(label: string, win: boolean): HTMLElement {
+  return el('span', `win-chip${win ? ' win' : ''}`, `${label}：${win ? '达成' : '未达成'}`);
+}
+
+function spectrumName(spectrum: EndingSpectrum): string {
+  switch (spectrum) {
+    case EndingSpectrum.S:
+      return 'S · 破窗和解';
+    case EndingSpectrum.A:
+      return 'A · 体面成功';
+    case EndingSpectrum.B:
+      return 'B · 迟来清醒';
+    default:
+      return 'C · 失语代价';
+  }
+}
+
+function needsSupportBanner(endingId: EndingId): boolean {
+  return endingId === EndingId.END_2A || endingId === EndingId.END_2B || endingId === EndingId.END_2C || endingId === EndingId.END_6A;
+}
+
+function phaseText(phase: string): string {
+  switch (phase) {
+    case 'ScoreReveal':
+      return '成绩放榜';
+    case 'VolunteerLockIn':
+      return '志愿锁死博弈 · 60 秒';
+    case 'Epilogue_Settlement':
+      return '双层终局结算';
+    case 'R13_Epilogue_Review':
+      return '真相复盘';
+    default:
+      return '十年后回响';
+  }
+}

@@ -47,6 +47,12 @@ logs/
 # ---- 美术源文件压缩包（体积过大，不入库）----
 docs/art/artwork.zip
 
+# ---- 纯静态网页版（依赖、构建产物与压缩后的美术，均由脚本重新生成）----
+web/node_modules/
+web/dist/
+web/public/art/
+scripts/.optimize-art-cache.json
+
 # ---- 操作系统元数据 ----
 .DS_Store
 Thumbs.db

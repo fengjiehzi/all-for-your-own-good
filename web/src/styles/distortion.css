@@ -1,0 +1,111 @@
+/* 四级视觉异化（对齐 visual_distortion.gdshader 与 docs/engineering/03 §7.3）。
+   参数由 distortionOverlay.ts 写入 CSS 变量；低刺激时 --dist-jitter 归零、频闪关闭。 */
+
+.scene-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.scene-background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5;
+}
+
+.screen[data-distortion] .scene-background {
+  filter: saturate(var(--dist-saturation, 1));
+  transition: filter 0.6s ease;
+}
+
+/* 全屏叠加层：暗角 + 涂改液噪点 + 荧光频闪 */
+.distortion-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.distortion-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 46%,
+    transparent var(--dist-vignette-stop, 85%),
+    var(--dist-vignette, rgba(92, 69, 48, 0.12)) 100%
+  );
+  transition: opacity 0.6s ease;
+}
+
+.distortion-noise {
+  position: absolute;
+  inset: -10%;
+  opacity: var(--dist-noise-alpha, 0.03);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.6'/></svg>");
+  background-size: 160px 160px;
+  mix-blend-mode: multiply;
+  transition: opacity 0.6s ease;
+}
+
+.distortion-flicker {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: rgba(30, 41, 59, 0.1);
+}
+
+.screen[data-distortion='lv3'] .distortion-flicker {
+  animation: fluorescent-flicker 7s infinite steps(1);
+}
+
+.distortion-overlay[data-low-stim='true'] .distortion-flicker {
+  animation: none !important;
+  opacity: 0;
+}
+
+@keyframes fluorescent-flicker {
+  0%,
+  92%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  93%,
+  97% {
+    opacity: 1;
+  }
+}
+
+/* 文字抖动/错位：幅度来自 --dist-jitter，低刺激时由 JS 直接写 0px */
+.distortion-jitter-active .order-node,
+.distortion-jitter-active .phase-name,
+.distortion-jitter-active .event-title,
+.distortion-jitter-active .stage-title,
+.distortion-jitter-active .bench-title {
+  animation: distort-drift var(--dist-jitter-duration, 1.6s) infinite alternate ease-in-out;
+  will-change: transform;
+}
+
+@keyframes distort-drift {
+  0% {
+    transform: translate(calc(var(--dist-jitter) * -1), 0);
+  }
+  50% {
+    transform: translate(var(--dist-jitter), calc(var(--dist-jitter) * 0.4));
+  }
+  100% {
+    transform: translate(calc(var(--dist-jitter) * -0.4), calc(var(--dist-jitter) * -0.6));
+  }
+}
+
+/* 红笔、危险印章、台灯冷蓝在高异化下保持可辨识（色相保护层） */
+.screen[data-distortion] .red-pen-warning,
+.screen[data-distortion] .rejection-note,
+.screen[data-distortion] .red-pen-stamp,
+.screen[data-distortion] .support-banner,
+.screen[data-distortion] .preserve-chroma {
+  filter: saturate(1.45) contrast(1.08);
+}

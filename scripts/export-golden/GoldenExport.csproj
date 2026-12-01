@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>GoldenExport</AssemblyName>
+    <RootNamespace>AFYG.GoldenExport</RootNamespace>
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 只读引用现有 GameCore 规则逻辑，不修改任何 C# 源码 -->
+    <ProjectReference Include="../../src/GameCore/GameCore.csproj" />
+  </ItemGroup>
+
+</Project>
