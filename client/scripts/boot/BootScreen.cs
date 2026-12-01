@@ -28,7 +28,7 @@ public partial class BootScreen : Control
 
         column.AddChild(UiKit.Label("都是为你好", UiTheme.TitleFontSize, Palette.Ink));
         column.AddChild(UiKit.Label("All For Your Own Good", UiTheme.CaptionFontSize, Palette.Walnut));
-        column.AddChild(UiKit.Label("在东亚教育最沉重的那个房间里，每个人都拿着一把名为「为你好」的钥匙。", UiTheme.BodyFontSize));
+        column.AddChild(UiKit.Label("高中这三年，屋里的三个人谁都觉得自己是为了对方好，可谁也没听清对方真正想说的话。", UiTheme.BodyFontSize));
 
         column.AddChild(UiKit.Card("开始之前", UiKit.Body(Notice)));
 

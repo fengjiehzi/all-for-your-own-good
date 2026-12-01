@@ -34,6 +34,9 @@ public partial class App : Node
     /// <summary>场景路由。</summary>
     public SceneRouter Router { get; private set; } = null!;
 
+    /// <summary>全局页面转场覆盖层。</summary>
+    public ScreenTransition Transition { get; private set; } = null!;
+
     /// <summary>玩家设置。</summary>
     public AppSettings Settings { get; internal set; } = null!;
 
@@ -52,6 +55,12 @@ public partial class App : Node
         // docs/07 §2.1：1920×1080 基准，1280×720 最小窗口
         DisplayServer.WindowSetMinSize(new Vector2I(MinWindowWidth, MinWindowHeight));
         Settings.Apply();
+
+        Transition = new ScreenTransition { Name = "ScreenTransition" };
+        AddChild(Transition);
+        Router.TransitionRunner = Transition.Play;
+        Router.TransitionsEnabled = DisplayServer.GetName() != "headless";
+
         GD.Print($"[App] 客户端就绪 · Godot {Engine.GetVersionInfo()["string"]} · .NET {System.Environment.Version}");
     }
 

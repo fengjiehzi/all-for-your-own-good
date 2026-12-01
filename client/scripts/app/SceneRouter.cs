@@ -50,7 +50,7 @@ public sealed class SceneRouter(Node sceneTreeOwner)
         [Route.ArtGallery] = "res://scenes/art/art_gallery.tscn",
     };
 
-    /// <summary>当前所在场景。切换在帧末生效，所以它比画面领先一帧。</summary>
+    /// <summary>当前所在场景。启用转场时先指向目标路由，合页完成后才真正换场。</summary>
     public Route Current { get; private set; } = Route.Boot;
 
     /// <summary>设置页的返回去向。</summary>
@@ -59,17 +59,34 @@ public sealed class SceneRouter(Node sceneTreeOwner)
     /// <summary>发起场景切换时触发（在画面真正切换之前）。</summary>
     public event Action<Route>? Navigated;
 
+    /// <summary>是否启用全局页面转场；无渲染的 headless 测试会关闭。</summary>
+    public bool TransitionsEnabled { get; set; } = true;
+
+    /// <summary>转场执行器；返回 false 表示已有转场在播，本次切换应忽略。</summary>
+    public Func<Action, bool>? TransitionRunner { get; set; }
+
     /// <summary>场景资源路径。</summary>
     public static string ScenePath(Route route) => ScenePaths[route];
 
     /// <summary>
-    /// 切换场景。<see cref="SceneTree.ChangeSceneToFile"/> 会立即移除当前场景，
+    /// 切换场景。启用转场时先合上转场层，待覆盖完成后再换场，换场完成后翻回。
+    /// <see cref="SceneTree.ChangeSceneToFile"/> 会立即移除当前场景，
     /// 在 <c>_Ready</c> 等父节点正忙于增删子节点的时机直接调用会被引擎拒绝，因此延迟到帧末执行。
     /// </summary>
     public void GoTo(Route route)
     {
+        Action swap = () => sceneTreeOwner.GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, ScenePaths[route]);
+        var useTransition = TransitionsEnabled && TransitionRunner is not null;
+        if (useTransition && !TransitionRunner!(swap))
+        {
+            return;
+        }
+
         Current = route;
         Navigated?.Invoke(route);
-        sceneTreeOwner.GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, ScenePaths[route]);
+        if (!useTransition)
+        {
+            swap();
+        }
     }
 }

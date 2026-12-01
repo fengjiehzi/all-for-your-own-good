@@ -73,10 +73,16 @@ public partial class SmokeTest : Node
             Check(ResourceLoader.Exists(path), $"场景资源存在 {path}");
         }
 
+        // 转场由窗口渲染验证；headless 下先关闭，保证路由断言按帧生效
+        AppHost.Instance.Router.TransitionsEnabled = false;
+        Check(
+            AppHost.Instance.Transition is not null && !AppHost.Instance.Transition.Visible,
+            "转场 · 全局页面转场层就绪且默认隐藏");
+
         await GoToAsync(Route.Boot, typeof(BootScreen));
         await GoToAsync(Route.MainMenu, typeof(MainMenuScreen));
         await GoToAsync(Route.DramaPrototype, typeof(DramaStageScreen));
-        VerifyModalDialog();
+        await VerifyModalDialogAsync();
         await GoToAsync(Route.Settings, typeof(SettingsScreen));
         await GoToAsync(Route.Lobby, typeof(LobbyScreen));
         await GoToAsync(Route.ArtGallery, typeof(ArtGalleryScreen));
@@ -92,28 +98,110 @@ public partial class SmokeTest : Node
         }
 
         await VerifyR4StageSampleAsync();
+        await VerifyScreenTransitionAsync();
     }
 
-    // 统一弹窗组件：默认关闭，可打开 / 关闭，内容区与操作按钮均可布局
-    private void VerifyModalDialog()
+    // 全局页面转场：路由切换时自动播放，换场完成后自动隐藏
+    private async Task VerifyScreenTransitionAsync()
     {
-        var dialog = FindDescendant<ModalDialog>(GetTree().CurrentScene!);
-        Check(dialog is not null, "统一弹窗 · 情景剧舞台已挂载模态弹窗");
-        if (dialog is null)
+        var router = AppHost.Instance.Router;
+        var transition = AppHost.Instance.Transition;
+        router.TransitionsEnabled = true;
+        router.GoTo(Route.MainMenu);
+        Check(transition.IsPlaying && transition.Visible, "转场 · 路由切换时自动播放");
+        Check(router.Current == Route.MainMenu, "转场 · 目标路由立即生效");
+
+        await ToSignal(GetTree().CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
+        Check(!transition.IsPlaying && !transition.Visible, "转场 · 播完自动隐藏");
+        Check(GetTree().CurrentScene is MainMenuScreen, "转场 · 换场完成并落在目标场景");
+        router.TransitionsEnabled = false;
+    }
+
+    // 统一弹窗组件：层级、打开动画、操作按钮逻辑与关闭信号
+    private async Task VerifyModalDialogAsync()
+    {
+        var scene = GetTree().CurrentScene!;
+        var mounted = FindDescendant<ModalDialog>(scene);
+        Check(mounted is not null, "统一弹窗 · 情景剧舞台已挂载模态弹窗");
+        if (mounted is null)
         {
             return;
         }
 
-        Check(!dialog.IsOpen, "统一弹窗 · 默认关闭");
+        Check(!mounted.IsOpen, "统一弹窗 · 默认关闭");
+        var mountedLayer = mounted.GetParent() as CanvasLayer;
+        var distortion = FindDescendant<DistortionOverlay>(scene);
+        Check(mountedLayer is not null, "统一弹窗 · 挂载在独立 CanvasLayer");
+        Check(
+            mountedLayer is not null && distortion is not null && mountedLayer.Layer > distortion.Layer,
+            "统一弹窗 · 层级高于视觉异化叠加层");
+
+        // 行为测试使用独立实例，避免干扰当前舞台
+        var layer = new CanvasLayer { Name = "ModalDialogTestLayer", Layer = 130 };
+        AddChild(layer);
+        var dialog = new ModalDialog();
+        layer.AddChild(dialog);
+
+        var closedCount = 0;
+        dialog.Closed += () => closedCount++;
+
+        // 动画：打开时从透明 / 缩放态过渡到完整显示
         dialog.Open(
-            "弹窗回归测试",
-            "内容区可滚动，操作按钮自动换行。",
-            body => body.AddChild(UiKit.Body("正文占位")),
-            [new DialogAction("关闭", static () => { })],
-            animate: false);
+            "动画测试",
+            "打开动画应淡入并回到原始缩放。",
+            body => body.AddChild(UiKit.Body("正文")),
+            [new DialogAction("确认", static () => { })],
+            animate: true);
         Check(dialog.IsOpen, "统一弹窗 · 可正常打开");
+        var card = FindDescendant<PanelContainer>(dialog);
+        Check(dialog.Modulate.A < 0.05f, "统一弹窗 · 打开动画从透明开始");
+        Check(card is not null && card.Scale.X < 0.99f, "统一弹窗 · 打开动画从缩放态开始");
+        await ToSignal(GetTree().CreateTimer(0.35), SceneTreeTimer.SignalName.Timeout);
+        Check(dialog.Modulate.A > 0.99f, "统一弹窗 · 打开动画完成淡入");
+        Check(
+            card is not null && card.Scale.DistanceTo(Vector2.One) < 0.02f,
+            "统一弹窗 · 打开动画完成缩放");
+
+        // 按钮：点击后先关闭弹窗，再执行回调
+        var confirmed = false;
+        var closedBeforeAction = false;
+        dialog.Open(
+            "按钮测试",
+            string.Empty,
+            body => body.AddChild(UiKit.Body("正文")),
+            [
+                new DialogAction("确认", () =>
+                {
+                    confirmed = true;
+                    closedBeforeAction = !dialog.IsOpen;
+                }),
+                new DialogAction("取消", static () => { }),
+            ],
+            animate: false);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+        var confirmButton = FindButton(dialog, "确认");
+        Check(confirmButton is not null, "统一弹窗 · 操作按钮已生成");
+        Check(
+            confirmButton is not null && confirmButton.Size.Y >= UiKit.ButtonMinHeight - 0.5f,
+            "统一弹窗 · 操作按钮点击热区达标");
+        confirmButton?.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(confirmed, "统一弹窗 · 按钮回调被执行");
+        Check(closedBeforeAction, "统一弹窗 · 按钮回调前弹窗已关闭");
+        Check(!dialog.IsOpen, "统一弹窗 · 按钮点击后弹窗关闭");
+
+        var closedAfterAction = closedCount;
+        Check(closedAfterAction >= 1, "统一弹窗 · 关闭信号已触发");
         dialog.Close();
-        Check(!dialog.IsOpen, "统一弹窗 · 可正常关闭");
+        Check(closedCount == closedAfterAction, "统一弹窗 · 重复关闭不重复触发信号");
+
+        // 无动画打开：截图或自动化场景下立即处于完整可见状态
+        dialog.Open("瞬时打开", string.Empty, null, [], animate: false);
+        Check(dialog.Visible && dialog.Modulate.A > 0.99f, "统一弹窗 · 无动画打开立即可见");
+        dialog.Close();
+
+        dialog.QueueFree();
+        layer.QueueFree();
     }
 
     // 场景化倒计时策略：只在限时抉择的关键场景启用
@@ -438,6 +526,24 @@ public partial class SmokeTest : Node
             }
 
             if (FindDescendant<T>(child) is { } nested)
+            {
+                return nested;
+            }
+        }
+
+        return null;
+    }
+
+    private static Button? FindButton(Node node, string text)
+    {
+        foreach (var child in node.GetChildren())
+        {
+            if (child is Button button && button.Text == text)
+            {
+                return button;
+            }
+
+            if (FindButton(child, text) is { } nested)
             {
                 return nested;
             }
