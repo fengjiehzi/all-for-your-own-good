@@ -2,6 +2,8 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/distortion.css';
 import './styles/screens.css';
+import './styles/stage.css';
+import './styles/artSprite.css';
 
 import { loadSettings, patchSettings, type AppSettings } from './app/appSettings';
 import { audioDirector } from './audio/audioDirector';
@@ -14,6 +16,8 @@ import { renderLobbyScreen } from './screens/lobbyScreen';
 import { renderMainMenuScreen } from './screens/mainMenuScreen';
 import { renderReviewScreen } from './screens/reviewScreen';
 import { renderSettingsScreen } from './screens/settingsScreen';
+import { renderStoryStageScreen } from './screens/storyStageScreen';
+import { playScreenTransition } from './ui/screenTransition';
 import type { ScreenDeps, ScreenRender } from './screens/types';
 
 /** 应用入口：路由、全局设置与对局控制器。 */
@@ -27,6 +31,8 @@ class App {
   private controller: LocalMatchController | null = null;
 
   private cleanup: (() => void) | undefined;
+
+  private firstRender = true;
 
   private toastElement: HTMLElement | null = null;
 
@@ -52,6 +58,10 @@ class App {
       },
       getController: () => this.controller,
       setController: (controller) => {
+        // 切换 / 清空对局前先废弃旧控制器，取消其待处理的 AI 回调，避免旧局继续写共用存档。
+        if (this.controller !== null && this.controller !== controller) {
+          this.controller.dispose();
+        }
         this.controller = controller;
       },
       toast: (message) => this.showToast(message),
@@ -66,14 +76,30 @@ class App {
   }
 
   private render(screen: ScreenName): void {
-    if (typeof this.cleanup === 'function') {
-      this.cleanup();
+    const swap = (): void => {
+      // 转场期间可能又发生导航：只有目标仍是当前路由时才真正换页。
+      if (this.router.getScreen() !== screen) {
+        return;
+      }
+      if (typeof this.cleanup === 'function') {
+        this.cleanup();
+      }
+      this.cleanup = undefined;
+      this.root.replaceChildren();
+      const renderer = screenRenderer(screen);
+      const result = renderer(this.deps);
+      this.cleanup = typeof result === 'function' ? result : undefined;
+    };
+
+    if (this.firstRender) {
+      this.firstRender = false;
+      swap();
+      return;
     }
-    this.cleanup = undefined;
-    this.root.replaceChildren();
-    const renderer = screenRenderer(screen);
-    const result = renderer(this.deps);
-    this.cleanup = typeof result === 'function' ? result : undefined;
+
+    if (!playScreenTransition(swap, { lowStimulation: this.settings.lowStimulation })) {
+      swap();
+    }
   }
 
   private applySettingsClasses(): void {
@@ -110,6 +136,8 @@ function screenRenderer(screen: ScreenName): ScreenRender {
   switch (screen) {
     case 'menu':
       return renderMainMenuScreen;
+    case 'story':
+      return renderStoryStageScreen;
     case 'lobby':
       return renderLobbyScreen;
     case 'game':

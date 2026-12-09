@@ -1,8 +1,8 @@
 /** 场景路由（hash 驱动，刷新后可通过存档恢复对局）。 */
 
-export type ScreenName = 'boot' | 'menu' | 'lobby' | 'game' | 'review' | 'endings' | 'settings';
+export type ScreenName = 'boot' | 'menu' | 'story' | 'lobby' | 'game' | 'review' | 'endings' | 'settings';
 
-const SCREEN_NAMES: readonly ScreenName[] = ['boot', 'menu', 'lobby', 'game', 'review', 'endings', 'settings'];
+const SCREEN_NAMES: readonly ScreenName[] = ['boot', 'menu', 'story', 'lobby', 'game', 'review', 'endings', 'settings'];
 
 export class Router {
   private listeners = new Set<(screen: ScreenName) => void>();

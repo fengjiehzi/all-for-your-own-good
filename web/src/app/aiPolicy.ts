@@ -125,7 +125,7 @@ function chooseActionLock(_player: number, view: ProjectedView, config: GameConf
   return { intent: 'lockActions', slots };
 }
 
-function chooseVolunteerIntents(view: ProjectedView): PlayerIntent[] {
+export function chooseVolunteerIntents(view: ProjectedView): PlayerIntent[] {
   switch (view.role) {
     case 'Child': {
       const self = typeof view.selfState.SELF === 'number' ? view.selfState.SELF : 0;

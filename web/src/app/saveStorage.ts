@@ -1,9 +1,12 @@
 import { EndingId, Role } from '../core/contracts';
-import type { MatchSetup } from '../core/state/matchSetup';
+import { validateSetup, type MatchSetup } from '../core/state/matchSetup';
 import type { PlayerIntent } from '../core/authority/types';
 
 /** 本地模式。 */
 export type PlayMode = 'solo_ai' | 'hotseat';
+
+/** 游玩入口：单人剧情舞台 / 原工作台与热座。 */
+export type ExperienceMode = 'story' | 'workbench';
 
 /** 意图日志中的一条：advanceMs 单独出现表示推进权威时钟；否则为意图提交。 */
 export interface IntentLogEntry {
@@ -22,6 +25,8 @@ export interface SaveData {
   intentLog: IntentLogEntry[];
   /** 该局结局是否已计入图鉴（防止刷新后重复计数）。 */
   endingRecorded?: boolean;
+  /** 游玩入口；旧存档缺省按 'workbench' 处理。 */
+  experienceMode?: ExperienceMode;
 }
 
 /** 单个结局的收集记录。 */
@@ -48,11 +53,13 @@ export function loadAutosave(): SaveData | null {
   }
 }
 
-export function writeAutosave(data: SaveData): void {
+export function writeAutosave(data: SaveData): boolean {
   try {
     localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(data));
+    return true;
   } catch {
     // 容量不足或隐私模式时静默降级。
+    return false;
   }
 }
 
@@ -126,13 +133,16 @@ export function exportSaveText(): string | null {
   return save === null ? null : JSON.stringify(save, null, 2);
 }
 
-/** 从 JSON 文本导入存档；失败返回 null 且不覆盖现有存档。 */
+/** 从 JSON 文本导入存档；格式或可恢复性校验失败返回 null 且不覆盖现有存档。 */
 export function importSaveText(text: string): SaveData | null {
   const parsed = parseSave(text);
   if (parsed === null) {
     return null;
   }
-  writeAutosave(parsed);
+  // 先确认能真正写入，再把旧存档替换掉；写失败时保留原存档并让界面知道导入失败。
+  if (!writeAutosave(parsed)) {
+    return null;
+  }
   return parsed;
 }
 
@@ -163,7 +173,22 @@ function parseSave(raw: string): SaveData | null {
     }
   }
   const setup = record.setup as MatchSetup | undefined;
-  if (setup === undefined || setup === null || !Array.isArray(setup.players) || typeof setup.seed !== 'number') {
+  if (
+    setup === undefined ||
+    setup === null ||
+    typeof setup.mode !== 'number' ||
+    typeof setup.seed !== 'number' ||
+    !Array.isArray(setup.players)
+  ) {
+    return null;
+  }
+  // 空玩家列表或家庭结构不完整时无法恢复，直接判为坏存档。
+  try {
+    validateSetup(setup);
+  } catch {
+    return null;
+  }
+  if (humanRoles.length === 0 || !humanRoles.every((role) => setup.players.some((player) => player.role === role))) {
     return null;
   }
   const intentLog: IntentLogEntry[] = [];
@@ -188,5 +213,6 @@ function parseSave(raw: string): SaveData | null {
     setup,
     intentLog,
     endingRecorded: record.endingRecorded === true,
+    experienceMode: record.experienceMode === 'story' ? 'story' : 'workbench',
   };
 }

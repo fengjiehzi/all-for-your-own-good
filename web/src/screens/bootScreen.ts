@@ -6,7 +6,7 @@ import type { ScreenDeps, ScreenRender } from './types';
 export const renderBootScreen: ScreenRender = (deps: ScreenDeps) => {
   const screen = el('div', 'screen boot-screen');
   const bg = el('div', 'screen-background');
-  renderArt(bg, uiImagePath('ui_main_menu_background'), '');
+  renderArt(bg, uiImagePath('ui_main_menu_background'), '', '', { fit: 'cover' });
   screen.append(bg);
 
   const card = el('div', 'boot-card paper');

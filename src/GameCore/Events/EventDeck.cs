@@ -89,7 +89,8 @@ public static class EventDeck
 
     private static int ReadForFamily(AuthoritativeGameState state, FamilyId family, StatCode code) =>
         Stats.Get(code).Domain switch {
-            StatDomain.Child => state.FindFamilyMember(family, Role.Child) is { } child ? StatAccess.Read(child, code) : 0,
+            // Common 域（ACA / RANK / MOD）挂在孩子身上，跟随家庭孩子读取。
+            StatDomain.Child or StatDomain.Common => state.FindFamilyMember(family, Role.Child) is { } child ? StatAccess.Read(child, code) : 0,
             StatDomain.Parent => state.FindFamilyMember(family, Role.Parent) is { } parent ? StatAccess.Read(parent, code) : 0,
             _ => StatAccess.Read(state.GetTeacher(), code),
         };

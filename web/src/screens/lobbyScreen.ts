@@ -25,7 +25,7 @@ export const renderLobbyScreen: ScreenRender = (deps: ScreenDeps) => {
   const settings = deps.getSettings();
   const screen = el('div', 'screen lobby-screen');
   const bg = el('div', 'screen-background');
-  renderArt(bg, uiImagePath('ui_multi_lobby_background'), '');
+  renderArt(bg, uiImagePath('ui_multi_lobby_background'), '', '', { fit: 'cover' });
   screen.append(bg);
 
   const panel = el('div', 'lobby-panel paper');

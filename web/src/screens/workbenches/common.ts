@@ -43,7 +43,7 @@ export function benchShell<K extends string>(
     panel.append(head);
 
     const art = el('div', 'bench-art');
-    renderArt(art, propPath(spec.art), spec.title);
+    renderArt(art, propPath(spec.art), spec.title, '', { fit: 'cover' });
     panel.append(art);
 
     const body = el('div', 'bench-body');

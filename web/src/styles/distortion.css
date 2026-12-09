@@ -15,7 +15,8 @@
   opacity: 0.5;
 }
 
-.screen[data-distortion] .scene-background {
+/* 用属性选择器而非 .screen 前缀：对局、终章、剧情舞台（.story-screen）都挂 data-distortion。 */
+[data-distortion] .scene-background {
   filter: saturate(var(--dist-saturation, 1));
   transition: filter 0.6s ease;
 }
@@ -57,7 +58,7 @@
   background: rgba(30, 41, 59, 0.1);
 }
 
-.screen[data-distortion='lv3'] .distortion-flicker {
+[data-distortion='lv3'] .distortion-flicker {
   animation: fluorescent-flicker 7s infinite steps(1);
 }
 
@@ -102,10 +103,10 @@
 }
 
 /* 红笔、危险印章、台灯冷蓝在高异化下保持可辨识（色相保护层） */
-.screen[data-distortion] .red-pen-warning,
-.screen[data-distortion] .rejection-note,
-.screen[data-distortion] .red-pen-stamp,
-.screen[data-distortion] .support-banner,
-.screen[data-distortion] .preserve-chroma {
+[data-distortion] .red-pen-warning,
+[data-distortion] .rejection-note,
+[data-distortion] .red-pen-stamp,
+[data-distortion] .support-banner,
+[data-distortion] .preserve-chroma {
   filter: saturate(1.45) contrast(1.08);
 }

@@ -81,7 +81,8 @@ export const renderGameScreen: ScreenRender = (deps: ScreenDeps) => {
       return;
     }
 
-    const phaseKey = `${snapshot.view.round}:${snapshot.view.phase}`;
+    // 本地 UI 草稿（选卡 / 日记 / 已发消息）按「回合-阶段-席位」隔离，热座换人时不串台。
+    const phaseKey = `${snapshot.view.round}:${snapshot.view.phase}:${snapshot.activePlayerId}`;
     if (phaseKey !== uiPhaseKey) {
       uiPhaseKey = phaseKey;
       selectedCards = new Set<string>();
@@ -101,7 +102,7 @@ export const renderGameScreen: ScreenRender = (deps: ScreenDeps) => {
     });
 
     const background = el('div', 'scene-background');
-    renderArt(background, scenePathFor(view.round, view.phase, role), '');
+    renderArt(background, scenePathFor(view.round, view.phase, role), '', '', { fit: 'cover' });
     screen.append(background);
 
     screen.append(buildOrderBand(snapshot, deps, controller, (updater) => {
@@ -123,7 +124,7 @@ export const renderGameScreen: ScreenRender = (deps: ScreenDeps) => {
     const drawer = el('section', 'interaction-drawer paper');
     const drawerHead = el('div', 'drawer-head');
     const portrait = el('div', 'drawer-portrait');
-    renderArt(portrait, characterPath(roleKeyFor(role), view.round, moodFor(view)), roleLabel(role));
+    renderArt(portrait, characterPath(roleKeyFor(role), view.round, moodFor(view)), roleLabel(role), '', { fit: 'cover' });
     drawerHead.append(portrait);
     drawerHead.append(el('span', 'drawer-index', `阶段 ${phaseOrdinal(view.phase)} / 6`));
     drawerHead.append(el('span', 'drawer-hint', phaseHint(view.phase)));
@@ -150,7 +151,11 @@ export const renderGameScreen: ScreenRender = (deps: ScreenDeps) => {
       localMessages,
       submitIntent,
       onSelectionChange: (next) => {
-        selectedCards = next;
+        // 原地更新同一个 Set：handlers 里的 selectedCards 与提交闭包必须读到同一份选中状态。
+        selectedCards.clear();
+        for (const id of next) {
+          selectedCards.add(id);
+        }
       },
       onDiaryWritten: () => {
         diaryWritten = true;
@@ -543,7 +548,7 @@ function buildSystemStage(snapshot: MatchSnapshot, config: GameConfig, handlers:
   const event = config.getNodeEvent(view.round);
   const eventCard = el('article', 'event-card paper');
   const art = el('div', 'event-art');
-  renderArt(art, eventPath(event.id), event.title);
+  renderArt(art, eventPath(event.id), event.title, '', { fit: 'cover' });
   eventCard.append(art);
   eventCard.append(el('h4', 'event-title', event.title));
 
@@ -623,7 +628,7 @@ function buildCommunicationStage(snapshot: MatchSnapshot, config: GameConfig, ha
 
   const cards = config.scriptCards.filter((card) => card.applicableRoles.includes(role));
   const list = el('div', 'script-list');
-  for (const card of cards.slice(0, 12)) {
+  for (const card of cards) {
     list.append(buildScriptCardRow(card, handlers, channelSelect, view.isReady));
   }
   stage.append(list);
@@ -693,7 +698,7 @@ function buildScriptCardRow(
   row.addEventListener('dragend', () => row.classList.remove('dragging'));
 
   const art = el('div', 'script-art');
-  renderArt(art, scriptCardPath(card.id), card.id);
+  renderArt(art, scriptCardPath(card.id), card.id, '', { fit: 'cover' });
   row.append(art);
 
   const body = el('div', 'script-body');
@@ -732,10 +737,15 @@ function buildSecretActionStage(snapshot: MatchSnapshot, config: GameConfig, han
     : view.role === 'Teacher'
       ? view.selfState.ATTN_T
       : 3;
-  const cards = config.actionCards.filter((card) => card.role === role && card.id !== 'ACT-P03');
+  const cards = config.actionCards.filter((card) => card.role === role);
+
+  // ACT-P03 补习牌按 3K / 6K / 10K 档位计 AP（3K = 1 AP，6K / 10K = 2 AP）。
+  let tutorTier = 3;
+  const apCostOf = (card: ActionCardDefinition): number =>
+    card.id === 'ACT-P03' ? (tutorTier === 3 ? 1 : 2) : card.apCost;
 
   const header = el('div', 'ap-bar');
-  const spent = () => sumCost(cards, handlers.selectedCards);
+  const spent = () => sumCost(cards, handlers.selectedCards, apCostOf);
   const apLabel = el('span', 'ap-value');
   const refreshAp = (): void => {
     apLabel.textContent = `已用 ${spent()} / ${budget} AP`;
@@ -747,7 +757,16 @@ function buildSecretActionStage(snapshot: MatchSnapshot, config: GameConfig, han
 
   const grid = el('div', 'action-card-grid');
   for (const card of cards) {
-    grid.append(buildActionCard(card, handlers, refreshAp, view.isReady));
+    grid.append(
+      buildActionCard(card, handlers, refreshAp, view.isReady, {
+        apCostOf,
+        onTutorTierChange: card.id === 'ACT-P03'
+          ? (tier) => {
+              tutorTier = tier;
+            }
+          : null,
+      }),
+    );
   }
   stage.append(grid);
 
@@ -778,7 +797,7 @@ function buildSecretActionStage(snapshot: MatchSnapshot, config: GameConfig, han
       const slots: ActionSlotEntry[] = [];
       for (const card of cards) {
         if (handlers.selectedCards.has(card.id)) {
-          slots.push(actionSlot(card.id, card.placement, card.apCost));
+          slots.push(actionSlot(card.id, card.placement, apCostOf(card), card.id === 'ACT-P03' ? tutorTier : null));
         }
       }
       const accepted = handlers.submitIntent({ intent: 'lockActions', slots });
@@ -802,6 +821,7 @@ function buildActionCard(
   handlers: StageHandlers,
   refreshAp: () => void,
   isReady: boolean,
+  options: ActionCardCostOptions,
 ): HTMLElement {
   const wrapper = el('label', 'action-card');
   wrapper.draggable = !isReady;
@@ -833,7 +853,7 @@ function buildActionCard(
   });
 
   const art = el('div', 'action-art');
-  const image = artImage(actionCardPath(card.id), card.name, 'action-art-img');
+  const image = artImage(actionCardPath(card.id), card.name, 'action-art-img', { fit: 'cover' });
   if (image !== null) {
     art.append(image);
   } else {
@@ -842,12 +862,36 @@ function buildActionCard(
 
   const body = el('div', 'action-body');
   body.append(el('span', 'action-name', card.name));
-  body.append(el('span', 'action-meta', `${card.apCost} AP · ${card.placement === CardPlacement.Hidden ? '暗置' : '明置'}`));
-  if (card.note !== null) {
-    body.append(el('span', 'action-note', card.note));
+  const placementText = card.placement === CardPlacement.Hidden ? '暗置' : '明置';
+  const meta = el('span', 'action-meta', `${options.apCostOf(card)} AP · ${placementText}`);
+  body.append(meta);
+  if (card.id === 'ACT-P03' && !isReady) {
+    const tierRow = el('label', 'tutor-tier');
+    tierRow.append(el('span', 'tutor-tier-label', '补习档位'));
+    const select = document.createElement('select');
+    select.className = 'select-input';
+    for (const tier of [3, 6, 10]) {
+      const option = document.createElement('option');
+      option.value = String(tier);
+      option.textContent = `${tier}K`;
+      select.append(option);
+    }
+    select.value = '3';
+    select.addEventListener('change', () => {
+      options.onTutorTierChange?.(Number.parseInt(select.value, 10));
+      meta.textContent = `${options.apCostOf(card)} AP · ${placementText}`;
+      refreshAp();
+    });
+    tierRow.append(select);
+    body.append(tierRow);
   }
   wrapper.append(input, art, body);
   return wrapper;
+}
+
+interface ActionCardCostOptions {
+  apCostOf(card: ActionCardDefinition): number;
+  onTutorTierChange: ((tier: number) => void) | null;
 }
 
 function buildAftermathStage(snapshot: MatchSnapshot, handlers: StageHandlers): HTMLElement {
@@ -903,11 +947,15 @@ function allowedChannels(role: Role): Channel[] {
   return role === Role.Child ? [Channel.TrackA, Channel.TrackC] : [Channel.TrackA, Channel.TrackB];
 }
 
-function sumCost(cards: readonly ActionCardDefinition[], selected: ReadonlySet<string>): number {
+function sumCost(
+  cards: readonly ActionCardDefinition[],
+  selected: ReadonlySet<string>,
+  apCostOf: (card: ActionCardDefinition) => number,
+): number {
   let total = 0;
   for (const card of cards) {
     if (selected.has(card.id)) {
-      total += card.apCost;
+      total += apCostOf(card);
     }
   }
   return total;

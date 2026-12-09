@@ -20,7 +20,7 @@ export const renderEndingsScreen: ScreenRender = (deps: ScreenDeps) => {
     const record = book[key];
     const card = el('article', `ending-card${record === undefined ? ' locked' : ''}`);
     const art = el('div', 'ending-art');
-    const image = artImage(endingPath(ending.id), ending.title, 'ending-img');
+    const image = artImage(endingPath(ending.id), ending.title, 'ending-img', { fit: 'cover' });
     if (image !== null) {
       art.append(image);
     } else {

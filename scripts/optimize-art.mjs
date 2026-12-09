@@ -10,6 +10,7 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -85,6 +86,12 @@ async function fileSize(file) {
   return stat.size;
 }
 
+/** 源图内容哈希：时间戳可能被压缩包保留，只有内容哈希才能证明源图确实没变。 */
+async function fileHash(file) {
+  const buffer = await fs.readFile(file);
+  return createHash('sha1').update(buffer).digest('hex');
+}
+
 async function main() {
   const startedAt = Date.now();
   const sourceFiles = await walk(sourceDir);
@@ -128,12 +135,17 @@ async function main() {
     const cached = cache[manifestKey];
     let outputSize = 0;
     let reused = false;
-    if (cached !== undefined && cached.param === key) {
+    let sourceHash;
+    if (cached !== undefined && cached.param === key && typeof cached.sourceHash === 'string') {
       try {
         const targetStat = await fs.stat(target);
-        if (targetStat.mtimeMs >= sourceStat.mtimeMs && targetStat.size === cached.size) {
-          outputSize = targetStat.size;
-          reused = true;
+        if (targetStat.size === cached.size) {
+          const currentHash = await fileHash(source);
+          if (currentHash === cached.sourceHash) {
+            sourceHash = currentHash;
+            outputSize = targetStat.size;
+            reused = true;
+          }
         }
       } catch {
         // 目标缺失，重新生成。
@@ -152,6 +164,7 @@ async function main() {
       }
       await pipeline.webp({ quality: rule.quality, effort: 4 }).toFile(target);
       outputSize = await fileSize(target);
+      sourceHash = await fileHash(source);
       generated++;
     } else {
       skipped++;
@@ -166,6 +179,7 @@ async function main() {
       size: outputSize,
       source: sourceStat.size,
       sourceMtime: Math.round(sourceStat.mtimeMs),
+      sourceHash,
       updatedAt: new Date().toISOString(),
     };
 

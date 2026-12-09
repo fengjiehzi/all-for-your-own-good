@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "art:atlas": "node scripts/build-art-atlas.mjs",
+    "build": "node scripts/build-art-atlas.mjs && vite build && node scripts/prune-art.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

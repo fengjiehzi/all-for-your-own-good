@@ -1,11 +1,12 @@
 import { EndingId, ENDING_CATALOG, EndingSpectrum, NodeId, Role, TIMELINE, TurnPhase } from '../core/contracts';
 import type { EndingVerdict } from '../core/endings/endings';
 import type { PlayerIntent } from '../core/authority/types';
-import type { MatchSnapshot, TruthRevealPayloadView } from '../app/localMatchController';
+import type { LocalMatchController, MatchSnapshot, TruthRevealPayloadView } from '../app/localMatchController';
 import { artImage, echoIndexFor, echoPath, endingPath, renderArt, scenePathFor } from '../art/artCatalog';
 import { audioDirector } from '../audio/audioDirector';
 import { mountDistortionOverlay, type DistortionOverlayHandle } from '../visual/distortionOverlay';
 import { createCountdown } from '../ui/countdown';
+import { showPassCurtain } from '../ui/passCurtain';
 import { el, button } from './dom';
 import { formatNumber, phaseLabel, roleLabel } from '../ui/labels';
 import type { ScreenDeps, ScreenRender } from './types';
@@ -21,9 +22,22 @@ export const renderReviewScreen: ScreenRender = (deps: ScreenDeps) => {
   let disposed = false;
   let updateCountdown: ((seconds: number | null) => void) | null = null;
   let distortion: DistortionOverlayHandle | null = null;
-  let draftSubmitted = false;
-  let forceTried = false;
-  let endorseTried = false;
+
+  /** 终章各席位的本地操作痕迹；热座换人时按席位各自保留，不串台。 */
+  interface SeatUiState {
+    draftSubmitted: boolean;
+    forceTried: boolean;
+    endorseTried: boolean;
+  }
+  const seatUi = new Map<number, SeatUiState>();
+  const seatState = (playerId: number): SeatUiState => {
+    let state = seatUi.get(playerId);
+    if (state === undefined) {
+      state = { draftSubmitted: false, forceTried: false, endorseTried: false };
+      seatUi.set(playerId, state);
+    }
+    return state;
+  };
 
   const render = (snapshot: MatchSnapshot): void => {
     if (disposed) {
@@ -46,7 +60,7 @@ export const renderReviewScreen: ScreenRender = (deps: ScreenDeps) => {
     });
 
     const background = el('div', 'scene-background');
-    renderArt(background, scenePathFor(NodeId.R13, view.phase, role), '');
+    renderArt(background, scenePathFor(NodeId.R13, view.phase, role), '', '', { fit: 'cover' });
     screen.append(background);
 
     const header = el('header', 'review-header paper');
@@ -55,14 +69,19 @@ export const renderReviewScreen: ScreenRender = (deps: ScreenDeps) => {
     const clock = el('span', 'countdown-slot');
     updateCountdown = createCountdown(clock);
     header.append(clock);
+    // 热座三人局在志愿博弈阶段沿用席位交接入口，否则只有进入终章的那一席能操作。
+    if (snapshot.playMode === 'hotseat' && view.phase === 'VolunteerLockIn') {
+      header.append(buildSeatTabs(snapshot, deps, controller));
+    }
     screen.append(header);
 
+    const ui = seatState(snapshot.activePlayerId);
     const body = el('main', 'review-main');
-    body.append(buildRolePanel(snapshot, { draftSubmitted }));
+    body.append(buildRolePanel(snapshot, { draftSubmitted: ui.draftSubmitted }));
     body.append(buildStagePanel(snapshot, deps, {
-      draftSubmitted,
-      forceTried,
-      endorseTried,
+      draftSubmitted: ui.draftSubmitted,
+      forceTried: ui.forceTried,
+      endorseTried: ui.endorseTried,
       submit: (intent) => {
         const result = controller.submit(intent);
         if (!result.isAccepted) {
@@ -72,13 +91,13 @@ export const renderReviewScreen: ScreenRender = (deps: ScreenDeps) => {
         return true;
       },
       onDraftSubmitted: () => {
-        draftSubmitted = true;
+        ui.draftSubmitted = true;
       },
       onForceTried: () => {
-        forceTried = true;
+        ui.forceTried = true;
       },
       onEndorseTried: () => {
-        endorseTried = true;
+        ui.endorseTried = true;
       },
       onAdvance: () => controller.forceAdvance(),
       refresh: () => render(controller.getSnapshot()),
@@ -142,6 +161,41 @@ interface StageDeps {
   onEndorseTried(): void;
   onAdvance(): void;
   refresh(): void;
+}
+
+/** 热座终章的席位交接标签（与对局主界面一致）。 */
+function buildSeatTabs(
+  snapshot: MatchSnapshot,
+  deps: ScreenDeps,
+  controller: LocalMatchController,
+): HTMLElement {
+  const seats = el('div', 'seat-tabs');
+  for (const player of snapshot.players) {
+    const isHuman = snapshot.humanPlayerIds.includes(player.id);
+    const tab = el('button', `seat-tab${player.id === snapshot.activePlayerId ? ' active' : ''}${isHuman ? '' : ' ai'}`);
+    tab.type = 'button';
+    tab.append(el('span', 'seat-role', roleLabel(player.role)));
+    tab.append(el('span', 'seat-id', isHuman ? `P${player.id}` : 'AI'));
+    if (isHuman) {
+      tab.addEventListener('click', () => {
+        if (player.id === snapshot.activePlayerId) {
+          return;
+        }
+        if (deps.getSettings().hotseatSkipCurtain) {
+          controller.setActivePlayer(player.id);
+          return;
+        }
+        showPassCurtain(player.role, player.id, {
+          onConfirm: () => controller.setActivePlayer(player.id),
+          hint: '切换后请勿让其他玩家看到你的桌面。',
+        });
+      });
+    } else {
+      tab.disabled = true;
+    }
+    seats.append(tab);
+  }
+  return seats;
 }
 
 function buildRolePanel(snapshot: MatchSnapshot, extra: { draftSubmitted: boolean }): HTMLElement {
@@ -291,7 +345,7 @@ function buildVerdictBlock(verdict: EndingVerdict | null): HTMLElement {
   }
   const definition = ENDING_CATALOG.get(verdict.endingId);
   const art = el('div', 'ending-art');
-  renderArt(art, endingPath(verdict.endingId), definition.title);
+  renderArt(art, endingPath(verdict.endingId), definition.title, '', { fit: 'cover' });
   wrap.append(art);
   wrap.append(el('h2', 'ending-title', definition.title));
   wrap.append(el('p', 'ending-score', `高考成绩：${verdict.scoreGaokao} 分`));
@@ -399,7 +453,7 @@ function buildEchoCards(verdict: EndingVerdict): HTMLElement {
     const index = echoIndexFor(role, verdict.endingId, verdict.verdicts.winChild, verdict.verdicts.winTeacher);
     const card = el('figure', 'echo-card');
     const art = el('div', 'echo-art');
-    const image = artImage(echoPath(role, index), `${roleLabel(role)}的十年后回响`, 'echo-img');
+    const image = artImage(echoPath(role, index), `${roleLabel(role)}的十年后回响`, 'echo-img', { fit: 'cover' });
     if (image !== null) {
       art.append(image);
     } else {

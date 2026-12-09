@@ -58,7 +58,9 @@ export class EventDeck {
 
 function readForFamily(state: AuthoritativeGameState, family: number, code: StatCode): number {
   switch (STATS.get(code).domain) {
-    case StatDomain.Child: {
+    // Common 域的学业实力 / 排名 / 发挥修正都记在孩子身上，不能落到老师身上读成 0。
+    case StatDomain.Child:
+    case StatDomain.Common: {
       const child = state.findFamilyMember(family, Role.Child);
       return child !== null ? readStat(child, code) : 0;
     }

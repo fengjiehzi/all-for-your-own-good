@@ -1,0 +1,46 @@
+/* 图集精灵：宿主负责尺寸与裁剪，单元格按素材原始宽高比渲染。 */
+
+.art-sprite {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  container-type: size;
+}
+
+.art-sprite > .art-cell {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
+}
+
+.art-sprite.fit-fill > .art-cell {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+
+.art-sprite.fit-contain > .art-cell {
+  width: min(100cqw, calc(100cqh * var(--cell-ratio)));
+  aspect-ratio: var(--cell-w) / var(--cell-h);
+}
+
+.art-sprite.fit-cover > .art-cell {
+  width: max(100cqw, calc(100cqh * var(--cell-ratio)));
+  aspect-ratio: var(--cell-w) / var(--cell-h);
+}
+
+.art-sprite.anchor-bottom > .art-cell {
+  top: auto;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+.art-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

@@ -1,9 +1,11 @@
 import { EndingId, NodeId, Role, TurnPhase } from '../core/contracts';
 import { ART_MANIFEST } from './artManifest.generated';
+import { ART_ATLAS, type AtlasEntry } from './artAtlas.generated';
 
 /**
  * 美术素材目录（对齐 client/scripts/art/ArtCatalog.cs 的路径规则）。
  * 清单在构建时由 scripts/optimize-art.mjs 生成；运行时按需加载 WebP，不一次性拉取。
+ * 体积较小的素材在构建期合并为图集（scripts/build-art-atlas.mjs），运行时按矩形裁剪。
  */
 
 const ART_ROOT = './art/';
@@ -11,6 +13,15 @@ const ART_ROOT = './art/';
 const manifestSet = new Set(ART_MANIFEST);
 
 const preloaded = new Set<string>();
+
+export type ArtFit = 'fill' | 'contain' | 'cover';
+
+export interface ArtOptions {
+  fit?: ArtFit;
+  anchor?: 'center' | 'bottom';
+  className?: string;
+  alt?: string;
+}
 
 export type ActorKey = 'child' | 'parent' | 'teacher';
 
@@ -38,7 +49,8 @@ export function artUrl(relativePath: string | null | undefined): string | null {
 /** 批量预加载（仅在需要提前升温时调用；默认走原生 loading="lazy"）。 */
 export function preloadArt(relativePaths: Iterable<string>): void {
   for (const relativePath of relativePaths) {
-    const url = artUrl(relativePath);
+    const atlas = atlasEntryFor(relativePath);
+    const url = atlas === null ? artUrl(relativePath) : `${ART_ROOT}${atlas.sheet}`;
     if (url === null || preloaded.has(url)) {
       continue;
     }
@@ -49,21 +61,138 @@ export function preloadArt(relativePaths: Iterable<string>): void {
   }
 }
 
-/** 创建懒加载 <img>；素材缺失时返回 null，由调用方回退 CSS 占位。 */
-export function artImage(relativePath: string | null | undefined, alt = '', className = ''): HTMLImageElement | null {
-  const url = artUrl(relativePath);
+/** 图集条目；未打包素材返回 null。 */
+export function atlasEntryFor(relativePath: string | null | undefined): AtlasEntry | null {
+  if (relativePath === null || relativePath === undefined || relativePath.length === 0) {
+    return null;
+  }
+  return ART_ATLAS[relativePath.replace(/\.webp$/i, '.png')] ?? null;
+}
+
+function applyAtlasCell(cell: HTMLElement, entry: AtlasEntry): void {
+  cell.style.backgroundImage = `url("${ART_ROOT}${entry.sheet}")`;
+  cell.style.backgroundSize = `${entry.sizeX}% ${entry.sizeY}%`;
+  cell.style.backgroundPosition = `${entry.posX}% ${entry.posY}%`;
+  cell.style.setProperty('--cell-w', String(entry.w));
+  cell.style.setProperty('--cell-h', String(entry.h));
+  cell.style.setProperty('--cell-ratio', String(entry.w / entry.h));
+}
+
+/**
+ * 创建一个素材节点：图集素材返回可裁剪的精灵，未打包素材返回懒加载 <img>。
+ * 尺寸由调用方 CSS 决定；素材缺失返回 null。
+ */
+export function createArtNode(
+  relativePath: string | null | undefined,
+  options: ArtOptions = {},
+): HTMLElement | null {
+  if (relativePath === null || relativePath === undefined || relativePath.length === 0) {
+    return null;
+  }
+  const png = relativePath.replace(/\.webp$/i, '.png');
+  const entry = ART_ATLAS[png];
+  const className = options.className ?? '';
+  if (entry !== undefined) {
+    const sprite = document.createElement('div');
+    sprite.className = [
+      'art-sprite',
+      `fit-${options.fit ?? 'contain'}`,
+      options.anchor === 'bottom' ? 'anchor-bottom' : '',
+      className,
+    ]
+      .filter((part) => part.length > 0)
+      .join(' ');
+    sprite.setAttribute('role', 'img');
+    sprite.setAttribute('aria-label', options.alt ?? '');
+    sprite.dataset.sheet = entry.sheet;
+    const cell = document.createElement('div');
+    cell.className = 'art-cell';
+    applyAtlasCell(cell, entry);
+    sprite.append(cell);
+    return sprite;
+  }
+  const url = artUrl(png);
   if (url === null) {
     return null;
   }
   const img = document.createElement('img');
   img.src = url;
-  img.alt = alt;
+  img.alt = options.alt ?? '';
   img.loading = 'lazy';
   img.decoding = 'async';
+  img.style.objectFit = options.fit === 'cover' ? 'cover' : options.fit === 'fill' ? 'fill' : 'contain';
+  if (options.anchor === 'bottom') {
+    img.style.objectPosition = 'bottom center';
+  }
   if (className.length > 0) {
     img.className = className;
   }
   return img;
+}
+
+/**
+ * 把素材挂到固定尺寸的宿主元素上；同一张图集内切换帧时只更新裁剪位置。
+ * 宿主负责宽高与溢出裁剪，节点铺满宿主。
+ */
+export function applyArt(
+  host: HTMLElement,
+  relativePath: string | null | undefined,
+  options: ArtOptions = {},
+): void {
+  if (relativePath === null || relativePath === undefined || relativePath.length === 0) {
+    host.replaceChildren();
+    return;
+  }
+  const png = relativePath.replace(/\.webp$/i, '.png');
+  const entry = ART_ATLAS[png];
+  if (entry !== undefined) {
+    const existing = host.firstElementChild;
+    if (existing instanceof HTMLElement && existing.classList.contains('art-sprite') && existing.dataset.sheet === entry.sheet) {
+      const cell = existing.firstElementChild;
+      if (cell instanceof HTMLElement) {
+        applyAtlasCell(cell, entry);
+      }
+      return;
+    }
+    host.replaceChildren();
+    const node = createArtNode(png, options);
+    if (node !== null) {
+      node.classList.add('art-fill');
+      host.append(node);
+    }
+    return;
+  }
+  const url = artUrl(png);
+  if (url === null) {
+    host.replaceChildren();
+    return;
+  }
+  const existing = host.firstElementChild;
+  if (existing instanceof HTMLImageElement && existing.getAttribute('src') === url) {
+    return;
+  }
+  host.replaceChildren();
+  const img = document.createElement('img');
+  img.src = url;
+  img.alt = options.alt ?? '';
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.style.objectFit = options.fit === 'cover' ? 'cover' : options.fit === 'fill' ? 'fill' : 'contain';
+  if (options.anchor === 'bottom') {
+    img.style.objectPosition = 'bottom center';
+  }
+  img.classList.add('art-fill');
+  host.append(img);
+}
+
+/** 创建素材元素；素材缺失时返回 null，由调用方回退 CSS 占位。 */
+export function artImage(
+  relativePath: string | null | undefined,
+  alt = '',
+  className = '',
+  options: ArtOptions = {},
+): HTMLElement | null {
+  return createArtNode(relativePath, { ...options, className, alt });
 }
 
 /** 渲染一张图；缺失时在容器内放入拟物纸片占位。 */
@@ -72,11 +201,12 @@ export function renderArt(
   relativePath: string | null | undefined,
   fallbackText = '',
   className = '',
+  options: ArtOptions = {},
 ): void {
   container.replaceChildren();
-  const img = artImage(relativePath, fallbackText, className);
-  if (img !== null) {
-    container.append(img);
+  const node = createArtNode(relativePath, { ...options, className, alt: fallbackText });
+  if (node !== null) {
+    container.append(node);
     return;
   }
   const fallback = document.createElement('div');
@@ -139,8 +269,29 @@ export function characterPath(actor: ActorKey, round: NodeId, mood: ActorMood, e
   return `characters/char_${actor}_${gradeFor(round)}_${outfit}_${mood}.png`;
 }
 
+/** 眨眼 / 口型透明叠图（对齐 ArtCatalog.Motion）。 */
+export function characterMotionPath(
+  actor: ActorKey,
+  round: NodeId,
+  motion: 'blink' | 'mouth_a' | 'mouth_b',
+  echo = false,
+): string {
+  const outfit = echo ? (actor === 'teacher' ? 'workwear' : 'alt') : outfitFor(actor, round);
+  return `characters/motions/char_${actor}_${gradeFor(round)}_${outfit}_${motion}.png`;
+}
+
 export function portraitPath(role: Role, round: NodeId): string {
   return `portraits/portrait_${roleKeyFor(role)}_${gradeFor(round)}.png`;
+}
+
+/** 按立绘角色键取胸像（对齐 ArtCatalog.Portrait）。 */
+export function portraitPathForActor(actor: ActorKey, round: NodeId): string {
+  return `portraits/portrait_${actor}_${gradeFor(round)}.png`;
+}
+
+/** 阵营图标（对齐 ArtCatalog.RoleIcon）。 */
+export function roleIconPath(role: Role): string {
+  return iconPath(role === Role.Child ? 'role_child' : role === Role.Parent ? 'role_parent' : 'role_teacher');
 }
 
 export function actionCardPath(cardId: string): string {
@@ -330,6 +481,69 @@ export function sceneKeyFor(round: NodeId, phase: string, role: Role): string {
 
 export function scenePathFor(round: NodeId, phase: string, role: Role): string {
   return `scenes/scene_${sceneKeyFor(round, phase, role)}.png`;
+}
+
+/** 直接按场景 key 取全屏背景。 */
+export function scenePathForKey(sceneKey: string): string {
+  return `scenes/scene_${sceneKey}.png`;
+}
+
+/** UI 面板九宫格底图（对齐 ArtCatalog.Panel）。 */
+export function panelPath(panel: string): string {
+  return `ui/panels/ui_${panel}.png`;
+}
+
+/** 12 帧序列转场帧（对齐 ArtCatalog.Transition）。 */
+export function transitionPath(kind: 'page_turn' | 'lights_out' | 'corridor' | 'time_passage', frame: number): string {
+  const clamped = Math.max(0, Math.min(11, Math.round(frame)));
+  return `vfx/transitions/${kind}/vfx_${kind}_${String(clamped).padStart(2, '0')}.png`;
+}
+
+/** 按舞台道具文案猜测可用道具图（1:1 迁移 ArtCatalog.PropIdFor 的关键词表）。 */
+export function propIdFor(title?: string | null, body?: string | null): string | null {
+  const text = `${title ?? ''} ${body ?? ''}`;
+  const table: readonly (readonly [readonly string[], string])[] = [
+    [['花名册'], 'redpen_roster'],
+    [['成绩单', '成绩条'], 'report_card'],
+    [['缴费', '强化班'], 'tutoring_receipt'],
+    [['速写'], 'sketchbook'],
+    [['错题'], 'mistake_notebook'],
+    [['房贷', '账单'], 'mortgage_notice'],
+    [['志愿'], 'application_form'],
+    [['体检'], 'health_form'],
+    [['倒计时'], 'countdown_board'],
+    [['工作手机', '手机'], 'work_phone'],
+    [['教案'], 'lesson_plan'],
+    [['家访'], 'home_visit_notebook'],
+    [['印章'], 'teacher_stamp'],
+    [['热牛奶'], 'hot_milk'],
+    [['雨伞', '伞'], 'umbrella'],
+    [['日记'], 'encrypted_diary'],
+    [['抽屉'], 'locked_drawer'],
+    [['台灯'], 'desk_lamp'],
+    [['准考证'], 'admission_ticket'],
+    [['录取'], 'admission_letter'],
+    [['答题卡'], 'barcode_answer_sheet'],
+    [['红榜'], 'honor_roll'],
+    [['账本'], 'family_ledger'],
+    [['聊天'], 'relatives_group_chat'],
+    [['电影票'], 'movie_ticket_lyric_book'],
+    [['漫画'], 'old_comic'],
+    [['收音机'], 'radio'],
+    [['备用机'], 'backup_phone'],
+    [['保健品', '营养针'], 'supplements'],
+    [['茶叶'], 'tea_gift_box'],
+    [['排班'], 'care_schedule'],
+    [['信物'], 'echo_keepsake'],
+    [['保温卷', '套卷'], 'exam_revision_packet'],
+    [['门锁'], 'locked_drawer'],
+  ];
+  for (const [keywords, id] of table) {
+    if (keywords.some((keyword) => text.includes(keyword))) {
+      return id;
+    }
+  }
+  return null;
 }
 
 /** 回响卡序号：按结局与胜负近似复现 EchoCardPicker 的选择（对齐 ArtCatalog.EchoIndex）。 */
