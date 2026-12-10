@@ -39,7 +39,22 @@ jobs:
           exit $LASTEXITCODE
 
       - name: Format
-        run: dotnet format AllForYourOwnGood.sln --verify-no-changes --no-restore
+        shell: pwsh
+        run: |
+          # SDK 8.0.4xx 的 dotnet format 有已知启动竞态（dotnet/sdk#44957）：
+          # 首次探测 `dotnet --version` 偶发无输出，误报 “Unable to locate dotnet CLI”。
+          # 仅对该消息做有限重试，其余失败照常退出。
+          $maxAttempts = 3
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+            $output = & dotnet format AllForYourOwnGood.sln --verify-no-changes --no-restore 2>&1
+            $code = $LASTEXITCODE
+            $output | ForEach-Object { Write-Host $_ }
+            if ($code -eq 0) { exit 0 }
+            if (($output | Out-String) -notmatch 'Unable to locate dotnet CLI') { exit $code }
+            if ($attempt -eq $maxAttempts) { exit $code }
+            Write-Warning "dotnet format 命中已知启动竞态，第 $attempt 次重试"
+            Start-Sleep -Seconds 2
+          }
 
       - name: Download Godot 4.7.2 .NET
         shell: pwsh
