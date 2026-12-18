@@ -17,7 +17,36 @@ export interface SecretLockSignal {
   family: string | null;
 }
 
+export interface SchoolReport {
+  round: NodeId;
+  score: string;
+  rank: number;
+  previousRank?: number;
+  peerRank: number;
+  comment: string;
+}
+
+export interface PersonalMemory {
+  round: NodeId;
+  option?: string;
+  speech?: string;
+  action?: string;
+  actions?: string[];
+  incidents: string[];
+  changes: string[];
+}
+
 export interface ProjectedViewBase {
+  reports?: SchoolReport[];
+  memories?: PersonalMemory[];
+  messages?: { round: NodeId; sender: Role; text: string; private: boolean; distortion: number; changes?: string[] }[];
+  admission?: {
+    absent: boolean;
+    score: number;
+    submitted: boolean;
+    canOverride: boolean;
+    receipt: string;
+  };
   /** 当前节点。 */
   round: NodeId;
   /** 当前阶段名。 */
@@ -167,6 +196,10 @@ export function toWireView(view: ProjectedView): unknown {
           })),
     epilogueSettlement: view.epilogueSettlement === null ? null : wireVerdict(view.epilogueSettlement),
     selfState: view.selfState,
+    reports: view.reports,
+    memories: view.memories,
+    messages: view.messages,
+    admission: view.admission,
   };
 
   if (view.role === 'Parent') {

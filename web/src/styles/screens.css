@@ -113,7 +113,8 @@
 }
 
 .menu-title-art {
-  width: min(460px, 78vw);
+  width: min(490px, 80vw);
+  filter: drop-shadow(0 4px 12px rgba(242, 237, 226, 0.85));
 }
 
 .menu-title-art img {
@@ -129,14 +130,16 @@
 
 .menu-tagline {
   font-size: 14px;
-  color: rgba(44, 42, 41, 0.72);
+  font-weight: 500;
+  color: rgba(44, 42, 41, 0.82);
   text-align: center;
+  text-shadow: 0 1px 6px rgba(245, 240, 227, 0.9);
 }
 
 .menu-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
 }
 
@@ -145,39 +148,54 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 8px 16px;
-  border: 1px solid rgba(92, 75, 59, 0.45);
+  padding: 3px 12px;
+  border: 9px solid transparent;
+  border-image-source: var(--ui-panel-button-normal);
+  border-image-slice: 14 fill;
+  border-image-repeat: stretch;
   border-radius: 6px;
-  background: #efe8d8;
+  background: transparent;
   color: var(--ink-wood);
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+  filter: drop-shadow(0 3px 8px rgba(44, 42, 41, 0.13));
+  transition: color 0.12s ease, transform 0.12s ease, filter 0.12s ease;
 }
 
 .menu-entry:hover {
-  background: #f7f1e3;
-  border-color: rgba(92, 75, 59, 0.75);
+  color: var(--red-deep);
+  border-image-source: var(--ui-panel-button-hover);
+  filter: drop-shadow(0 5px 12px rgba(92, 75, 59, 0.22));
 }
 
 .menu-entry:active {
-  transform: translateY(1px);
+  border-image-source: var(--ui-panel-button-pressed);
+  filter: brightness(0.97) drop-shadow(0 1px 3px rgba(44, 42, 41, 0.12));
 }
 
 .menu-entry.is-primary {
   color: var(--ink);
   font-weight: 700;
-  border-color: var(--ink-wood);
+  border-image-source: var(--ui-panel-choice-final);
+}
+
+.menu-entry.is-primary:hover {
+  color: var(--red-deep);
+  border-image-source: var(--ui-panel-button-hover);
 }
 
 .menu-entry.is-secondary {
-  background: rgba(239, 232, 216, 0.72);
-  color: rgba(92, 75, 59, 0.9);
+  border-image-source: var(--ui-panel-choice-normal);
+  color: rgba(92, 75, 59, 0.95);
   font-weight: 500;
   font-size: 13.5px;
+}
+
+.menu-entry.is-secondary:hover {
+  border-image-source: var(--ui-panel-button-hover);
+  color: var(--red-deep);
 }
 
 .menu-entry-icon {

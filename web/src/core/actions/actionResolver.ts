@@ -12,6 +12,7 @@ import {
   ConflictId,
   type RevealEntry,
   type SecretPlan,
+  type SketchResult,
   type StatDelta,
 } from './types';
 import { sanityAfterRound, selfAfterRound, staminaAfterRound } from '../numerics/statFormulas';
@@ -46,6 +47,7 @@ function delta(code: StatCode, value: number): StatDelta {
 }
 
 class FamilyTurn {
+  sketch?: SketchResult;
   studyAp = 0;
   restAp = 0;
   tutorK: Decimal = new Dec(0);
@@ -217,6 +219,10 @@ class TurnResolution {
         for (const slot of childPlan.entries) {
           const card = this.config.getActionCard(slot.cardId);
           turn.childTags.add(card.conflictTag ?? '');
+          if (card.id === 'ACT-C02' && turn.parentTags.has('P1_Probe')) {
+            turn.sketch = slot.sketch;
+            if (turn.sketch === 'unfinished') continue;
+          }
           turn.studyAp += card.studyAp;
           turn.restAp += card.restAp;
           for (const item of card.deltas) {
@@ -239,9 +245,11 @@ class TurnResolution {
       const parentId = parent.id;
 
       if (turn.parentTags.has('P1_Probe') && turn.childTags.has('P2_Feign')) {
-        this.resolveFeign(family, child, parentId);
+        this.resolveFeign(family, child, parentId, turn.sketch);
       }
-      if (turn.parentTags.has('P1_Probe') && turn.childTags.has('P3_Study')) {
+      // 同一次进门只判一件事。旧日志没有 sketch，仍按当时的规则回放。
+      const otherProbe = turn.parentTags.has('P1_Probe') && !turn.sketch;
+      if (otherProbe && turn.childTags.has('P3_Study')) {
         this.collect(family, delta(StatCode.EMP_P, 6));
         this.collect(family, delta(StatCode.ANX_P, -4));
         if (!turn.parentTags.has('P4_Nurture')) {
@@ -251,12 +259,12 @@ class TurnResolution {
         this.ledger.conflicts.push({ conflict: ConflictId.C_02, actor: parentId, cardId: 'ACT-P01', outcome: '撞上真刷题（误伤）' });
       }
       if (
-        (turn.parentTags.has('P1_Probe') || turn.parentTags.has('P1_Purge')) &&
+        (otherProbe || turn.parentTags.has('P1_Purge')) &&
         (turn.childTags.has('P3_Hobby') || turn.childTags.has('P2_Diary'))
       ) {
         this.resolveSeizure(family, parentTruth, turn.parentTags.has('P1_Purge'), parentId);
       }
-      if (turn.parentTags.has('P1_Probe') && turn.childTags.has('P4_Rest')) {
+      if (otherProbe && turn.childTags.has('P4_Rest')) {
         this.resolveRestMisread(family, parentTruth, parentId);
       }
       if (turn.parentTags.has('P1_Confiscate') && turn.childTags.has('P2_BackupPhone')) {
@@ -283,11 +291,14 @@ class TurnResolution {
     }
   }
 
-  private resolveFeign(family: number, child: ChildTruth, parentId: number): void {
-    let success = child.trustP >= 40 && this.state.getAlertLevel(family) === 0;
-    if (!success) {
-      success = this.rng.nextDouble() >= 0.65;
+  private resolveFeign(family: number, child: ChildTruth, parentId: number, sketch?: SketchResult): void {
+    if (sketch === 'unfinished') {
+      this.ledger.conflicts.push({ conflict: ConflictId.C_01, actor: parentId, cardId: 'ACT-P01', outcome: '收起画本' });
+      return;
     }
+    const success = !sketch || sketch === 'auto'
+      ? (child.trustP >= 40 && this.state.getAlertLevel(family) === 0) || this.rng.nextDouble() >= 0.65
+      : sketch === 'hidden';
     if (success) {
       this.collect(family, delta(StatCode.ANX_P, -5));
       this.collect(family, delta(StatCode.SAN, 2));

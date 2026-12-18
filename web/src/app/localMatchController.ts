@@ -1,8 +1,10 @@
 import { GameAuthority } from '../core/authority/gameAuthority';
 import { createStandard3, type MatchSetup } from '../core/state/matchSetup';
 import { GameConfig } from '../core/config/gameConfig';
-import { EpilogueStage, NodeId, Role, TurnPhase } from '../core/contracts';
+import { EpilogueStage, NodeId, Role, StatCode, TurnPhase } from '../core/contracts';
 import type { PlayerIntent, IntentResult } from '../core/authority/types';
+import { Dec } from '../core/numerics/decimalMath';
+import { reportFor } from '../core/projection/schoolLife';
 import type { ProjectedView } from '../core/projection/projectedViews';
 import type { TruthSnapshot } from '../core/state/truthSnapshot';
 import { chooseAiIntents, chooseVolunteerIntents } from './aiPolicy';
@@ -13,11 +15,21 @@ import {
   loadAutosave,
   recordEnding,
   writeAutosave,
+  type ChallengeGrade,
   type ExperienceMode,
   type IntentLogEntry,
   type PlayMode,
   type SaveData,
 } from './saveStorage';
+
+/** 单次场景挑战检定记录（供手机日程与状态档案读取）。 */
+export interface ChallengeRecord {
+  round: NodeId;
+  challengeId: string;
+  grade: ChallengeGrade;
+  summary: string;
+  deltas: Array<{ code: StatCode; delta: number }>;
+}
 
 export interface MatchOptions {
   playMode: PlayMode;
@@ -63,6 +75,9 @@ export interface TeacherTruthRowView {
 
 /** 单个回合结束时的三方真值快照。 */
 export interface TruthTimelineRowView {
+  experiences: { role: Role; option?: string; event: string; speech: string; action: string }[];
+  conflicts: string[];
+  score?: string;
   node: NodeId;
   phase: TurnPhase | null;
   gameTimeMs: number;
@@ -74,6 +89,10 @@ export interface TruthTimelineRowView {
 /** R13 真相复盘解锁后的完整时间轴。 */
 export interface TruthRevealPayloadView {
   rows: TruthTimelineRowView[];
+  echoIds: string[];
+  admission: { role: Role; text: string }[];
+  outcome: string;
+  absent: boolean;
 }
 
 export interface MatchSnapshot {
@@ -140,7 +159,9 @@ export class LocalMatchController {
 
   private syncingCompanions = false;
 
-  private readonly chorusLines: string[] = [];
+
+  private readonly challengeRecords: ChallengeRecord[] = [];
+  private storyDraft?: SaveData['storyDraft'];
 
   private activePlayerId: number;
 
@@ -207,6 +228,7 @@ export class LocalMatchController {
 
     if (save !== null) {
       this.replay(save);
+      this.storyDraft = save.storyDraft;
       this.endingRecorded = save.endingRecorded === true;
       this.status = this.computeStatus();
     }
@@ -252,7 +274,7 @@ export class LocalMatchController {
       parentArchetype: findArchetype(save.setup, Role.Parent),
       childArchetype: findArchetype(save.setup, Role.Child),
       teacherArchetype: findArchetype(save.setup, Role.Teacher),
-      timerMode,
+      timerMode: save.experienceMode === 'story' ? 'relaxed' : timerMode,
     };
     return new LocalMatchController(options, save);
   }
@@ -281,6 +303,7 @@ export class LocalMatchController {
 
   /** 指定阵营在当前权威状态下的裁剪视图（只读，绝不携带他方真值）。 */
   projectForRole(role: Role): ProjectedView {
+    if (this.storyCompanionDriven && role !== this.humanRole) throw new Error('本局只能查看自己的经历。');
     return this.authority.projectFor(this.playerIdForRole(role));
   }
 
@@ -321,7 +344,23 @@ export class LocalMatchController {
     if (timeline === null) {
       return null;
     }
-    return { rows: timeline.map(toTruthRow) };
+    const state = this.authority.state;
+    const outcome = state.earlyCollapse ? '休学后，这一年的高考和志愿表都留了白。'
+      : state.volunteerForceLocked ? '家长改掉了孩子提交的第一志愿。'
+      : state.volunteer?.optionSelfSubmitted ? '孩子填下的第一志愿，最后留在了表上。'
+      : state.volunteerDraftSelf ? '孩子填过自己的方向，但家里始终没能达成一致。'
+      : state.requestedSelf ? '孩子想选自己的路。到了提交那一刻，还是照着家里的单子填了。'
+      : state.requestedSelf === false ? '孩子自己选了家里建议的方向。' : '提交前，孩子没有填下自己的方向。';
+    const admission = state.earlyCollapse ? [] : [
+      { role: Role.Child, text: state.volunteerDraftSelf ? '第一稿填的是自己想去的方向。'
+        : state.requestedSelf ? '想自己选，落笔时还是照着家里的单子填了。'
+        : state.requestedSelf === false ? '自己选了家里建议的方向。' : '没有交出草稿。' },
+      { role: Role.Parent, text: state.volunteerForceLocked ? '改了第一志愿，没给孩子再改回去的机会。'
+        : state.volunteerDraftSelf ? '没有改动孩子交来的草稿。' : '看到的表上没有另一份选择。' },
+      { role: Role.Teacher, text: state.teacherEndorsedRespect === null ? '意见栏留了白。'
+        : state.teacherEndorsedRespect ? '在意见栏里写下了“尊重学生志向”。' : '给家里提了优先考虑升学的建议。' },
+    ];
+    return { admission, rows: timeline.map(row => toTruthRow(row, this.config)), echoIds: [...state.echoCardIds], outcome, absent: state.earlyCollapse };
   }
 
   subscribe(listener: (snapshot: MatchSnapshot) => void): () => void {
@@ -351,6 +390,71 @@ export class LocalMatchController {
     return this.apply(this.activePlayerId, intent, true);
   }
 
+  getStoryDraft(): string[] {
+    return this.storyDraft?.round === this.authority.state.node ? [...this.storyDraft.actions] : [];
+  }
+
+  /** 玩家确认偷画后才检查本轮是否发生查房，草稿和角色视图不含对方计划。 */
+  hasSketchEncounter(): boolean {
+    if (!this.storyCompanionDriven || this.humanRole !== Role.Child) return false;
+    const plan = this.authority.state.secretPlans.get(this.playerIdForRole(Role.Parent));
+    return plan?.entries.some(slot => slot.cardId === 'ACT-P01') ?? false;
+  }
+
+  saveStoryDraft(actions: string[]): void {
+    this.storyDraft = actions.length ? { round: this.authority.state.node, actions } : undefined;
+    this.writeSave();
+  }
+
+  /** 提交一次场景互动挑战检定结果，经权威端夹紧写入数值并同步记录进存档。 */
+  submitSceneChallenge(
+    challengeId: string,
+    grade: ChallengeGrade,
+    summary: string,
+    deltas: Array<{ code: StatCode; delta: number }>,
+  ): IntentResult {
+    if (this.disposed || this.status === 'ended') {
+      return { isAccepted: false, reason: '当前对局已结束。' };
+    }
+    if (this.authority.state.currentTurn?.examReports.size) {
+      return { isAccepted: false, reason: '成绩已经公布，本轮只可练习。' };
+    }
+    this.flushAdvance();
+    const round = this.authority.state.node;
+    const result = this.authority.applySceneChallenge(
+      this.activePlayerId,
+      challengeId,
+      deltas.map((item) => ({ code: item.code, delta: Dec(item.delta) })),
+    );
+    if (!result.isAccepted) {
+      return result;
+    }
+    this.challengeRecords.push({ round, challengeId, grade, summary, deltas });
+    this.intentLog.push({
+      playerId: this.activePlayerId,
+      intent: null,
+      challenge: { challengeId, grade, summary, deltas },
+    });
+    this.writeSave();
+    this.notify(true);
+    return result;
+  }
+
+  /** 获取本局已结算的全部场景挑战记录。 */
+  getChallengeRecords(): readonly ChallengeRecord[] {
+    return [...this.challengeRecords];
+  }
+
+  /** 指定回合已完成检定的挑战次数（上限 2 次）。 */
+  getRoundChallengeCount(round: NodeId): number {
+    return this.challengeRecords.filter((item) => item.round === round).length;
+  }
+
+  /** 指定回合是否已完成某项挑战检定。 */
+  hasCompletedChallenge(round: NodeId, challengeId: string): boolean {
+    return this.challengeRecords.some((item) => item.round === round && item.challengeId === challengeId);
+  }
+
   /** 热座切换席位（仅允许真人席位）。 */
   setActivePlayer(playerId: number): void {
     if (!this.humanPlayerIds.includes(playerId)) {
@@ -367,7 +471,18 @@ export class LocalMatchController {
 
   /** 剧情托管生成的最近合奏台词（最多 3 条）。 */
   getChorusLines(): readonly string[] {
-    return [...this.chorusLines];
+    const view = this.authority.projectFor(this.activePlayerId);
+    return (view.messages ?? []).filter(m => m.round === view.round && m.sender !== this.humanRole).map(m =>
+      (m.private ? '私信 · ' : '') + roleName(m.sender) + '：' + (m.distortion === 2 ? '「' + m.text + '」' : m.text));
+  }
+
+  replayStory(role: Role): LocalMatchController {
+    return LocalMatchController.create({
+      playMode: 'solo_ai', humanRoles: [role], seed: this.setup.seed, timerMode: 'relaxed', experienceMode: 'story',
+      parentArchetype: findArchetype(this.setup, Role.Parent),
+      childArchetype: findArchetype(this.setup, Role.Child),
+      teacherArchetype: findArchetype(this.setup, Role.Teacher),
+    });
   }
 
   /** R13 真相时间轴是否已解锁。 */
@@ -400,13 +515,15 @@ export class LocalMatchController {
           if (role === this.humanRole) {
             continue;
           }
-          const beats = this.companion.plan(role, this.projectForRole(role));
-          for (const beat of beats) {
-            this.apply(this.playerIdForRole(role), beat.intent);
-          }
-          const line = beats.find((beat) => beat.visibleLine !== null)?.visibleLine;
-          if (line !== null && line !== undefined) {
-            this.pushChorus(`${roleName(role)}：${line}`);
+          const seat = this.playerIdForRole(role);
+          const projected = this.authority.projectFor(seat);
+          if (projected.isReady) continue;
+          const memory = projected.memories?.at(-1);
+          for (const beat of this.companion.plan(role, projected)) {
+            if (beat.intent.intent === 'chooseEventOption' && memory?.option) continue;
+            if (beat.intent.intent === 'playScriptCard' && memory?.speech) continue;
+            const result = this.apply(seat, beat.intent);
+            if (!result.isAccepted && beat.intent.intent === 'lockActions') this.apply(seat, { intent: 'lockActions', slots: [] });
           }
         }
       }
@@ -432,29 +549,17 @@ export class LocalMatchController {
   /** 剧情模式 R13：让非真人席位在志愿博弈阶段提交自己的真实意图（只读各自视图）。 */
   private syncStoryEpilogue(): void {
     const view = this.authority.projectFor(this.activePlayerId);
-    if (view.phase !== 'VolunteerLockIn') {
-      return;
-    }
-    const key = `R13|${view.phase}`;
-    if (key === this.companionKey) {
-      return;
-    }
-    this.companionKey = key;
-    for (const role of [Role.Child, Role.Parent, Role.Teacher]) {
-      if (role === this.humanRole) {
-        continue;
+    if (view.phase !== 'VolunteerLockIn' || view.admission?.absent) return;
+    for (const role of [Role.Child, Role.Teacher, Role.Parent]) {
+      const seat = this.playerIdForRole(role);
+      const projected = this.authority.projectFor(seat);
+      if (projected.admission?.submitted) continue;
+      if (role === this.humanRole) return;
+      if (role === Role.Parent && !projected.admission?.canOverride) return;
+      for (const intent of chooseVolunteerIntents(projected)) {
+        const result = this.apply(seat, intent);
+        if (!result.isAccepted && role === Role.Teacher) this.apply(seat, { intent: 'endorseVolunteer', respectStudent: false });
       }
-      const intents = chooseVolunteerIntents(this.projectForRole(role));
-      for (const intent of intents) {
-        this.apply(this.playerIdForRole(role), intent);
-      }
-    }
-  }
-
-  private pushChorus(line: string): void {
-    this.chorusLines.push(line);
-    while (this.chorusLines.length > 3) {
-      this.chorusLines.shift();
     }
   }
 
@@ -533,6 +638,7 @@ export class LocalMatchController {
     if (surfaceRejection) {
       this.lastRejectedReason = null;
     }
+    if (intent.intent === 'lockActions' && playerId === this.activePlayerId) this.storyDraft = undefined;
     this.intentLog.push({ playerId, intent });
     this.status = this.computeStatus();
     this.writeSave();
@@ -548,7 +654,23 @@ export class LocalMatchController {
     try {
       for (const entry of save.intentLog) {
         if (entry.intent !== null && entry.playerId !== null) {
-          this.authority.submit(entry.playerId, entry.intent);
+          const result = this.authority.submit(entry.playerId, entry.intent);
+          if (!result.isAccepted) throw new Error('旧存档中有无法还原的操作。');
+        } else if (entry.challenge !== undefined && entry.playerId !== null) {
+          const round = this.authority.state.node;
+          const res = this.authority.applySceneChallenge(
+            entry.playerId,
+            entry.challenge.challengeId,
+            entry.challenge.deltas.map((item) => ({ code: item.code, delta: Dec(item.delta) })),
+          );
+          if (!res.isAccepted) throw new Error('旧存档中有无法还原的互动。');
+          this.challengeRecords.push({
+            round,
+            challengeId: entry.challenge.challengeId,
+            grade: entry.challenge.grade,
+            summary: entry.challenge.summary,
+            deltas: entry.challenge.deltas,
+          });
         } else if (typeof entry.advanceMs === 'number' && entry.advanceMs > 0) {
           this.authority.advance(entry.advanceMs);
         }
@@ -618,6 +740,7 @@ export class LocalMatchController {
     }
     const save: SaveData = {
       schemaVersion: 1,
+      storyDraft: this.storyDraft?.round === this.authority.state.node ? this.storyDraft : undefined,
       savedAt: new Date().toISOString(),
       playMode: this.playMode,
       humanRoles: this.setup.players
@@ -718,11 +841,23 @@ export class LocalMatchController {
   }
 }
 
-function toTruthRow(snapshot: TruthSnapshot): TruthTimelineRowView {
+function toTruthRow(snapshot: TruthSnapshot, config: GameConfig): TruthTimelineRowView {
+  const experiences: TruthTimelineRowView['experiences'] = [];
+  let score: string | undefined;
   let parent: ParentTruthRowView | null = null;
   let child: ChildTruthRowView | null = null;
   let teacher: TeacherTruthRowView | null = null;
   for (const player of snapshot.players.values()) {
+    const turn = snapshot.turn;
+    if (turn) {
+      const option = turn.getChoice(turn.nodeEventId ?? '', player.id);
+      const event = config.getNodeEvent(snapshot.node).options.find(o => o.role === player.role && o.id === option);
+      const speech = turn.messages.filter(m => m.sender === player.id).map(m => m.phraseParts.join('')).join(' ');
+      const ids = new Set(snapshot.actions?.get(player.id));
+      const action = [...ids].map(id => config.getActionCard(id).name).join('、');
+      experiences.push({ role: player.role, option: option ?? undefined, event: event?.label ?? '', speech, action });
+      if (player.child) score = reportFor(turn, player.family, Role.Teacher)?.score;
+    }
     if (player.role === Role.Parent && player.parent !== undefined) {
       parent = {
         fundK: player.parent.fundK.toNumber(),
@@ -750,6 +885,7 @@ function toTruthRow(snapshot: TruthSnapshot): TruthTimelineRowView {
     }
   }
   return {
+    experiences, score, conflicts: snapshot.turn?.conflicts.map(c => c.outcome) ?? [],
     node: snapshot.node,
     phase: snapshot.phase,
     gameTimeMs: snapshot.gameTimeMs,

@@ -2,13 +2,16 @@ import type Decimal from 'decimal.js';
 import { NodeId } from '../contracts';
 import type { CommunicationUsage, ConflictRecord, ExamReport, TurnAcademicInput } from './turnLedgerTypes';
 import type { ChatMessage } from '../communication/types';
-import type { ChildTruth, TeacherTruth } from './playerTruthState';
+import type { ChildTruth, TeacherTruth, PlayerTruthState } from './playerTruthState';
 
 export type { CommunicationUsage, ConflictRecord, ExamReport, TurnAcademicInput } from './turnLedgerTypes';
 
-/** 单回合的临时账本：只承载阶段之间必须传递的中间结果，回合结束即丢弃。 */
+/** 单回合账本，回合结束后仅作历史记录读取。 */
 export class TurnLedger {
   readonly node: NodeId;
+
+  /** 行动前各席自己的可见指标，供翻牌时对比。 */
+  readonly before = new Map<number, Record<string, number>>();
 
   /** 本回合固定节点事件编号。 */
   nodeEventId: string | null = null;
@@ -37,6 +40,14 @@ export class TurnLedger {
   /** 阶段 4 汇总出的本回合学业参数。 */
   readonly academics = new Map<number, TurnAcademicInput>();
 
+  /** 考前获得的加成不能写进上一次的成绩，翻牌后也可能收到挑战结果。 */
+  readonly examBonuses = new Map<number, { aca: number; mod: number }>();
+
+  addExamBonus(family: number, aca: number, mod: number): void {
+    const bonus = this.examBonuses.get(family) ?? { aca: 0, mod: 0 };
+    this.examBonuses.set(family, { aca: bonus.aca + aca, mod: bonus.mod + mod });
+  }
+
   /** 阶段 4 触发的冲突记录。 */
   readonly conflicts: ConflictRecord[] = [];
 
@@ -56,4 +67,20 @@ export class TurnLedger {
     }
     choices.set(player, optionId);
   }
+}
+
+export function personalIndicators(player: PlayerTruthState): Record<string, number> {
+  const { child, parent, teacher } = player;
+  if (child) return { 精力: child.sta, 防线: child.san, 认同: child.self, 亲子信任: child.trustP, 师生信任: child.trustT };
+  if (parent) return { 余额: parent.fundK.toNumber(), 焦虑: parent.anxP, 共情: parent.empP, 压力: parent.extP };
+  return { 绩效: teacher!.kpiT, 倦怠: teacher!.burnoutT, 初心: teacher!.idealT };
+}
+
+export function indicatorChanges(before: Record<string, number>, player: PlayerTruthState): string[] {
+  const changes: string[] = [];
+  for (const [label, value] of Object.entries(personalIndicators(player))) {
+    const diff = value - before[label]!;
+    if (diff) changes.push(label + (diff > 0 ? ' +' : ' ') + diff + (label === '余额' ? '千元' : ''));
+  }
+  return changes;
 }

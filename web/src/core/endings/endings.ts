@@ -219,6 +219,7 @@ function handleSubmitOption(
   if (child === undefined) {
     return reject('该孩子真值不存在。');
   }
+  state.requestedSelf = optionSelf;
   state.volunteerDraftSelf = optionSelf && child.self > 0;
   state.touch();
   return ok();

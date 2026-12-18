@@ -1,3 +1,6 @@
+import { decisionDetail } from '../drama/decisions';
+import { echoes } from '../drama/echoes';
+import { incidentLines } from '../drama/chapters';
 import { EndingId, ENDING_CATALOG, EndingSpectrum, NodeId, Role, TIMELINE, TurnPhase } from '../core/contracts';
 import type { EndingVerdict } from '../core/endings/endings';
 import type { PlayerIntent } from '../core/authority/types';
@@ -8,7 +11,7 @@ import { mountDistortionOverlay, type DistortionOverlayHandle } from '../visual/
 import { createCountdown } from '../ui/countdown';
 import { showPassCurtain } from '../ui/passCurtain';
 import { el, button } from './dom';
-import { formatNumber, phaseLabel, roleLabel } from '../ui/labels';
+import { formatNumber, roleLabel } from '../ui/labels';
 import type { ScreenDeps, ScreenRender } from './types';
 
 /** 5. 终章与真相复盘（R13）。 */
@@ -20,6 +23,7 @@ export const renderReviewScreen: ScreenRender = (deps: ScreenDeps) => {
   }
 
   let disposed = false;
+  let clockPaused = false;
   let updateCountdown: ((seconds: number | null) => void) | null = null;
   let distortion: DistortionOverlayHandle | null = null;
 
@@ -48,6 +52,7 @@ export const renderReviewScreen: ScreenRender = (deps: ScreenDeps) => {
       return;
     }
 
+    clockPaused = snapshot.clockPaused;
     const view = snapshot.view;
     const role = view.role === 'Parent' ? Role.Parent : view.role === 'Child' ? Role.Child : Role.Teacher;
     const screen = el('div', 'screen review-screen');
@@ -64,11 +69,14 @@ export const renderReviewScreen: ScreenRender = (deps: ScreenDeps) => {
     screen.append(background);
 
     const header = el('header', 'review-header paper');
-    header.append(el('h1', 'screen-title', '终章 · 高考放榜与志愿博弈'));
+    header.append(el('h1', 'screen-title', snapshot.truthReveal ? '三年以后 · 同一件事' : '终章 · 填报志愿'));
     header.append(el('p', 'screen-subtitle', phaseText(view.phase)));
     const clock = el('span', 'countdown-slot');
     updateCountdown = createCountdown(clock);
-    header.append(clock);
+    if (!snapshot.clockPaused) header.append(clock);
+    if (snapshot.truthReveal && snapshot.playMode === 'solo_ai') {
+      header.append(button('主菜单', 'btn btn-ghost', () => deps.router.navigate('menu')));
+    }
     // 热座三人局在志愿博弈阶段沿用席位交接入口，否则只有进入终章的那一席能操作。
     if (snapshot.playMode === 'hotseat' && view.phase === 'VolunteerLockIn') {
       header.append(buildSeatTabs(snapshot, deps, controller));
@@ -137,7 +145,7 @@ export const renderReviewScreen: ScreenRender = (deps: ScreenDeps) => {
     audioDirector.setClock(live.clockPaused ? null : live.view.phaseEndsInSeconds);
     frame = requestAnimationFrame(loop);
   };
-  frame = requestAnimationFrame(loop);
+  if (!clockPaused) frame = requestAnimationFrame(loop);
 
   return () => {
     disposed = true;
@@ -229,10 +237,15 @@ function buildRolePanel(snapshot: MatchSnapshot, extra: { draftSubmitted: boolea
     grid.append(chip);
   }
   panel.append(grid);
+  if (snapshot.truthReveal) {
+    panel.append(el('p', 'review-hint', snapshot.truthReveal.absent ? '这一年先停在这里。' :
+      snapshot.truthReveal.admission.find(item => item.role === role)!.text));
+    return panel;
+  }
 
   if (view.role === 'Child') {
     panel.append(
-      el('p', 'review-hint', extra.draftSubmitted ? '你已提交志愿草稿。' : '若自我认同为 0，自主志愿会被系统改写为顺从安排。'),
+      el('p', 'review-hint', extra.draftSubmitted ? '你已提交志愿草稿。' : '当你已经习惯了说“都行”，想坚持自己的选择就很难了。'),
     );
   } else if (view.role === 'Parent') {
     panel.append(el('p', 'review-hint', '强改锁死只能针对孩子已提交的自主志愿，并且会留下无法撤回的创伤。'));
@@ -306,14 +319,13 @@ function buildStagePanel(
       panel.append(actions);
       break;
     case 'Epilogue_Settlement':
-      panel.append(buildVerdictBlock(view.epilogueSettlement));
+      panel.append(buildVerdictBlock(view.epilogueSettlement, view.admission?.absent));
       break;
     case 'R13_Epilogue_Review':
-      panel.append(buildVerdictBlock(view.epilogueSettlement));
-      panel.append(el('p', 'stage-text', '真相时间轴已解锁：那些当时看不到的数字与选择，现在可以并排放在一起。'));
+      panel.append(buildVerdictBlock(view.epilogueSettlement, view.admission?.absent));
       panel.append(buildTruthTimeline(snapshot.truthReveal));
       if (view.epilogueSettlement !== null) {
-        panel.append(buildEchoCards(view.epilogueSettlement));
+        panel.append(buildEchoCards(view.epilogueSettlement, snapshot.truthReveal));
       }
       break;
     default:
@@ -326,7 +338,7 @@ function buildStagePanel(
   }
   if (snapshot.canAdvance && view.phase !== 'Echo') {
     panel.append(
-      button(view.phase === 'VolunteerLockIn' ? '结束志愿博弈，进入结算' : '继续', 'btn btn-primary btn-large', () => {
+      button(view.phase === 'VolunteerLockIn' ? '确认志愿' : snapshot.truthReveal ? '收起回忆' : '继续', 'btn btn-primary btn-large', () => {
         stage.onAdvance();
       }),
     );
@@ -337,7 +349,7 @@ function buildStagePanel(
   return panel;
 }
 
-function buildVerdictBlock(verdict: EndingVerdict | null): HTMLElement {
+function buildVerdictBlock(verdict: EndingVerdict | null, absent = false): HTMLElement {
   const wrap = el('div', 'verdict-block');
   if (verdict === null) {
     wrap.append(el('p', 'stage-text', '等待结算…'));
@@ -348,7 +360,7 @@ function buildVerdictBlock(verdict: EndingVerdict | null): HTMLElement {
   renderArt(art, endingPath(verdict.endingId), definition.title, '', { fit: 'cover' });
   wrap.append(art);
   wrap.append(el('h2', 'ending-title', definition.title));
-  wrap.append(el('p', 'ending-score', `高考成绩：${verdict.scoreGaokao} 分`));
+  wrap.append(el('p', 'ending-score', absent ? '这一年没有参加高考' : `高考成绩：${verdict.scoreGaokao} 分`));
   const chips = el('div', 'win-chips');
   chips.append(winChip('孩子', verdict.verdicts.winChild));
   chips.append(winChip('家长', verdict.verdicts.winParent));
@@ -364,8 +376,9 @@ function buildEndingBlock(snapshot: MatchSnapshot, deps: ScreenDeps): HTMLElemen
   if (verdict === null) {
     wrap.append(el('p', 'stage-text', '本局已经结束。'));
   } else {
-    wrap.append(buildVerdictBlock(verdict));
-    wrap.append(buildEchoCards(verdict));
+    wrap.append(buildVerdictBlock(verdict, snapshot.truthReveal?.absent));
+    if (snapshot.truthReveal) wrap.append(buildTruthTimeline(snapshot.truthReveal));
+    wrap.append(buildEchoCards(verdict, snapshot.truthReveal));
     if (needsSupportBanner(verdict.endingId)) {
       wrap.append(
         el(
@@ -390,14 +403,49 @@ function buildTruthTimeline(reveal: TruthRevealPayloadView | null): HTMLElement 
     wrap.append(el('p', 'stage-text', '真相时间轴尚未解锁。'));
     return wrap;
   }
+  if (reveal.admission.length) {
+    const form = el('div', 'truth-cells memory-voices');
+    for (const item of reveal.admission) {
+      const cell = el('section', 'truth-cell');
+      cell.append(el('strong', 'truth-cell-title', roleLabel(item.role)), el('p', '', item.text));
+      form.append(cell);
+    }
+    wrap.append(el('h4', '', '志愿提交前'), form);
+  }
+  wrap.append(el('p', 'truth-outcome', reveal.outcome));
+  const rows = reveal.rows;
+  const swing = (i: number) => {
+    const before = rows[i - 1]?.child;
+    const after = rows[i]?.child;
+    if (!before || !after) return 0;
+    return Math.abs(after.trustP - before.trustP) + Math.abs(after.trustT - before.trustT);
+  };
+  const first = rows.find((_, i) => swing(i) >= 5) ?? rows[0]!;
+  const turningPoint = rows.filter(r => r !== first).sort((a,b) =>
+    (b.conflicts.length - a.conflicts.length) * 500 + swing(rows.indexOf(b)) - swing(rows.indexOf(a)))[0];
+  const decision = rows.find(r => r.node === NodeId.R3) ?? rows.at(-1)!;
+  const memories = [...new Set([first, turningPoint, decision, rows.at(-1), ...rows])].filter(r => !!r).slice(0,3);
+  const archive = el('details', 'record-book');
+  archive.append(el('summary', '', '翻看每个学期的经历和数字'));
   const scroller = el('div', 'truth-scroll');
   for (const row of reveal.rows) {
     const item = el('article', 'truth-row');
     const head = el('header', 'truth-row-head');
     head.append(el('span', 'truth-node', TIMELINE.standardName(row.node)));
-    head.append(el('span', 'truth-phase', row.phase === null ? '节点切换' : phaseLabel(TurnPhase[row.phase])));
-    head.append(el('span', 'truth-time', `第 ${Math.round(row.gameTimeMs / 60000)} 分钟`));
-    item.append(head);
+    if (row.score) head.append(el('span','truth-phase',row.score));
+    const voices = el('div', 'truth-cells memory-voices');
+    for (const experience of row.experiences) {
+      const note = el('section', 'truth-cell');
+      note.append(el('strong','truth-cell-title',roleLabel(experience.role)));
+      const detail = decisionDetail(row.node, experience.role, experience.option);
+      for (const line of [experience.event, detail, experience.speech, experience.action]) {
+        if (line) note.append(el('p','',line));
+      }
+      voices.append(note);
+    }
+    item.append(head, voices);
+    for (const conflict of row.conflicts) item.append(el('p','incident-line',incidentLines[conflict] ?? conflict));
+    if (memories.includes(row)) wrap.append(item.cloneNode(true));
 
     const cells = el('div', 'truth-cells');
     cells.append(
@@ -426,7 +474,8 @@ function buildTruthTimeline(reveal: TruthRevealPayloadView | null): HTMLElement 
     item.append(cells);
     scroller.append(item);
   }
-  wrap.append(scroller);
+  archive.append(scroller);
+  wrap.append(archive);
   return wrap;
 }
 
@@ -445,12 +494,15 @@ function truthCell(title: string, metrics: readonly (readonly [string, string])[
   return cell;
 }
 
-function buildEchoCards(verdict: EndingVerdict): HTMLElement {
+function buildEchoCards(verdict: EndingVerdict, reveal: TruthRevealPayloadView | null): HTMLElement {
   const wrap = el('div', 'echo-section');
-  wrap.append(el('h3', 'echo-title', '十年后 · 回响'));
+  const [object, ...stories] = echoes[verdict.endingId];
+  wrap.append(el('h3', 'echo-title', '十年后 · ' + object));
   const grid = el('div', 'echo-grid');
   for (const role of [Role.Child, Role.Parent, Role.Teacher]) {
-    const index = echoIndexFor(role, verdict.endingId, verdict.verdicts.winChild, verdict.verdicts.winTeacher);
+    const position = [Role.Child, Role.Parent, Role.Teacher].indexOf(role);
+    const id = reveal?.echoIds[position];
+    const index = id ? Number(id.slice(-1)) : echoIndexFor(role, verdict.endingId, verdict.verdicts.winChild, verdict.verdicts.winTeacher);
     const card = el('figure', 'echo-card');
     const art = el('div', 'echo-art');
     const image = artImage(echoPath(role, index), `${roleLabel(role)}的十年后回响`, 'echo-img', { fit: 'cover' });
@@ -460,7 +512,7 @@ function buildEchoCards(verdict: EndingVerdict): HTMLElement {
       art.append(el('div', 'art-fallback', roleLabel(role)));
     }
     card.append(art);
-    card.append(el('figcaption', 'echo-caption', `${roleLabel(role)} · 回响 ${index}`));
+    card.append(el('figcaption', 'echo-caption', roleLabel(role) + ' · ' + stories[position]));
     grid.append(card);
   }
   wrap.append(grid);

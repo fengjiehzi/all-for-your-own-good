@@ -60,6 +60,8 @@ export class AuthoritativeGameState {
 
   verdict: EndingVerdict | null = null;
 
+  requestedSelf: boolean | null = null;
+
   volunteerDraftSelf: boolean | null = null;
 
   volunteerForceLocked = false;
@@ -349,6 +351,8 @@ export class AuthoritativeGameState {
       snapshotPlayers.set(id, copyPlayerTruth(player));
     }
     this.truthTimeline.push({
+      turn: this.currentTurn ?? undefined,
+      actions: new Map([...this.secretPlans].map(([id, plan]) => [id, plan.entries.map(item => item.cardId)])),
       node: this.node,
       phase: this.phase,
       gameTimeMs: this.gameTimeMs,

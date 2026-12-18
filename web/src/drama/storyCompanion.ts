@@ -1,9 +1,9 @@
-import { Channel, RULES, Role, StatCode, TurnPhase } from '../core/contracts';
+import { Role, StatCode, TurnPhase } from '../core/contracts';
 import type { GameConfig } from '../core/config/gameConfig';
 import type { ProjectedView } from '../core/projection/projectedViews';
 import type { PlayerIntent } from '../core/authority/types';
 import type { StatDelta } from '../core/actions/types';
-import { actionSlot } from '../core/actions/types';
+import { storyChoices } from './choices';
 import { Dec } from '../core/numerics/decimalMath';
 import type Decimal from 'decimal.js';
 
@@ -25,11 +25,11 @@ export class StoryCompanion {
   plan(role: Role, view: ProjectedView): CompanionBeat[] {
     switch (phaseOf(view.phase)) {
       case TurnPhase.System:
-        return [this.eventChoice(role, view.round), { intent: { intent: 'acknowledge' }, visibleLine: null }];
+        return [this.eventChoice(role, view), { intent: { intent: 'acknowledge' }, visibleLine: null }];
       case TurnPhase.Communication:
-        return [this.speech(role), { intent: { intent: 'endCommunication' }, visibleLine: null }];
+        return [this.choose(role, view), { intent: { intent: 'endCommunication' }, visibleLine: null }];
       case TurnPhase.SecretAction:
-        return [this.action(role, view), { intent: { intent: 'lockActions', slots: [] }, visibleLine: null }];
+        return [this.choose(role, view)];
       case TurnPhase.RevealAndResolution:
         return [{ intent: { intent: 'skipPlayback' }, visibleLine: null }];
       case TurnPhase.ExamAndRanking:
@@ -41,10 +41,15 @@ export class StoryCompanion {
     }
   }
 
-  private eventChoice(role: Role, round: ProjectedView['round']): CompanionBeat {
-    const nodeEvent = this.config.getNodeEvent(round);
+  private eventChoice(role: Role, view: ProjectedView): CompanionBeat {
+    const nodeEvent = this.config.getNodeEvent(view.round);
     const options = nodeEvent.options.filter((candidate) => candidate.role === role);
-    const option = bestBy(options, (candidate) => utility(role, candidate.deltas));
+    const last = view.memories?.find(m => m.round === view.round - 1);
+    const stressed = view.role === 'Child' ? view.selfState.SAN < 35 :
+      view.role === 'Parent' ? view.selfState.ANX_P >= 65 && view.selfState.EMP_P < 55 : view.selfState.BURNOUT_T >= 70;
+    const preferred = last?.incidents.length ? 'B' : stressed && role === Role.Parent ? 'A' : null;
+    const option = bestBy(options, candidate => utility(role, candidate.deltas)
+      .plus(candidate.id === preferred ? 18 : 0));
     if (option === undefined) {
       return { intent: { intent: 'acknowledge' }, visibleLine: null };
     }
@@ -54,51 +59,29 @@ export class StoryCompanion {
     };
   }
 
-  private speech(role: Role): CompanionBeat {
-    const card = bestBy(
-      this.config.scriptCards.filter(
-        (candidate) =>
-          candidate.applicableRoles.includes(role) &&
-          candidate.channels.includes(Channel.TrackA) &&
-          candidate.requirements.length === 0,
-      ),
-      (candidate) => utility(role, candidate.deltas),
-    );
-    if (card === undefined) {
-      return { intent: { intent: 'endCommunication' }, visibleLine: null };
-    }
-    return {
-      intent: { intent: 'playScriptCard', cardId: card.id, channel: Channel.TrackA, phraseParts: [card.line] },
-      visibleLine: card.line,
-    };
+  private choose(role: Role, view: ProjectedView): CompanionBeat {
+    const choices = storyChoices(this.config, role, view);
+    const last = view.memories?.find(m => m.round === view.round - 1);
+    const choice = bestBy(choices, item => {
+      const id = item.artId!;
+      const speech = item.intent.intent === 'playScriptCard';
+      const card = speech ? this.config.getScriptCard(id) : this.config.getActionCard(id);
+      let bonus = item === choices[0] ? 4 : 0;
+      if (id === last?.speech || id === last?.action) bonus -= 20;
+      if (view.role === 'Parent') {
+        if (view.selfState.FUND_K < 6 && id === 'ACT-P11') bonus += 35;
+        if (view.selfState.ANX_P >= 65 && view.selfState.EMP_P < 55 &&
+          ['ACT-P01','ACT-P02','ACT-P05','ACT-P06'].includes(id)) bonus += 28;
+        if (last?.incidents.length && ['ACT-P09','ACT-P04','CARD_ICE_BREAK_P'].includes(id)) bonus += 25;
+      }
+      if (view.role === 'Child' && view.selfState.SAN < 35 && ['ACT-C07','ACT-C10','CARD_DEF_07'].includes(id)) bonus += 22;
+      if (view.role === 'Teacher' && view.selfState.BURNOUT_T >= 75 && id === 'ACT-T12') bonus += 25;
+      return utility(role, card.deltas).plus(bonus);
+    });
+    if (!choice) return { intent: { intent: 'lockActions', slots: [] }, visibleLine: null };
+    return { intent: choice.intent, visibleLine: choice.intent.intent === 'playScriptCard'
+      ? choice.label : this.config.getActionCard(choice.artId!).name };
   }
-
-  private action(role: Role, view: ProjectedView): CompanionBeat {
-    const budget = actionPoints(role, view);
-    const card = bestBy(
-      this.config.actionCards.filter(
-        (candidate) => candidate.role === role && candidate.tutorTierK === 0 && candidate.apCost <= budget,
-      ),
-      (candidate) => utility(role, candidate.deltas),
-    );
-    if (card === undefined) {
-      return { intent: { intent: 'lockActions', slots: [] }, visibleLine: null };
-    }
-    return {
-      intent: { intent: 'lockActions', slots: [actionSlot(card.id, card.placement, card.apCost)] },
-      visibleLine: card.name,
-    };
-  }
-}
-
-function actionPoints(role: Role, view: ProjectedView): number {
-  if (role === Role.Child) {
-    return view.role === 'Child' ? view.selfState.MAX_AP : RULES.actionPoints.base;
-  }
-  if (role === Role.Teacher) {
-    return view.role === 'Teacher' ? view.selfState.ATTN_T : RULES.actionPoints.base;
-  }
-  return RULES.actionPoints.base;
 }
 
 /** 取权重效用最高的一项；同分时保留先出现者（对齐 OrderByDescending 的稳定排序）。 */

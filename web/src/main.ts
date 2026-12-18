@@ -3,7 +3,9 @@ import './styles/base.css';
 import './styles/distortion.css';
 import './styles/screens.css';
 import './styles/stage.css';
+import './styles/explore.css';
 import './styles/artSprite.css';
+import './styles/story.css';
 
 import { loadSettings, patchSettings, type AppSettings } from './app/appSettings';
 import { audioDirector } from './audio/audioDirector';
@@ -18,7 +20,39 @@ import { renderReviewScreen } from './screens/reviewScreen';
 import { renderSettingsScreen } from './screens/settingsScreen';
 import { renderStoryStageScreen } from './screens/storyStageScreen';
 import { playScreenTransition } from './ui/screenTransition';
+import { artUrl, preloadArt } from './art/artCatalog';
 import type { ScreenDeps, ScreenRender } from './screens/types';
+
+/** 把九宫格手绘纸质面板路径挂载为全局 CSS 变量（兼容任意 base 路径）。 */
+function mountUiPanelVariables(): void {
+  const mapping: Record<string, string> = {
+    '--ui-panel-button-normal': 'ui/panels/ui_button_normal.png',
+    '--ui-panel-button-hover': 'ui/panels/ui_button_hover.png',
+    '--ui-panel-button-pressed': 'ui/panels/ui_button_pressed.png',
+    '--ui-panel-button-disabled': 'ui/panels/ui_button_disabled.png',
+    '--ui-panel-choice-normal': 'ui/panels/ui_choice_normal.png',
+    '--ui-panel-choice-key': 'ui/panels/ui_choice_key.png',
+    '--ui-panel-choice-final': 'ui/panels/ui_choice_final.png',
+    '--ui-panel-dialogue': 'ui/panels/ui_dialogue_normal.png',
+    '--ui-panel-option': 'ui/panels/ui_option_panel_normal.png',
+    '--ui-panel-prop': 'ui/panels/ui_prop_panel_normal.png',
+    '--ui-panel-review': 'ui/panels/ui_review_panel_normal.png',
+    '--ui-panel-timeline': 'ui/panels/ui_review_timeline_node.png',
+    '--ui-panel-recent': 'ui/panels/ui_solo_recent_line.png',
+    '--ui-panel-low-anxiety': 'ui/panels/ui_accessibility_low_anxiety.png',
+  };
+  const style = document.documentElement.style;
+  const toPreload: string[] = [];
+  for (const [cssVar, asset] of Object.entries(mapping)) {
+    const url = artUrl(asset);
+    if (url !== null) {
+      const resolved = new URL(url, document.baseURI).href;
+      style.setProperty(cssVar, `url("${resolved}")`);
+      toPreload.push(asset);
+    }
+  }
+  preloadArt(toPreload);
+}
 
 /** 应用入口：路由、全局设置与对局控制器。 */
 class App {
@@ -44,6 +78,7 @@ class App {
       throw new Error('缺少 #app 挂载节点。');
     }
     this.root = root;
+    mountUiPanelVariables();
     this.router = new Router();
     this.settings = loadSettings();
     this.applySettingsClasses();

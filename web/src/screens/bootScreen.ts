@@ -38,7 +38,7 @@ export const renderBootScreen: ScreenRender = (deps: ScreenDeps) => {
   });
   card.append(enter);
 
-  card.append(el('p', 'boot-footnote', '纯静态网页版 · 无需后端 · 存档仅保存在本机浏览器'));
+  card.append(el('p', 'boot-footnote', '存档仅保存在本机浏览器'));
   screen.append(card);
   deps.root.replaceChildren(screen);
 };

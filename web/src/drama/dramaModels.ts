@@ -34,6 +34,7 @@ export type StageChoiceArt = 'None' | 'ActionCard' | 'ScriptCard' | 'Event';
 export interface StageChoice {
   label: string;
   hint: string;
+  expenseK?: number;
   intent: PlayerIntent;
   sfxId: string;
   artId?: string | null;
@@ -47,6 +48,9 @@ export interface StageScene {
   actors: ActorPlacement[];
   speaker: ActorId;
   line: string;
+  pages?: string[];
+  /** 按原始台词页标记本人能感受到的变化。 */
+  feedback?: string[];
   subtext: string;
   prop: StageProp | null;
   choices: StageChoice[];

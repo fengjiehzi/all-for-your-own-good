@@ -9,6 +9,7 @@ export interface ChatMessage {
   scriptCardId: string | null;
   phraseParts: string[];
   distortion: Map<number, DistortionGrade>;
+  changes?: Map<number, string[]>;
 }
 
 /** 红笔失真转译的渲染档位。 */

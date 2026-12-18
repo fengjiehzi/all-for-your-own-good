@@ -145,6 +145,7 @@ export class TurnStateMachine {
     if (phase === TurnPhase.RevealAndResolution || phase === TurnPhase.Aftermath) {
       this.state.freezeCollapsedFamilies();
       if (this.state.allChildrenAtCollapse) {
+        this.state.recordTruthSnapshot();
         this.beginEpilogue(true);
         return;
       }

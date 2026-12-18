@@ -19,6 +19,12 @@ export const renderEndingsScreen: ScreenRender = (deps: ScreenDeps) => {
     const key = EndingId[ending.id];
     const record = book[key];
     const card = el('article', `ending-card${record === undefined ? ' locked' : ''}`);
+    if (!record) {
+      card.append(el('h3', 'ending-card-title', '未拆的信 · ' + ending.id),
+        el('p', 'ending-card-meta', ending.id % 2 ? '换一个位置，听听那句没说完的话。' : '试试在关键时刻，作出不同的选择。'));
+      grid.append(card);
+      continue;
+    }
     const art = el('div', 'ending-art');
     const image = artImage(endingPath(ending.id), ending.title, 'ending-img', { fit: 'cover' });
     if (image !== null) {
@@ -27,7 +33,7 @@ export const renderEndingsScreen: ScreenRender = (deps: ScreenDeps) => {
       art.append(el('div', 'art-fallback', ending.title));
     }
     card.append(art);
-    card.append(el('h3', 'ending-card-title', `${key} ${ending.title}`));
+    card.append(el('h3', 'ending-card-title', ending.title));
     card.append(el('p', 'ending-card-meta', spectrumName(ending.spectrum)));
     card.append(
       el(

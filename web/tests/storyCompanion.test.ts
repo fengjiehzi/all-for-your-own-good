@@ -124,7 +124,7 @@ describe('StoryCompanion 剧情托管', () => {
         expect(action.visibleLine).toBe(card.name);
       }
     }
-    expect(beats[1]?.intent.intent).toBe('lockActions');
+    expect(beats).toHaveLength(1); // lockActions 已使本席就绪
   });
 
   it('阶段 4–6 只提交推进意图，不产生额外演出台词', () => {

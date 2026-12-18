@@ -105,7 +105,7 @@ describe('DramaDirector 情景剧导演', () => {
     expect(scene.choices).toHaveLength(expected.length);
     expect(scene.choices.map((choice) => choice.label)).toEqual(expected.map((option) => option.label));
     for (const choice of scene.choices) {
-      expect(choice.hint).toBe('事件盲选 · 阶段 4 才结算');
+      expect(choice.hint).toBe('结果稍后揭晓');
       expect(choice.intent.intent).toBe('chooseEventOption');
       if (choice.intent.intent === 'chooseEventOption') {
         expect(choice.intent.eventId).toBe(event.id);
@@ -130,16 +130,31 @@ describe('DramaDirector 情景剧导演', () => {
     expect(scene.actors.some((actor) => actor.actor === 'Parent')).toBe(true);
   });
 
-  it('阶段 3 行动牌提示只含置牌方式与 AP，不拼接 note', () => {
+  it('阶段 3 展示具体行动，保留实际费用且不暴露配置说明', () => {
     const scene = director.directionFor(Role.Child, childView(NodeId.R1, 'SecretAction'));
-    expect(scene.choices).toHaveLength(2);
-    const card = config.getActionCard('ACT-C10');
-    expect(scene.choices[0]?.label).toBe(card.name);
-    expect(scene.choices[0]?.hint).toContain('行动牌');
-    expect(scene.choices[0]?.hint).toContain(`${card.apCost} AP`);
-    if (card.note !== null) {
-      expect(scene.choices[0]?.hint.includes(card.note)).toBe(false);
+    expect(scene.choices.map(c => c.artId)).toEqual(['ACT-C01','ACT-C02','ACT-C05']);
+    for (const choice of scene.choices) {
+      expect(choice.intent.intent).toBe('lockActions');
+      if (choice.intent.intent !== 'lockActions') continue;
+      const card = config.getActionCard(choice.artId!);
+      expect(choice.intent.slots[0]?.apCost).toBe(card.apCost);
+      expect(choice.hint).not.toMatch(/AP|行动牌/);
+      if (card.note) expect(choice.hint).not.toContain(card.note);
     }
+  });
+
+  it('选科时共情不足保留两句相关话术，达到门槛后才出现第三句', () => {
+    const view = parentView(NodeId.R3, 'Communication');
+    const choices = director.directionFor(Role.Parent, view).choices;
+    expect(choices.map(choice => choice.artId)).toEqual(['CARD_GUILT_04', 'CARD_COMP_06']);
+    const message = choices[1]!;
+    expect(message.hint).toBe('家校私聊');
+    expect(message.label).toContain('画画');
+    expect(message.intent).toMatchObject({ intent: 'playScriptCard', phraseParts: [message.label] });
+    view.selfState.EMP_P = 55;
+    const unlocked = director.directionFor(Role.Parent, view).choices;
+    expect(unlocked).toHaveLength(3);
+    expect(unlocked[2]?.artId).toBe('CARD_ICE_BREAK_P');
   });
 
   it('六个阶段的推进意图与底层契约一致', () => {

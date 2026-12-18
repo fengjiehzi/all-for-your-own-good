@@ -1,4 +1,5 @@
-import { clearAutosave, exportSaveText, importSaveText, loadAutosave } from '../app/saveStorage';
+import { LocalMatchController } from '../app/localMatchController';
+import { clearAutosave, hasAutosave, exportSaveText, importSaveText, loadAutosave } from '../app/saveStorage';
 import { button, el } from './dom';
 import type { ScreenDeps, ScreenRender } from './types';
 
@@ -50,7 +51,7 @@ function buildSaveSection(deps: ScreenDeps): HTMLElement {
   section.append(el('h2', 'settings-section-title', '存档'));
   const save = loadAutosave();
   if (save === null) {
-    section.append(el('p', 'field-hint', '当前没有自动存档。'));
+    section.append(el('p', 'field-hint', hasAutosave() ? '进度无法读取，可以先导出原文件备份。' : '当前没有自动存档。'));
   } else {
     section.append(
       el(
@@ -109,14 +110,21 @@ function buildSaveSection(deps: ScreenDeps): HTMLElement {
     if (file === undefined) {
       return;
     }
-    const imported = importSaveText(await file.text());
+    const imported = importSaveText(await file.text(), save => {
+      try {
+        LocalMatchController.resume(save, 'relaxed').dispose();
+        return true;
+      } catch {
+        return false;
+      }
+    });
     input.value = '';
     if (imported === null) {
       deps.toast('导入失败：文件不是有效的存档。');
       return;
     }
     deps.setController(null);
-    deps.toast('存档已导入，可在主菜单选择「继续上次对局」。');
+    deps.toast('存档已导入，可在主菜单选择「继续上次剧情」。');
     deps.router.navigate('menu');
   }
 

@@ -33,12 +33,16 @@ export interface StatDelta {
   delta: Decimal;
 }
 
+export type SketchResult = 'hidden' | 'caught' | 'unfinished' | 'auto';
+
 /** 行动牌置入卡槽的一条记录。 */
 export interface ActionSlotEntry {
   cardId: string;
   placement: CardPlacement;
   apCost: number;
   tutorTierK: number | null;
+  /** 仅剧情模式的 ACT-C02 查房相遇使用，随行动日志一起回放。 */
+  sketch?: SketchResult;
 }
 
 export function actionSlot(

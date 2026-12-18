@@ -1,3 +1,4 @@
+import { projectSchoolLife } from './schoolLife';
 import {
   EpilogueStage,
   FAMILY_NONE,
@@ -114,6 +115,7 @@ export class StateProjection {
     view.isReady = this.state.readyPlayerIds.has(playerId);
     view.lockSignals = buildLockSignals(this.state, playerId);
     view.epilogueSettlement = this.state.verdict;
+    if (this.state.mode === MatchMode.Standard3) projectSchoolLife(this.state, view);
     return view;
   }
 }

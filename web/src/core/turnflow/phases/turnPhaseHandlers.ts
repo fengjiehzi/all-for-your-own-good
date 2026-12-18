@@ -12,6 +12,7 @@ import {
   kpiRedline,
 } from '../../contracts';
 import type { GameConfig, EventDefinition } from '../../config/gameConfig';
+import { indicatorChanges, personalIndicators } from '../../state/turnLedger';
 import { requirementsAllMatch } from '../../config/gameConfig';
 import type {
   ActionCardDefinition,
@@ -253,6 +254,8 @@ export class CommunicationPhaseHandler implements ITurnPhaseHandler {
       return rejected;
     }
 
+    const witnesses = [sender, ...recipients.map(id => state.getPlayer(id))];
+    const before = witnesses.map(personalIndicators);
     applyScriptEffects(context, sender, recipients, definition);
 
     usage.totalMessages++;
@@ -278,6 +281,7 @@ export class CommunicationPhaseHandler implements ITurnPhaseHandler {
       scriptCardId: definition.id,
       phraseParts,
       distortion,
+      changes: new Map(witnesses.map((person, i) => [person.id, indicatorChanges(before[i]!, person)])),
     };
     ledger.messages.push(message);
     return ok();
@@ -335,7 +339,11 @@ function applyScriptEffects(
       continue;
     }
     for (const family of families) {
-      StatRouting.apply(state, family, item);
+      if (item.code === StatCode.MOD) {
+        state.currentTurn!.addExamBonus(family, 0, item.delta.toNumber());
+      } else {
+        StatRouting.apply(state, family, item);
+      }
     }
   }
 }
@@ -351,8 +359,11 @@ const TEACHER_FALLBACK_CARD_ID = 'ACT-T01';
 export class SecretActionPhaseHandler implements ITurnPhaseHandler {
   readonly phase = TurnPhase.SecretAction;
 
-  onEntered(): void {
-    // 无需处理。
+  onEntered(context: TurnPhaseContext): void {
+    const { state } = context;
+    for (const player of state.players.values()) {
+      state.currentTurn?.before.set(player.id, personalIndicators(player));
+    }
   }
 
   onIntent(player: number, intent: PlayerIntent, context: TurnPhaseContext): IntentResult {
@@ -551,8 +562,10 @@ export class ExamPhaseHandler implements ITurnPhaseHandler {
       };
 
       const collapsed = child.san === RULES.child.sanCollapse;
-      const aca = collapsed ? baseline.academic.aca : settleAca(state.node, baseline, input, teacherBaseline);
-      const mod = collapsed ? 0 : Math.min(30, Math.max(-50, examMod(child, context.rng) + input.extraMod));
+      const bonus = ledger.examBonuses.get(family);
+      const aca = collapsed ? baseline.academic.aca : settleAca(state.node, baseline,
+        { ...input, extraAca: input.extraAca + (bonus?.aca ?? 0) }, teacherBaseline);
+      const mod = collapsed ? 0 : Math.min(30, Math.max(-50, examMod(child, context.rng) + input.extraMod + (bonus?.mod ?? 0)));
       const rank = collapsed || aca === 0 ? 50 : computeRank(aca, mod, distribution);
 
       child.academic.aca = aca;
