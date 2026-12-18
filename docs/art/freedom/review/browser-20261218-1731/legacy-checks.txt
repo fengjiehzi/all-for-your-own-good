@@ -1,0 +1,15 @@
+== m2.log ==
+Error: 未找到可点击按钮：结束志愿博弈，进入结算
+== m4.log ==
+Error: solo · parent 卡住：round=unknown phase=志愿锁死博弈 · 60 秒。截图见系统临时目录。
+== m4-current.log ==
+图鉴标题与存档ID 失控的拉锯 [ 'END_2C' ]
+图鉴标题与存档ID 体面的失职 [ 'END_5B' ]
+图鉴标题与存档ID 碎裂的账单 [ 'END_2B' ]
+Error: 热座交接幕布未遮住屏幕中心，可能泄露上一位玩家的私聊或暗置卡。
+== handoff.log ==
+initial {"screen":[1440,900],"bounds":[0,0,1440,900],"hit":"art-cell","curtain":false,"background":"rgb(203, 183, 143)","opacity":"1"}
+settled {"screen":[1440,900],"bounds":[0,0,1440,900],"hit":"pass-curtain-hint","curtain":true,"background":"rgb(203, 183, 143)","opacity":"1"}
+图鉴标题与存档ID 失控的拉锯 [ 'END_2C' ]
+page.waitForSelector: Timeout 5000ms exceeded.
+  - waiting for locator('.menu-screen') to be visible

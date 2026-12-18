@@ -1,0 +1,1918 @@
+[
+  {
+    "name": "ChildB",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 720,
+    "checks": [
+      "R1 预排进入草稿",
+      "R2 预排进入草稿",
+      "R3 预排进入草稿",
+      "R4 预排进入草稿",
+      "R5 清单草稿",
+      "R6 清单草稿",
+      "R7 预排进入草稿",
+      "R8 预排进入草稿",
+      "R9 预排进入草稿",
+      "R10 预排进入草稿",
+      "R11 预排进入草稿",
+      "R12 预排进入草稿",
+      "终章三方回响",
+      "真相档案12轮",
+      "三方36条数值记录",
+      "复盘回响3张",
+      "图鉴只计一次",
+      "经过12轮",
+      "每轮有事件沟通和预排"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "round 1 高一上期中",
+      "round 2 高一上期末",
+      "round 3 高一下分科/选科",
+      "round 4 高一下期末（第一次家长会风暴）",
+      "round 5 高二上期中",
+      "round 6 高二上期末",
+      "round 7 高二下期中",
+      "round 8 高二下期末",
+      "round 9 高三上期中",
+      "round 10 高三一模",
+      "round 11 高三二模",
+      "round 12 高三三模",
+      "终章 填写志愿 返回主菜单",
+      "终章 填自己真正想去的 按家长的意思来 返回主菜单",
+      "终章 看看最后的结果 返回主菜单",
+      "终章 查看三方真相 以孩子视角重演 以家长视角重演 以老师视角重演 结局图鉴 返回主菜单",
+      "ending reached 失控的拉锯"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "ChildB-subjects.jpg",
+      "ChildB-ending.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "rounds": {
+      "高一上期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一上期末": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一下分科/选科": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一下期末（第一次家长会风暴）": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二上期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二上期末": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二下期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二下期末": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三上期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三一模": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三二模": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三三模": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ]
+    },
+    "actions": [
+      [
+        1,
+        "System",
+        "[2]拿着错题去问林思远"
+      ],
+      [
+        1,
+        "Communication",
+        "[3]我今天其实考砸了……但我真的很怕跟你们说。说给家长听"
+      ],
+      [
+        1,
+        "SecretAction",
+        "3把画本压在练习册底下，偷偷画一会儿保密1 格"
+      ],
+      [
+        2,
+        "System",
+        "[2]提出只补弱科并留出三天休息"
+      ],
+      [
+        2,
+        "Communication",
+        "[3]（低头扒完最后一口饭，默默回房间轻轻带上门）说给家长听"
+      ],
+      [
+        2,
+        "SecretAction",
+        "2商量一下，给我半天歇歇公开1 格"
+      ],
+      [
+        3,
+        "System",
+        "☐坚持签下自己真正擅长的组合在确认表上签字"
+      ],
+      [
+        3,
+        "Communication",
+        "[3]我怕选错。也怕你们替我选了，我连后悔都没处说。说给家长听"
+      ],
+      [
+        3,
+        "SecretAction",
+        "2敲开门，说我真的撑不住了公开2 格"
+      ],
+      [
+        4,
+        "System",
+        "[2]主动拿出整理好的错题分析表"
+      ],
+      [
+        4,
+        "Communication",
+        "[2]你能等走出学校再说吗？当着两人的面说"
+      ],
+      [
+        4,
+        "SecretAction",
+        "1商量一下，给我半天歇歇公开1 格"
+      ],
+      [
+        5,
+        "System",
+        "[2]按真实节奏复习，接受浮动风险"
+      ],
+      [
+        5,
+        "Communication",
+        "[3]行，反正我说什么都是错的，那我以后什么都不说了。说给家长听"
+      ],
+      [
+        5,
+        "SecretAction",
+        "敲开门，说我真的撑不住了\n可安排 · 2 格 · 公开"
+      ],
+      [
+        6,
+        "System",
+        "[2]主动把社团或兴趣作品摆上桌面沟通"
+      ],
+      [
+        6,
+        "Communication",
+        "[3]把纸折好，放进口袋。说给家长听"
+      ],
+      [
+        6,
+        "SecretAction",
+        "敲开门，说我真的撑不住了\n可安排 · 2 格 · 公开"
+      ],
+      [
+        7,
+        "System",
+        "[2]假装顺从，深夜保留自我角落"
+      ],
+      [
+        7,
+        "Communication",
+        "[3]嗯，画册的事先算了。说给家长听"
+      ],
+      [
+        7,
+        "SecretAction",
+        "2把画本压在练习册底下，偷偷画一会儿保密1 格"
+      ],
+      [
+        8,
+        "System",
+        "[2]明确提出需要一周完整喘息时间"
+      ],
+      [
+        8,
+        "Communication",
+        "[3]把协议推回桌子中间，低下头。当着两人的面说"
+      ],
+      [
+        8,
+        "SecretAction",
+        "1商量一下，给我半天歇歇公开1 格"
+      ],
+      [
+        9,
+        "System",
+        "[2]在作业本角落写下我最近记不住东西"
+      ],
+      [
+        9,
+        "Communication",
+        "[2]嗯，知道了。说给家长听"
+      ],
+      [
+        9,
+        "SecretAction",
+        "3敲开门，说我真的撑不住了公开2 格"
+      ],
+      [
+        10,
+        "System",
+        "[2]在信纸背面写下自己真实害怕的事情"
+      ],
+      [
+        10,
+        "Communication",
+        "[3]我不想让你们花这么多钱，我也没求着你们去报那个冲刺班。当着两人的面说"
+      ],
+      [
+        10,
+        "SecretAction",
+        "2敲开门，说我真的撑不住了公开2 格"
+      ],
+      [
+        11,
+        "System",
+        "[2]向老师坦白看字串行需要降负荷"
+      ],
+      [
+        11,
+        "Communication",
+        "[3]嗯，我会一行一行看。说给家长听"
+      ],
+      [
+        11,
+        "SecretAction",
+        "2商量一下，给我半天歇歇公开1 格"
+      ],
+      [
+        12,
+        "System",
+        "[2]平静整理文具袋并给林思远留字条"
+      ],
+      [
+        12,
+        "Communication",
+        "[2]钱的事能不能等我考完再提？说给家长听"
+      ],
+      [
+        12,
+        "SecretAction",
+        "2把画本压在练习册底下，偷偷画一会儿保密1 格"
+      ],
+      [
+        "R13",
+        "填写志愿"
+      ],
+      [
+        "R13",
+        "填自己真正想去的"
+      ],
+      [
+        "R13",
+        "看看最后的结果"
+      ],
+      [
+        "R13",
+        "查看三方真相"
+      ]
+    ],
+    "metrics": {
+      "confirm": 2,
+      "log": 296
+    },
+    "final": "失控的拉锯",
+    "complete": true,
+    "seconds": 57.9
+  },
+  {
+    "name": "Parent",
+    "engine": "msedge",
+    "width": 1440,
+    "height": 900,
+    "checks": [
+      "R1 预排进入草稿",
+      "R2 预排进入草稿",
+      "R3 预排进入草稿",
+      "R4 预排进入草稿",
+      "R5 预排进入草稿",
+      "R6 预排进入草稿",
+      "R7 预排进入草稿",
+      "R8 预排进入草稿",
+      "R9 预排进入草稿",
+      "R10 预排进入草稿",
+      "R11 预排进入草稿",
+      "R12 预排进入草稿",
+      "终章三方回响",
+      "真相档案12轮",
+      "三方36条数值记录",
+      "复盘回响3张",
+      "图鉴只计一次",
+      "经过12轮",
+      "每轮有事件沟通和预排"
+    ],
+    "events": [
+      "engine 159.0.4402.55",
+      "round 2 高一上期末",
+      "round 3 高一下分科/选科",
+      "round 4 高一下期末（第一次家长会风暴）",
+      "round 5 高二上期中",
+      "round 6 高二上期末",
+      "round 7 高二下期中",
+      "round 8 高二下期末",
+      "round 9 高三上期中",
+      "round 10 高三一模",
+      "round 11 高三二模",
+      "round 12 高三三模",
+      "终章 填写志愿 返回主菜单",
+      "终章 改成家里选的方向 保留孩子的草稿 返回主菜单",
+      "终章 看看最后的结果 返回主菜单",
+      "终章 查看三方真相 以孩子视角重演 以家长视角重演 以老师视角重演 结局图鉴 返回主菜单",
+      "ending reached 碎裂的账单"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Parent-truth.jpg"
+    ],
+    "version": "159.0.4402.55",
+    "rounds": {
+      "高一上期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一上期末": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一下分科/选科": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一下期末（第一次家长会风暴）": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二上期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二上期末": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二下期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二下期末": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三上期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三一模": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三二模": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三三模": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ]
+    },
+    "actions": [
+      [
+        1,
+        "System",
+        "[1]截图转发给孩子，让他看看差距"
+      ],
+      [
+        1,
+        "Communication",
+        "[1]林思远这回错了几道？你俩上课不就隔一张桌子吗？说给孩子听"
+      ],
+      [
+        1,
+        "SecretAction",
+        "1推开房门，看看他到底在干什么保密1 格"
+      ],
+      [
+        2,
+        "System",
+        "[1]咬牙刷卡报两科线下大班5000 元"
+      ],
+      [
+        2,
+        "Communication",
+        "[1]为这两门课，我们连回老家的票都没买。说给孩子听"
+      ],
+      [
+        2,
+        "SecretAction",
+        "1报三千元的辅导课公开 · 3000 元1 格"
+      ],
+      [
+        3,
+        "System",
+        "☐强硬划掉原勾选项，代签纯理组合在确认表上签字"
+      ],
+      [
+        3,
+        "Communication",
+        "[1]只要以后能上个好大学，学哪科我都供你。说给孩子听"
+      ],
+      [
+        3,
+        "SecretAction",
+        "1把闲书和画册收走保密1 格"
+      ],
+      [
+        4,
+        "System",
+        "[1]当着同学家长面数落孩子丢人"
+      ],
+      [
+        4,
+        "SecretAction",
+        "1推开房门，看看他到底在干什么保密1 格"
+      ],
+      [
+        5,
+        "System",
+        "[1]紧急加报高价冲刺密训班保名额8000 元"
+      ],
+      [
+        5,
+        "SecretAction",
+        "1托人换个座位公开 · 6000 元2 格"
+      ],
+      [
+        6,
+        "System",
+        "[1]趁孩子不在家翻查抽屉与书包"
+      ],
+      [
+        6,
+        "Communication",
+        "[1]老师夸你两句画得好，你就真打算靠这个吃饭了？说给孩子听"
+      ],
+      [
+        6,
+        "SecretAction",
+        "1把闲书和画册收走保密1 格"
+      ],
+      [
+        7,
+        "System",
+        "[1]隐瞒家庭困境，继续借钱透支维持补课7000 元"
+      ],
+      [
+        7,
+        "Communication",
+        "[1]今天先不谈分数，你晚饭想吃点什么？累了就早点睡。说给孩子听"
+      ],
+      [
+        7,
+        "SecretAction",
+        "1接下晚班，今天不回去吃饭公开1 格"
+      ],
+      [
+        8,
+        "System",
+        "[1]咬牙报名全封闭高价暑期集训营10000 元"
+      ],
+      [
+        8,
+        "Communication",
+        "[1]同学都进营了，你还惦记着暑假那点事？当着两人的面说"
+      ],
+      [
+        8,
+        "SecretAction",
+        "1报三千元的辅导课公开 · 3000 元1 格"
+      ],
+      [
+        9,
+        "System",
+        "[1]买保健品并继续加码夜宵督学4000 元"
+      ],
+      [
+        9,
+        "Communication",
+        "[1]再撑半小时，能多做多少题？说给孩子听"
+      ],
+      [
+        9,
+        "SecretAction",
+        "1接下晚班，今天不回去吃饭公开1 格"
+      ],
+      [
+        10,
+        "System",
+        "[1]信中写满全家指望你改写命运"
+      ],
+      [
+        10,
+        "Communication",
+        "[1]这封信上就一句话。咱们家往后全指望你了。当着两人的面说"
+      ],
+      [
+        10,
+        "SecretAction",
+        "1把表哥的成绩转到家里群公开1 格"
+      ],
+      [
+        11,
+        "System",
+        "[1]停掉自习请假冲刺天价押题私教12000 元"
+      ],
+      [
+        11,
+        "Communication",
+        "[1]才二模就看不进去字，高考那天你怎么办？说给孩子听"
+      ],
+      [
+        11,
+        "SecretAction",
+        "1接下晚班，今天不回去吃饭公开1 格"
+      ],
+      [
+        12,
+        "System",
+        "[1]反复叮嘱别粗心爸妈花这么多钱不容易"
+      ],
+      [
+        12,
+        "Communication",
+        "[1]准考证拿好了。只要考上，学费再贵我都认。说给孩子听"
+      ],
+      [
+        12,
+        "SecretAction",
+        "1答应他，没考好也有别的路公开2 格"
+      ],
+      [
+        "R13",
+        "填写志愿"
+      ],
+      [
+        "R13",
+        "改成家里选的方向"
+      ],
+      [
+        "R13",
+        "看看最后的结果"
+      ],
+      [
+        "R13",
+        "查看三方真相"
+      ]
+    ],
+    "metrics": {
+      "confirm": 11,
+      "log": 294
+    },
+    "final": "碎裂的账单",
+    "complete": true,
+    "seconds": 75.1
+  },
+  {
+    "name": "Teacher",
+    "engine": "chrome",
+    "width": 1366,
+    "height": 768,
+    "checks": [
+      "R1 预排进入草稿",
+      "R2 预排进入草稿",
+      "R3 预排进入草稿",
+      "R4 预排进入草稿",
+      "R5 预排进入草稿",
+      "R6 预排进入草稿",
+      "R7 预排进入草稿",
+      "R8 预排进入草稿",
+      "R9 预排进入草稿",
+      "R10 预排进入草稿",
+      "R11 预排进入草稿",
+      "R12 预排进入草稿",
+      "终章三方回响",
+      "真相档案12轮",
+      "三方36条数值记录",
+      "复盘回响3张",
+      "图鉴只计一次",
+      "经过12轮",
+      "每轮有事件沟通和预排"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "engine 159.0.8154.59",
+      "round 1 高一上期中",
+      "round 2 高一上期末",
+      "round 3 高一下分科/选科",
+      "round 4 高一下期末（第一次家长会风暴）",
+      "round 5 高二上期中",
+      "round 6 高二上期末",
+      "round 7 高二下期中",
+      "round 8 高二下期末",
+      "round 9 高三上期中",
+      "round 10 高三一模",
+      "round 11 高三二模",
+      "round 12 高三三模",
+      "终章 填写志愿 返回主菜单",
+      "终章 背书尊重学生志向 建议优先考虑升学 返回主菜单",
+      "终章 看看最后的结果 返回主菜单",
+      "终章 查看三方真相 以孩子视角重演 以家长视角重演 以老师视角重演 结局图鉴 返回主菜单",
+      "ending reached 失控的拉锯"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Teacher-ending.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "rounds": {
+      "高一上期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一上期末": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一下分科/选科": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一下期末（第一次家长会风暴）": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二上期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二上期末": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二下期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高二下期末": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三上期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三一模": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三二模": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高三三模": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ]
+    },
+    "actions": [
+      [
+        1,
+        "System",
+        "[2]逐一在卷面写简短手写评语"
+      ],
+      [
+        1,
+        "Communication",
+        "[2]这一分就是几千个排名！你少睡半小时就能甩开一千个人！告诉家长和孩子"
+      ],
+      [
+        1,
+        "SecretAction",
+        "1照原计划给全班讲完这套题公开1 格"
+      ],
+      [
+        2,
+        "System",
+        "[2]私聊劝家长注意孩子睡眠节奏"
+      ],
+      [
+        2,
+        "Communication",
+        "[2]这点抗压能力都没有，到了社会上谁惯着你？告诉家长和孩子"
+      ],
+      [
+        2,
+        "SecretAction",
+        "1照家委会的意思加印一套卷子公开1 格"
+      ],
+      [
+        3,
+        "System",
+        "☐向家长展示孩子的真实学科潜力分布在确认表上签字"
+      ],
+      [
+        3,
+        "Communication",
+        "[2]不能因为物理难就躲，别人怎么学得下来？告诉家长和孩子"
+      ],
+      [
+        3,
+        "SecretAction",
+        "1给他调个座位公开1 格"
+      ],
+      [
+        4,
+        "System",
+        "[2]留出十分钟肯定非分数类的努力"
+      ],
+      [
+        4,
+        "Communication",
+        "[2]一个个书包装得挺沉，心思用在学习上的有几个？当着两人的面说"
+      ],
+      [
+        4,
+        "SecretAction",
+        "1在班会上点名说说排名公开1 格"
+      ],
+      [
+        5,
+        "System",
+        "[2]单独评估孩子承受力，建议保底策略"
+      ],
+      [
+        5,
+        "Communication",
+        "[2]这一分就是几千个排名！你少睡半小时就能甩开一千个人！告诉家长和孩子"
+      ],
+      [
+        5,
+        "SecretAction",
+        "1去教研组替他争取一次机会保密2 格"
+      ],
+      [
+        6,
+        "System",
+        "[2]私下提醒孩子把分寸守在课后"
+      ],
+      [
+        6,
+        "Communication",
+        "[3]卷子先放一边，我们聊聊你最近睡得好不好，家长那边我替你解释。告诉家长和孩子"
+      ],
+      [
+        6,
+        "SecretAction",
+        "1下班后去家里坐坐公开2 格"
+      ],
+      [
+        7,
+        "System",
+        "[2]缩减机械抄写，只抓核心错题微专题"
+      ],
+      [
+        7,
+        "Communication",
+        "[2]这道送分题都能错，我看你这三年书都读到狗肚子里去了！告诉家长和孩子"
+      ],
+      [
+        7,
+        "SecretAction",
+        "1请半天假，回家吃顿饭公开1 格"
+      ],
+      [
+        8,
+        "System",
+        "[2]允许状态不佳的学生分批请假调休"
+      ],
+      [
+        8,
+        "Communication",
+        "[3]卷子先放一边，我们聊聊你最近睡得好不好，家长那边我替你解释。当着两人的面说"
+      ],
+      [
+        8,
+        "SecretAction",
+        "1把升学倒计时贴上墙公开1 格"
+      ],
+      [
+        9,
+        "System",
+        "[2]减免重复抄写并要求睡够七小时"
+      ],
+      [
+        9,
+        "Communication",
+        "[2]我就不信全班就你一个人做不出来，还是脑子懒！告诉家长和孩子"
+      ],
+      [
+        9,
+        "SecretAction",
+        "1请半天假，回家吃顿饭公开1 格"
+      ],
+      [
+        10,
+        "System",
+        "[2]发言结尾脱稿加一句先把饭吃饱把觉睡好"
+      ],
+      [
+        10,
+        "Communication",
+        "[3]最后一排的同学也听我说。睡不着的时候，来找我。当着两人的面说"
+      ],
+      [
+        10,
+        "SecretAction",
+        "1把升学倒计时贴上墙公开1 格"
+      ],
+      [
+        11,
+        "System",
+        "[2]帮孩子把目标调整为保住基础盘"
+      ],
+      [
+        11,
+        "Communication",
+        "[2]还有最后一次模拟考，排名靠后的别松劲。告诉家长和孩子"
+      ],
+      [
+        11,
+        "SecretAction",
+        "1请半天假，回家吃顿饭公开1 格"
+      ],
+      [
+        12,
+        "System",
+        "[2]给每个孩子发一颗糖并说你们不止这一张卷子"
+      ],
+      [
+        12,
+        "Communication",
+        "[3]今晚早点睡。明天我就在考场门口，找不着路就来问我。告诉家长和孩子"
+      ],
+      [
+        12,
+        "SecretAction",
+        "1在卷子背面给他写几句话保密1 格"
+      ],
+      [
+        "R13",
+        "填写志愿"
+      ],
+      [
+        "R13",
+        "背书尊重学生志向"
+      ],
+      [
+        "R13",
+        "看看最后的结果"
+      ],
+      [
+        "R13",
+        "查看三方真相"
+      ]
+    ],
+    "metrics": {
+      "confirm": 2,
+      "log": 296
+    },
+    "final": "失控的拉锯",
+    "complete": true,
+    "seconds": 17.8
+  },
+  {
+    "name": "Rooms-ChildB",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 720,
+    "checks": [
+      "身份私有区域隔离",
+      "改道到家门未自动进入",
+      "living_photo_night 纸条",
+      "原行动列表 home",
+      "列表返回焦点 home",
+      "living_photo_night 脚点和焦点",
+      "living_photo_night 存档未改",
+      "living_tv_night 纸条",
+      "living_tv_night 脚点和焦点",
+      "living_tv_night 存档未改",
+      "living_table_bill 纸条",
+      "living_table_bill 脚点和焦点",
+      "living_table_bill 存档未改",
+      "living_hot_milk 纸条",
+      "living_hot_milk 脚点和焦点",
+      "living_hot_milk 存档未改",
+      "desk_study 纸条",
+      "原行动列表 bedroom",
+      "列表返回焦点 bedroom",
+      "desk_study 脚点和焦点",
+      "desk_study 存档未改",
+      "desk_drawer_hide 纸条",
+      "desk_drawer_hide 脚点和焦点",
+      "desk_drawer_hide 存档未改",
+      "bedroom_lamp 纸条",
+      "bedroom_lamp 脚点和焦点",
+      "bedroom_lamp 存档未改",
+      "classroom_focus_day 纸条",
+      "原行动列表 classroom",
+      "列表返回焦点 classroom",
+      "classroom_focus_day 脚点和焦点",
+      "classroom_focus_day 存档未改",
+      "classroom_podium_day 纸条",
+      "classroom_podium_day 脚点和焦点",
+      "classroom_podium_day 存档未改",
+      "classroom_board_day 纸条",
+      "classroom_board_day 脚点和焦点",
+      "classroom_board_day 存档未改",
+      "corridor_board_day 纸条",
+      "原行动列表 corridor",
+      "列表返回焦点 corridor",
+      "corridor_board_day 脚点和焦点",
+      "corridor_board_day 存档未改",
+      "corridor_sheet_review 纸条",
+      "corridor_sheet_review 脚点和焦点",
+      "corridor_sheet_review 存档未改",
+      "exam_ticket 纸条",
+      "原行动列表 exam",
+      "列表返回焦点 exam",
+      "exam_ticket 脚点和焦点",
+      "exam_ticket 存档未改",
+      "exam_sheet_check 纸条",
+      "exam_sheet_check 脚点和焦点",
+      "exam_sheet_check 存档未改",
+      "tutoring_stand 纸条",
+      "原行动列表 tutoring",
+      "列表返回焦点 tutoring",
+      "tutoring_stand 脚点和焦点",
+      "tutoring_stand 存档未改",
+      "tutoring_drill 纸条",
+      "tutoring_drill 脚点和焦点",
+      "tutoring_drill 存档未改",
+      "hospital_notice 纸条",
+      "原行动列表 hospital",
+      "列表返回焦点 hospital",
+      "hospital_notice 脚点和焦点",
+      "hospital_notice 存档未改",
+      "全部浏览无写入",
+      "场景走查无异常"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "开放 教室,红榜连廊,考场楼,家里,卧室,补习机构,医院急诊",
+      "home living_photo_night,living_tv_night,living_table_bill,living_hot_milk",
+      "bedroom desk_study,desk_drawer_hide,bedroom_lamp",
+      "classroom classroom_focus_day,classroom_podium_day,classroom_board_day",
+      "corridor corridor_board_day,corridor_sheet_review",
+      "exam exam_ticket,exam_sheet_check",
+      "tutoring tutoring_stand,tutoring_drill",
+      "hospital hospital_notice"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Rooms-ChildB-redirect.jpg",
+      "Rooms-ChildB-hospital-hospital_notice.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "available": [
+      "教室",
+      "红榜连廊",
+      "考场楼",
+      "家里",
+      "卧室",
+      "补习机构",
+      "医院急诊"
+    ],
+    "targets": [
+      [
+        "home",
+        "living_photo_night",
+        "泛黄的三口人合影"
+      ],
+      [
+        "home",
+        "living_tv_night",
+        "许久没开过的大头电视"
+      ],
+      [
+        "home",
+        "living_table_bill",
+        "餐桌一角翻开的家庭手账"
+      ],
+      [
+        "home",
+        "living_hot_milk",
+        "刚热好的一杯牛奶"
+      ],
+      [
+        "bedroom",
+        "desk_study",
+        "红蓝笔错题本"
+      ],
+      [
+        "bedroom",
+        "desk_drawer_hide",
+        "半藏在桌角的速写本"
+      ],
+      [
+        "bedroom",
+        "bedroom_lamp",
+        "台灯底座压着的倒计时便签"
+      ],
+      [
+        "classroom",
+        "classroom_focus_day",
+        "课桌上的早自习套卷"
+      ],
+      [
+        "classroom",
+        "classroom_podium_day",
+        "讲台一角的红笔花名册"
+      ],
+      [
+        "classroom",
+        "classroom_board_day",
+        "教室右侧的成绩栏"
+      ],
+      [
+        "corridor",
+        "corridor_board_day",
+        "木框玻璃里的年级光荣榜"
+      ],
+      [
+        "corridor",
+        "corridor_sheet_review",
+        "长凳上的答题卡练习"
+      ],
+      [
+        "exam",
+        "exam_ticket",
+        "贴着一寸蓝底照的准考证"
+      ],
+      [
+        "exam",
+        "exam_sheet_check",
+        "机读答题卡"
+      ],
+      [
+        "tutoring",
+        "tutoring_stand",
+        "密密麻麻的保分协议与价目表"
+      ],
+      [
+        "tutoring",
+        "tutoring_drill",
+        "半开的补习教室门"
+      ],
+      [
+        "hospital",
+        "hospital_notice",
+        "心率偏快与睡眠不足提醒"
+      ]
+    ],
+    "issues": [],
+    "complete": true,
+    "seconds": 25
+  },
+  {
+    "name": "Rooms-Parent",
+    "engine": "chrome",
+    "width": 960,
+    "height": 540,
+    "checks": [
+      "身份私有区域隔离",
+      "living_photo_night 纸条",
+      "原行动列表 home",
+      "列表返回焦点 home",
+      "living_photo_night 脚点和焦点",
+      "living_photo_night 存档未改",
+      "living_tv_night 纸条",
+      "living_tv_night 脚点和焦点",
+      "living_tv_night 存档未改",
+      "living_table_bill 纸条",
+      "living_table_bill 脚点和焦点",
+      "living_table_bill 存档未改",
+      "living_hot_milk 纸条",
+      "living_hot_milk 脚点和焦点",
+      "living_hot_milk 存档未改",
+      "全部浏览无写入",
+      "地点直达",
+      "回到现场",
+      "场景走查无异常"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "开放 教室,红榜连廊,考场楼,家里,补习机构,医院急诊",
+      "home living_photo_night,living_tv_night,living_table_bill,living_hot_milk"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Rooms-Parent-home-living_photo_night.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "available": [
+      "教室",
+      "红榜连廊",
+      "考场楼",
+      "家里",
+      "补习机构",
+      "医院急诊"
+    ],
+    "targets": [
+      [
+        "home",
+        "living_photo_night",
+        "泛黄的三口人合影"
+      ],
+      [
+        "home",
+        "living_tv_night",
+        "许久没开过的大头电视"
+      ],
+      [
+        "home",
+        "living_table_bill",
+        "餐桌一角翻开的家庭手账"
+      ],
+      [
+        "home",
+        "living_hot_milk",
+        "刚热好的一杯牛奶"
+      ]
+    ],
+    "issues": [],
+    "complete": true,
+    "seconds": 7.3
+  },
+  {
+    "name": "Rooms-Teacher",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 720,
+    "checks": [
+      "身份私有区域隔离",
+      "office_desk_day 纸条",
+      "原行动列表 office",
+      "列表返回焦点 office",
+      "office_desk_day 脚点和焦点",
+      "office_desk_day 存档未改",
+      "全部浏览无写入",
+      "场景走查无异常"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "开放 教室,红榜连廊,考场楼,补习机构,医院急诊,年级组办公室",
+      "office office_desk_day"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Rooms-Teacher-office-office_desk_day.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "available": [
+      "教室",
+      "红榜连廊",
+      "考场楼",
+      "补习机构",
+      "医院急诊",
+      "年级组办公室"
+    ],
+    "targets": [
+      [
+        "office",
+        "office_desk_day",
+        "班主任桌头的教案与名册"
+      ]
+    ],
+    "issues": [],
+    "complete": true,
+    "seconds": 5.9
+  },
+  {
+    "name": "Challenge-0",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 720,
+    "checks": [
+      "挑战接管输入",
+      "返回原舞台",
+      "正式计一次，练习不计",
+      "同一轮重复挑战变练习",
+      "退出练习不重复扣次数"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "desk_study 开始挑战",
+      "疲\n反复算错行，越写越焦躁\n\n共 5 题解出 1 题（其中 0 题精准命中题眼）。\n\n检定结果：精力值 -6 · 心理防线 -3\n\n“草稿纸划得全是黑团，越熬越清醒却什么也记不住。”\n\n已记入本轮 · 返回"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [],
+    "version": "159.0.8154.59",
+    "complete": true,
+    "seconds": 9.4
+  },
+  {
+    "name": "Challenge-1",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 720,
+    "checks": [
+      "挑战接管输入",
+      "返回原舞台",
+      "正式计一次，练习不计"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "exam_sheet_check 开始挑战",
+      "全\n交卷铃响前一秒，4 处涂错全部救回\n\n20 秒内成功找回全部 4 处涂错（误点 0 次）。\n\n检定结果：考试发挥 +6 · 心理防线 +3\n\n“还好又对了一遍。那四个小黑点，总算涂回了该在的地方。”\n\n已记入本轮 · 返回"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Challenge-1-result.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "complete": true,
+    "seconds": 5
+  },
+  {
+    "name": "Challenge-2",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 720,
+    "checks": [
+      "挑战接管输入",
+      "返回原舞台",
+      "正式计一次，练习不计"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "classroom_focus_day 开始挑战",
+      "良\n走了两回神，好在及时拉了回来\n\n14 秒自习专注得分 12 分（误触巡视 0 次）。\n\n检定结果：学业实力 +2 · 师生信任 +1\n\n“后半节课听见粉笔响才醒过神，卷子勉强跟上了进度。”\n\n已记入本轮 · 返回"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [],
+    "version": "159.0.8154.59",
+    "complete": true,
+    "seconds": 18.9
+  },
+  {
+    "name": "Challenge-3",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 720,
+    "checks": [
+      "挑战接管输入",
+      "返回原舞台",
+      "正式计一次，练习不计",
+      "练习存档原样保留"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "desk_drawer_hide 自由练习",
+      "未完\n没被撞见，这一页还没画完\n\n速写进度 44%，被撞见 0 次。\n\n本次为自由练习，未改动对局数值\n\n“等安静一点再接着画吧。”\n\n结束练习"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Challenge-3-result.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "complete": true,
+    "seconds": 20
+  },
+  {
+    "name": "Extras-ChildB",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 720,
+    "checks": [
+      "显示本身份随身工具",
+      "可读 耳闻与纸条",
+      "可读 夹页成绩条",
+      "可读 倒计时与打卡",
+      "退出随身工具",
+      "状态与物品均可关闭",
+      "Alt 显示线索",
+      "松开恢复",
+      "收起对话",
+      "回看关闭",
+      "低刺激同步到地图",
+      "教室侧门进入连廊",
+      "逐层返回街道",
+      "非剧情操作未改变存档"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "耳闻与纸条,夹页成绩条,倒计时与打卡"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Extras-ChildB-grades.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "complete": true,
+    "seconds": 8.1
+  },
+  {
+    "name": "Extras-Parent",
+    "engine": "chrome",
+    "width": 1366,
+    "height": 768,
+    "checks": [
+      "显示本身份随身工具",
+      "可读 微信 / 家长群",
+      "可读 成绩红榜",
+      "可读 家庭日程",
+      "退出随身工具",
+      "家长卧室门不可达",
+      "非剧情操作未改变存档"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "微信 / 家长群,成绩红榜,家庭日程"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [],
+    "version": "159.0.8154.59",
+    "complete": true,
+    "seconds": 5.5
+  },
+  {
+    "name": "Extras-Teacher",
+    "engine": "chrome",
+    "width": 1366,
+    "height": 768,
+    "checks": [
+      "显示本身份随身工具",
+      "可读 微信 / 家长群",
+      "可读 成绩红榜",
+      "可读 教学日程",
+      "退出随身工具",
+      "老师家门禁入",
+      "非剧情操作未改变存档"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "微信 / 家长群,成绩红榜,教学日程"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [],
+    "version": "159.0.8154.59",
+    "complete": true,
+    "seconds": 4.1
+  },
+  {
+    "name": "Compat-firefox",
+    "engine": "firefox",
+    "width": 1024,
+    "height": 768,
+    "checks": [
+      "室内关闭物件",
+      "键盘返回剧情",
+      "浏览未推进"
+    ],
+    "events": [
+      "engine 151.0",
+      "object 课桌上的早自习套卷"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Compat-firefox-object.jpg"
+    ],
+    "version": "151.0",
+    "complete": true,
+    "seconds": 8.6
+  },
+  {
+    "name": "Compat-webkit",
+    "engine": "webkit",
+    "width": 1024,
+    "height": 768,
+    "checks": [
+      "室内关闭物件",
+      "键盘返回剧情",
+      "浏览未推进"
+    ],
+    "events": [
+      "engine 26.5",
+      "object 讲台红笔花名册"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Compat-webkit-object.jpg"
+    ],
+    "version": "26.5",
+    "complete": true,
+    "seconds": 23.5
+  },
+  {
+    "name": "Settings",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 800,
+    "checks": [
+      "无障碍选项、计时、音量重开保留",
+      "导入 R9 真实存档",
+      "拒收空席位且保留原档",
+      "损坏JSON不覆盖原档",
+      "导出与存档一致",
+      "取消清空保留存档",
+      "确认清空仅测试档",
+      "重导入续玩位置正确"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "reimport 高三上期中"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [],
+    "version": "159.0.8154.59",
+    "complete": true,
+    "seconds": 5.3
+  },
+  {
+    "name": "Frames",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 720,
+    "checks": [
+      "连续改道无误进门",
+      "能进门",
+      "室内斜向移动有位移",
+      "连续行走未写入存档"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "30s {\"ms\":30010,\"n\":2248,\"moving\":2141,\"p50\":13.3,\"p95\":13.4,\"p99\":13.5,\"max\":40,\"over20\":1,\"over50\":0} changes 10",
+      "8%,80.1786% 5.20184%,91.5789%"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [],
+    "version": "159.0.8154.59",
+    "frame": {
+      "ms": 30010,
+      "n": 2248,
+      "moving": 2141,
+      "p50": 13.3,
+      "p95": 13.4,
+      "p99": 13.5,
+      "max": 40,
+      "over20": 1,
+      "over50": 0
+    },
+    "firstRoomMs": 41,
+    "complete": true,
+    "seconds": 41.3
+  },
+  {
+    "name": "Touch",
+    "engine": "chrome",
+    "width": 390,
+    "height": 844,
+    "checks": [
+      "纯触摸走近未推进",
+      "触摸安排作品集与铅笔",
+      "超预算保留原选项且不可重复扣格",
+      "刷新恢复草稿，行动日志不重复"
+    ],
+    "events": [
+      "engine 159.0.8154.59"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Touch-desk-320.jpg",
+      "Touch-desk-844.jpg",
+      "Touch-desk-390.jpg",
+      "Touch-pencil.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "audit": [
+      {
+        "width": 320,
+        "height": 568,
+        "layer": "story",
+        "issues": []
+      },
+      {
+        "width": 375,
+        "height": 667,
+        "layer": "story",
+        "issues": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "layer": "story",
+        "issues": []
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "layer": "story",
+        "issues": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "layer": "story",
+        "issues": []
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "layer": "desk",
+        "issues": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "layer": "desk",
+        "issues": []
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "layer": "desk",
+        "issues": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "layer": "desk",
+        "issues": []
+      }
+    ],
+    "complete": false,
+    "seconds": 16.1,
+    "observation": "AssertionError [ERR_ASSERTION]: 读档后卧室标记",
+    "resolution": "远景标记确实缺失，修正 CSS 后成功补测，见 Marker"
+  },
+  {
+    "name": "Marker",
+    "engine": "chrome",
+    "width": 390,
+    "height": 844,
+    "checks": [
+      "卧室远景有铅笔",
+      "读档后草稿一致",
+      "近景铅笔保留",
+      "完整清单撤销恢复3格且无铅笔",
+      "远景撤销后无标记",
+      "触屏返回原阶段"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "before {\"drawing\":true,\"selector\":[\".fd-drawing :is(.fd-pencil)\"],\"content\":\"none\",\"width\":\"auto\",\"picture\":\"none\"}",
+      "after {\"drawing\":true,\"selector\":[\".fd-drawing .fd-pencil, .fd-drawing .fd-spot[data-object=\\\"desk_drawer_hide\\\"]::after\"],\"content\":\"\\\"\\\"\",\"width\":\"16.7188px\",\"picture\":\"url(\\\"http://127.0.0.1:5187/art/exploration/items.webp\\\")\"}"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Marker-before.jpg",
+      "Marker-after.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "before": {
+      "drawing": true,
+      "selector": [
+        ".fd-drawing :is(.fd-pencil)"
+      ],
+      "content": "none",
+      "width": "auto",
+      "picture": "none"
+    },
+    "after": {
+      "drawing": true,
+      "selector": [
+        ".fd-drawing .fd-pencil, .fd-drawing .fd-spot[data-object=\"desk_drawer_hide\"]::after"
+      ],
+      "content": "\"\"",
+      "width": "16.7188px",
+      "picture": "url(\"http://127.0.0.1:5187/art/exploration/items.webp\")"
+    },
+    "complete": true,
+    "seconds": 21.5
+  },
+  {
+    "name": "Child",
+    "engine": "chrome",
+    "width": 1280,
+    "height": 720,
+    "checks": [
+      "R1 预排进入草稿",
+      "R2 预排进入草稿",
+      "R3 预排进入草稿",
+      "R4 预排进入草稿",
+      "终章三方回响"
+    ],
+    "events": [
+      "engine 159.0.8154.59",
+      "round 2 高一上期末",
+      "round 3 高一下分科/选科",
+      "round 4 高一下期末（第一次家长会风暴）",
+      "终章 看看最后的结果 返回主菜单",
+      "终章 查看三方真相 以孩子视角重演 以家长视角重演 以老师视角重演 结局图鉴 返回主菜单"
+    ],
+    "errors": [],
+    "missing": [],
+    "images": [
+      "Child-ending.jpg"
+    ],
+    "version": "159.0.8154.59",
+    "rounds": {
+      "高一上期中": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一上期末": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一下分科/选科": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution",
+        "ExamAndRanking",
+        "Aftermath"
+      ],
+      "高一下期末（第一次家长会风暴）": [
+        "System",
+        "Communication",
+        "SecretAction",
+        "RevealAndResolution"
+      ]
+    },
+    "actions": [
+      [
+        1,
+        "System",
+        "[1]默不作声把试卷折进夹层"
+      ],
+      [
+        1,
+        "Communication",
+        "[1]嗯。卷子等我吃完再拿。说给家长听"
+      ],
+      [
+        1,
+        "SecretAction",
+        "1再做两套卷子，哪怕今晚睡晚点公开2 格"
+      ],
+      [
+        2,
+        "System",
+        "[2]提出只补弱科并留出三天休息"
+      ],
+      [
+        2,
+        "Communication",
+        "[2]我知道错了，这次我会按您的要求把卷子刷完。说给家长听"
+      ],
+      [
+        2,
+        "SecretAction",
+        "1商量一下，给我半天歇歇公开1 格"
+      ],
+      [
+        3,
+        "System",
+        "☐默默划掉理想方向改签家长意愿在确认表上签字"
+      ],
+      [
+        3,
+        "Communication",
+        "[1]你们连我喜欢哪科都没问过。说给家长听"
+      ],
+      [
+        3,
+        "SecretAction",
+        "1敲开门，说我真的撑不住了公开2 格"
+      ],
+      [
+        4,
+        "System",
+        "[2]主动拿出整理好的错题分析表"
+      ],
+      [
+        4,
+        "SecretAction",
+        "1商量一下，给我半天歇歇公开1 格"
+      ],
+      [
+        "R13",
+        "看看最后的结果"
+      ],
+      [
+        "R13",
+        "查看三方真相"
+      ]
+    ],
+    "metrics": {
+      "confirm": 1
+    },
+    "complete": false,
+    "seconds": 29.7,
+    "observation": "AssertionError [ERR_ASSERTION]: 真相档案12轮",
+    "resolution": "R4 心理防线归零后进入原有休学结局，完整路线另外见 ChildB"
+  }
+]

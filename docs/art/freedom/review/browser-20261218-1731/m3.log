@@ -1,0 +1,23 @@
+
+===== 1920x1080 =====
+横向溢出：1920 / 1920
+工作台面板：3；阶段标尺：6（circle / triangle / diamond / square / hexagon / ring）
+低刺激：--dist-jitter=0px · overlay=true · 抖动动画=关闭
+首屏传输：3.64 MB
+Console 报错：0；404：0
+
+===== 1280x720 =====
+横向溢出：1280 / 1280
+工作台面板：3；阶段标尺：6（circle / triangle / diamond / square / hexagon / ring）
+低刺激：--dist-jitter=0px · overlay=true · 抖动动画=关闭
+首屏传输：3.64 MB
+Console 报错：0；404：0
+
+===== 768x1024 =====
+横向溢出：768 / 768
+工作台面板：3；阶段标尺：6（circle / triangle / diamond / square / hexagon / ring）
+低刺激：--dist-jitter=0px · overlay=true · 抖动动画=关闭
+首屏传输：3.64 MB
+Console 报错：0；404：0
+
+M3 冒烟：通过。
