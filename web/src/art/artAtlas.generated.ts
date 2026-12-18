@@ -1,5 +1,5 @@
 // 由 scripts/build-art-atlas.mjs 自动生成，请勿手工修改。
-// 已打包 480 张素材为 44 张图集；未打包素材保持单文件。
+// 已打包 461 张素材为 43 张图集；未打包素材保持单文件。
 
 export interface AtlasEntry {
   sheet: string;
@@ -391,25 +391,6 @@ export const ART_ATLAS: Readonly<Record<string, AtlasEntry>> = {
   "ui/lobby_seats/ui_seat_teacher_disconnected.png": {"sheet":"atlas/atlas_ui_lobby_seats_400x560_9ff2f71e.webp","sheetW":3616,"sheetH":560,"x":2412,"y":0,"w":400,"h":560,"sizeX":903.9999999999999,"sizeY":100,"posX":75,"posY":0},
   "ui/lobby_seats/ui_seat_teacher_managed.png": {"sheet":"atlas/atlas_ui_lobby_seats_400x560_9ff2f71e.webp","sheetW":3616,"sheetH":560,"x":2814,"y":0,"w":400,"h":560,"sizeX":903.9999999999999,"sizeY":100,"posX":87.5,"posY":0},
   "ui/lobby_seats/ui_seat_teacher_ready.png": {"sheet":"atlas/atlas_ui_lobby_seats_400x560_9ff2f71e.webp","sheetW":3616,"sheetH":560,"x":3216,"y":0,"w":400,"h":560,"sizeX":903.9999999999999,"sizeY":100,"posX":100,"posY":0},
-  "ui/panels/ui_accessibility_low_anxiety.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":0,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":0,"posY":0},
-  "ui/panels/ui_button_disabled.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":130,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":5.555555555555555,"posY":0},
-  "ui/panels/ui_button_hover.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":260,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":11.11111111111111,"posY":0},
-  "ui/panels/ui_button_normal.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":390,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":16.666666666666664,"posY":0},
-  "ui/panels/ui_button_pressed.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":520,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":22.22222222222222,"posY":0},
-  "ui/panels/ui_choice_final.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":650,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":27.77777777777778,"posY":0},
-  "ui/panels/ui_choice_key.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":780,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":33.33333333333333,"posY":0},
-  "ui/panels/ui_choice_normal.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":910,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":38.88888888888889,"posY":0},
-  "ui/panels/ui_dialogue_normal.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":1040,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":44.44444444444444,"posY":0},
-  "ui/panels/ui_multi_reconnect.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":1170,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":50,"posY":0},
-  "ui/panels/ui_multi_room_number.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":1300,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":55.55555555555556,"posY":0},
-  "ui/panels/ui_multi_seat_disconnected.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":1430,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":61.111111111111114,"posY":0},
-  "ui/panels/ui_multi_seat_managed.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":1560,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":66.66666666666666,"posY":0},
-  "ui/panels/ui_multi_seat_ready.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":1690,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":72.22222222222221,"posY":0},
-  "ui/panels/ui_option_panel_normal.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":1820,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":77.77777777777779,"posY":0},
-  "ui/panels/ui_prop_panel_normal.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":1950,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":83.33333333333334,"posY":0},
-  "ui/panels/ui_review_panel_normal.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":2080,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":88.88888888888889,"posY":0},
-  "ui/panels/ui_review_timeline_node.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":2210,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":94.44444444444444,"posY":0},
-  "ui/panels/ui_solo_recent_line.png": {"sheet":"atlas/atlas_ui_panels_128x64_ea48ebde.webp","sheetW":2468,"sheetH":64,"x":2340,"y":0,"w":128,"h":64,"sizeX":1928.125,"sizeY":100,"posX":100,"posY":0},
   "ui/stickers/ui_sticker_apology.png": {"sheet":"atlas/atlas_ui_stickers_128x128_393911d4.webp","sheetW":1558,"sheetH":128,"x":0,"y":0,"w":128,"h":128,"sizeX":1217.1875,"sizeY":100,"posX":0,"posY":0},
   "ui/stickers/ui_sticker_breathe.png": {"sheet":"atlas/atlas_ui_stickers_128x128_393911d4.webp","sheetW":1558,"sheetH":128,"x":130,"y":0,"w":128,"h":128,"sizeX":1217.1875,"sizeY":100,"posX":9.090909090909092,"posY":0},
   "ui/stickers/ui_sticker_listen.png": {"sheet":"atlas/atlas_ui_stickers_128x128_393911d4.webp","sheetW":1558,"sheetH":128,"x":260,"y":0,"w":128,"h":128,"sizeX":1217.1875,"sizeY":100,"posX":18.181818181818183,"posY":0},
@@ -532,7 +513,6 @@ export const ATLAS_SHEETS: readonly string[] = [
   "atlas/atlas_ui_icons_128x128_db9d9130.webp",
   "atlas/atlas_ui_icons_256x256_4585010d.webp",
   "atlas/atlas_ui_lobby_seats_400x560_9ff2f71e.webp",
-  "atlas/atlas_ui_panels_128x64_ea48ebde.webp",
   "atlas/atlas_ui_stickers_128x128_393911d4.webp",
   "atlas/atlas_vfx_128x128_1e9c63ca.webp",
   "atlas/atlas_vfx_240x96_a420062c.webp",

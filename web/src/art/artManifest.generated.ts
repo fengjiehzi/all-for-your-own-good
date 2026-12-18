@@ -1,5 +1,5 @@
 // 由 scripts/optimize-art.mjs 自动生成，请勿手工修改。
-// 源：client/art/**/*.png（共 574 张）；运行时由 artCatalog.ts 映射为 .webp。
+// 源：client/art/**/*.png（共 585 张）；运行时由 artCatalog.ts 映射为 .webp。
 
 export const ART_MANIFEST: readonly string[] = [
   'cards/card_action_ACT-C01.png',
@@ -280,6 +280,17 @@ export const ART_MANIFEST: readonly string[] = [
   'events/event_R7.png',
   'events/event_R8.png',
   'events/event_R9.png',
+  'exploration/bedroom_day.png',
+  'exploration/child.png',
+  'exploration/exam.png',
+  'exploration/home.png',
+  'exploration/interact.png',
+  'exploration/items.png',
+  'exploration/neighbors.png',
+  'exploration/parent.png',
+  'exploration/street.png',
+  'exploration/street_night.png',
+  'exploration/teacher.png',
   'portraits/portrait_child_g1.png',
   'portraits/portrait_child_g2.png',
   'portraits/portrait_child_g3.png',

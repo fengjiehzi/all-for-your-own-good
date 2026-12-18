@@ -88,6 +88,8 @@ export class AudioDirector {
   private filter: BiquadFilterNode | null = null;
 
   private ambience: GainNode | null = null;
+  private outdoorFilter: BiquadFilterNode | null = null;
+  private outdoors = false;
 
   private foley: GainNode | null = null;
 
@@ -145,7 +147,11 @@ export class AudioDirector {
     const ambienceNoiseGain = ctx.createGain();
     ambienceNoiseGain.gain.value = 0.22;
     ambienceNoise.connect(ambienceNoiseGain);
-    ambienceNoiseGain.connect(ambience);
+    this.outdoorFilter = ctx.createBiquadFilter();
+    this.outdoorFilter.type = 'lowpass';
+    this.outdoorFilter.frequency.value = this.outdoors ? 540 : 18000;
+    ambienceNoiseGain.connect(this.outdoorFilter);
+    this.outdoorFilter.connect(ambience);
     ambienceNoise.start();
 
     const drone = ctx.createOscillator();
@@ -226,6 +232,11 @@ export class AudioDirector {
     this.scheduleTick();
   }
 
+  setOutdoors(value: boolean): void {
+    this.outdoors = value;
+    if (this.ctx) this.outdoorFilter?.frequency.setTargetAtTime(value ? 540 : 18000, this.ctx.currentTime, 0.15);
+  }
+
   play(id: SfxId): void {
     if (this.ctx === null || this.foley === null) {
       return;
@@ -243,6 +254,7 @@ export class AudioDirector {
     this.master = null;
     this.filter = null;
     this.ambience = null;
+    this.outdoorFilter = null;
     this.foley = null;
     this.tinnitusGain = null;
   }

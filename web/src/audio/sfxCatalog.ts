@@ -5,6 +5,7 @@
  */
 
 export type SfxId =
+  | 'step_street' | 'step_wood' | 'step_tile' | 'key_turn'
   | 'sfx_clock_tick_normal'
   | 'sfx_clock_tick_urgent'
   | 'sfx_wechat_ping'
@@ -179,6 +180,18 @@ export function playSfx(ctx: BaseAudioContext, destination: AudioNode, id: SfxId
       break;
     case 'sfx_correction_tape':
       playNoise(ctx, destination, { duration: 0.14, gain: 0.03, freq: 3000, q: 0.9, when: t });
+      break;
+    case 'step_street':
+    case 'step_tile':
+    case 'step_wood':
+      playNoise(ctx, destination, { duration: 0.082, gain: 0.045, freq: id === 'step_street' ? 870 : 560, when: t });
+      playTone(ctx, destination, { freq: id === 'step_wood' ? 158 : 110, endFreq: 65, duration: 0.09, gain: 0.036, when: t });
+      if (id === 'step_tile') click(ctx, destination, t + 0.04, 0.018);
+      break;
+    case 'key_turn':
+      playTone(ctx, destination, { freq: 1500, endFreq: 1100, duration: 0.06, gain: 0.015, when: t });
+      click(ctx, destination, t, 0.05);
+      click(ctx, destination, t + 0.1, 0.06);
       break;
     case 'sfx_door_handle_rattle':
       click(ctx, destination, t, 0.05);

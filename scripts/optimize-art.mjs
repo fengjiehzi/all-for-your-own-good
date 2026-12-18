@@ -6,7 +6,7 @@
  *   1. 保持完全一致的相对目录结构，仅扩展名改为 .webp；
  *   2. 自动生成 web/src/art/artManifest.generated.ts（与 C# ArtManifest.generated.cs 同一路径命名）；
  *   3. 增量缓存：源 PNG 未更新且参数未变时跳过；
- *   4. 校验总大小 < 80MB、单文件 < 1.5MB、574 张全部可解码。
+ *   4. 校验总大小 < 80MB、单文件 < 1.5MB、基础素材与探索素材均可解码。
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -23,13 +23,14 @@ const cachePath = path.join(scriptDir, '.optimize-art-cache.json');
 
 const MAX_TOTAL_BYTES = 80 * 1024 * 1024;
 const MAX_FILE_BYTES = 1.5 * 1024 * 1024;
-const EXPECTED_COUNT = 574;
+const EXPECTED_COUNT = 574 + 11; // 探索素材含 5 张动作表、5 幅场景、1 张道具图集。
 
 const webRequire = createRequire(path.join(root, 'web', 'package.json'));
 const sharp = webRequire('sharp');
 
 /** 各子目录的压缩参数（对齐 docs/engineering/03 §6 表格）。 */
 const DIRECTORY_RULES = {
+  exploration: { mode: 'width', max: 1600, quality: 90 },
   scenes: { mode: 'width', max: 1440, quality: 80 },
   events: { mode: 'width', max: 1280, quality: 80 },
   endings: { mode: 'width', max: 1440, quality: 82 },

@@ -18,8 +18,8 @@ const atlasDir = path.join(artDir, 'atlas');
 const manifestTs = path.join(webRoot, 'src', 'art', 'artAtlas.generated.ts');
 const packedJson = path.join(here, '.atlas-packed.json');
 
-/** 全屏大图与需要平铺/独立定位的图层保持单文件。 */
-const EXCLUDE_PREFIXES = ['scenes/', 'events/', 'endings/'];
+/** 全屏大图、九宫格 CSS 面板与需要平铺/独立定位的图层保持单文件。 */
+const EXCLUDE_PREFIXES = ['exploration/', 'scenes/', 'events/', 'endings/', 'ui/panels/'];
 const EXCLUDE_FILES = new Set([
   'ui/ui_main_menu_background.png',
   'ui/ui_multi_lobby_background.png',
